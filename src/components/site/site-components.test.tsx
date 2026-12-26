@@ -3,7 +3,6 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { SiteNav } from "./site-nav";
 import { SiteFooter } from "./site-footer";
-import { ActionStack } from "./action-stack";
 import { CalDialogProvider, useBookingModal } from "./cal-dialog";
 import { LiveVacancies } from "./live-vacancies";
 
@@ -90,7 +89,7 @@ describe("Phase 3 Site Components Parity", () => {
   });
 
   describe("SiteNav", () => {
-    it("renders navigation links and Book a Call CTA", async () => {
+    async function renderNav() {
       await act(async () => {
         root.render(
           <CalDialogProvider>
@@ -98,107 +97,65 @@ describe("Phase 3 Site Components Parity", () => {
           </CalDialogProvider>,
         );
       });
+    }
+
+    it("puts her story first, with one way to say hello", async () => {
+      await renderNav();
 
       const nav = container.querySelector("nav#navbar");
-      expect(nav).not.toBeNull();
+      expect(nav?.textContent).toContain("Yasmin Blasi");
+      expect(nav?.getAttribute("data-field")).toBe("night");
 
-      // Check nav links
-      const links = Array.from(container.querySelectorAll("a")).map((a) => ({
-        text: a.textContent?.trim(),
-        href: a.getAttribute("href"),
-      }));
-
-      expect(links.some((l) => l.href === "#about")).toBe(true);
-      expect(links.some((l) => l.href === "#vacancies")).toBe(true);
-      expect(links.some((l) => l.href === "#services")).toBe(true);
-      expect(links.some((l) => l.href === "#how-it-works")).toBe(true);
-
-      const sectionHrefs = links
-        .map((l) => l.href)
-        .filter((href) => href && href.startsWith("#") && href !== "#hero");
-      expect(sectionHrefs).toEqual([
-        "#about",
-        "#vacancies",
-        "#services",
-        "#how-it-works",
-        "#talks",
+      const hrefs = Array.from(
+        container.querySelectorAll(".yb-nav-links a"),
+      ).map((a) => a.getAttribute("href"));
+      expect(hrefs).toEqual([
+        "#story",
+        "#talk",
+        "#work",
+        "/jobs/",
       ]);
-
-      const bookCall = container.querySelector("#nav-book-a-call-desktop");
-      expect(bookCall).not.toBeNull();
-      expect(bookCall?.textContent?.trim()).toBe("Book a Call");
-
-      const menu = container.querySelector(
-        'button[aria-controls="mobile-nav"]',
-      ) as HTMLButtonElement;
-      expect(menu).not.toBeNull();
-      await act(async () => {
-        menu.click();
-      });
-      const drawer = document.getElementById("mobile-nav");
-      expect(drawer?.textContent).toContain("Services");
-      expect(drawer?.textContent).toContain("Book a Call");
+      expect(
+        container.querySelector("#nav-book-a-call-desktop")?.textContent,
+      ).toBe("Say hello");
     });
 
-    it("renders the refreshed capsule and editorial mobile actions", async () => {
-      await act(async () => {
-        root.render(
-          <CalDialogProvider>
-            <SiteNav />
-          </CalDialogProvider>,
-        );
-      });
-
-      const nav = container.querySelector("nav#navbar");
-      expect(nav?.className).toContain("rounded-[1.75rem]");
-      expect(
-        container.querySelector('[aria-label="Sections"]'),
-      ).not.toBeNull();
+    it("opens a full menu on small screens with booking and WhatsApp", async () => {
+      await renderNav();
 
       const menu = container.querySelector(
         'button[aria-controls="mobile-nav"]',
       ) as HTMLButtonElement;
-      expect(menu.textContent?.trim()).toBe("");
       expect(menu.getAttribute("aria-label")).toBe("Open menu");
       await act(async () => {
         menu.click();
       });
 
-      const drawer = document.getElementById("mobile-nav");
-      expect(drawer?.querySelectorAll(".nav-mobile-card").length).toBe(5);
-      expect(drawer?.textContent).toContain("From first call to first day");
-      expect(drawer?.textContent).toContain("Speaking, workshops, and rooms");
-
-      const mobileBook = document.getElementById("nav-book-a-call-mobile");
-      expect(mobileBook?.textContent?.trim()).toBe("Book a Call");
-
+      const sheet = document.getElementById("mobile-nav");
+      expect(sheet?.querySelectorAll("li a").length).toBe(4);
+      expect(
+        document.getElementById("nav-book-a-call-mobile")?.textContent,
+      ).toBe("Say hello");
       const whatsApp = document.getElementById("nav-whatsapp-mobile");
       expect(whatsApp?.getAttribute("href")).toContain("wa.me/962793001043");
       expect(whatsApp?.getAttribute("target")).toBe("_blank");
     });
 
     it("opens the booking modal from the desktop CTA", async () => {
+      await renderNav();
       await act(async () => {
-        root.render(
-          <CalDialogProvider>
-            <SiteNav />
-          </CalDialogProvider>,
-        );
+        (
+          container.querySelector(
+            "#nav-book-a-call-desktop",
+          ) as HTMLButtonElement
+        ).click();
       });
-
-      const bookCall = container.querySelector(
-        "#nav-book-a-call-desktop",
-      ) as HTMLButtonElement;
-      await act(async () => {
-        bookCall.click();
-      });
-
       expect(document.getElementById("booking-modal")).not.toBeNull();
     });
   });
 
   describe("SiteFooter", () => {
-    it("renders WhatsApp link, social handles, and Book a Call button", async () => {
+    it("offers one booking action and lists the contact channels", async () => {
       await act(async () => {
         root.render(
           <CalDialogProvider>
@@ -208,43 +165,30 @@ describe("Phase 3 Site Components Parity", () => {
       });
 
       const footer = container.querySelector("footer#contact");
-      expect(footer).not.toBeNull();
-
-      // WhatsApp link
-      const whatsAppLink = container.querySelector('a[href*="wa.me/962793001043"]');
-      expect(whatsAppLink).not.toBeNull();
-      expect(whatsAppLink?.getAttribute("target")).toBe("_blank");
-
-      // Book a Call button
-      const bookCallBtn = container.querySelector("#footer-book-a-call");
-      expect(bookCallBtn).not.toBeNull();
-
-      // Social links
-      expect(container.querySelector('a[href*="linkedin.com"]')).not.toBeNull();
-      expect(container.querySelector('a[href*="instagram.com"]')).not.toBeNull();
-      expect(container.querySelector('a[href*="mailto:yasmin@hirefound.com"]')).not.toBeNull();
-    });
-
-    it("renders employer consultation helper and job seeker link in footer", async () => {
-      await act(async () => {
-        root.render(
-          <CalDialogProvider>
-            <SiteFooter />
-          </CalDialogProvider>,
-        );
-      });
-
-      const footer = container.querySelector("footer#contact");
-      expect(footer?.textContent).toContain(
-        "Employers: Book a discovery call, or message me directly on WhatsApp.",
+      expect(footer?.querySelector("h2")?.textContent).toBe(
+        "So, what are you waiting for?",
       );
-      expect(footer?.textContent).toContain("Yasmin Blasi");
-      expect(footer?.textContent).toContain("Chat on WhatsApp");
-      expect(footer?.querySelector(".hf-butterfly-drift")).not.toBeNull();
-      expect(footer?.querySelector(".hf-heart-beat")).not.toBeNull();
-      expect(footer?.querySelector(".hf-heart-beat")?.getAttribute("class")).toContain("text-linen/75");
-      expect(footer?.textContent).toContain("Looking for open positions?");
+      expect(footer?.textContent).toContain("your event, your team");
       expect(footer?.querySelector('a[href="/jobs/"]')).not.toBeNull();
+      expect(
+        footer?.querySelector('[lang="ar"]')?.textContent?.trim(),
+      ).toBe("ياسمين");
+
+      for (const channel of [
+        "wa.me/962793001043",
+        "linkedin.com",
+        "instagram.com",
+        "mailto:yasmin@hirefound.com",
+      ]) {
+        expect(footer?.querySelector(`a[href*="${channel}"]`)).not.toBeNull();
+      }
+
+      await act(async () => {
+        (
+          container.querySelector("#footer-book-a-call") as HTMLButtonElement
+        ).click();
+      });
+      expect(document.getElementById("booking-modal")).not.toBeNull();
     });
   });
 
@@ -255,7 +199,7 @@ describe("Phase 3 Site Components Parity", () => {
       });
 
       // Filter pills should be rendered when multiple categories exist
-      const pills = container.querySelectorAll(".filter-pill");
+      const pills = container.querySelectorAll(".yb-filter");
       expect(pills.length).toBeGreaterThanOrEqual(2); // "All", "Hospitality", "Tech"
 
       // Job titles
@@ -312,27 +256,6 @@ describe("Phase 3 Site Components Parity", () => {
     });
   });
 
-  describe("ActionStack", () => {
-    it("renders floating action buttons for WhatsApp and booking", async () => {
-      await act(async () => {
-        root.render(
-          <CalDialogProvider>
-            <ActionStack />
-          </CalDialogProvider>,
-        );
-      });
-
-      const stack = container.querySelector("#action-stack");
-      expect(stack).not.toBeNull();
-
-      const fabBook = container.querySelector("#fab-book");
-      const fabWa = container.querySelector("#fab-whatsapp");
-      expect(fabBook).not.toBeNull();
-      expect(fabWa).not.toBeNull();
-      expect(fabWa?.getAttribute("href")).toContain("wa.me/962793001043");
-    });
-  });
-
   describe("CalDialog", () => {
     function TestTrigger() {
       const { open } = useBookingModal();
@@ -367,7 +290,7 @@ describe("Phase 3 Site Components Parity", () => {
       const src = iframe?.getAttribute("src") ?? "";
       expect(src).toContain("https://cal.com/yasminblasi");
       expect(src).toContain("embed=true");
-      expect(src).toContain("brandColor=7A1E4A");
+      expect(src).toContain("brandColor=B0245C");
       expect(interval).not.toHaveBeenCalled();
 
       await act(async () => {
@@ -397,7 +320,7 @@ describe("Phase 3 Site Components Parity", () => {
 
       const modal = document.getElementById("booking-modal");
       expect(modal?.textContent).toContain("Book time with Yasmin");
-      expect(modal?.textContent).toContain("Hiring, speaking, or a workshop.");
+      expect(modal?.textContent).toContain("Speaking, training or hiring.");
       expect(modal?.textContent).not.toContain("Job seeker?");
       expect(modal?.textContent).not.toContain("browse our open roles");
     });

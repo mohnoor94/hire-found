@@ -128,13 +128,12 @@ export function JobsPageClient() {
   return (
     <div key={slug || "directory"} className="job-view-transition">
       {!slug ? (
-        <section className="bg-warm px-6 pt-6 pb-2 lg:pt-10">
-          <div className="mx-auto max-w-5xl">
-            <h1 className="font-accent text-4xl tracking-[-0.02em] text-balance text-primary md:text-5xl">
+        <section className="px-[var(--margin)] pt-6 pb-2 lg:pt-10">
+          <div className="w-full">
+            <h1 className="yb-head">
               Find Your Match
             </h1>
-            <div className="mt-5 h-px w-12 bg-secondary" aria-hidden="true" />
-            <p className="mt-5 max-w-[65ch] text-lg text-muted">
+            <p className="yb-lead mt-6 max-w-[38ch]">
               Roles I&apos;m matching across the region. Search by role, city,
               or team.
             </p>
@@ -144,10 +143,10 @@ export function JobsPageClient() {
 
       {slug ? (
         <section
-          className="bg-warm px-6 py-10 lg:py-14"
+          className="px-[var(--margin)] py-10 lg:py-14"
           aria-label="Job details"
         >
-          <div className="mx-auto max-w-5xl">
+          <div className="w-full">
             {loading || detailJob === undefined ? (
               <div className="flex justify-center py-16">
                 <div
@@ -173,16 +172,16 @@ export function JobsPageClient() {
         </section>
       ) : (
         <section
-          className="bg-warm px-6 py-8 lg:py-12"
+          className="px-[var(--margin)] py-8 lg:py-12"
           aria-label="Job listings"
         >
-          <div className="mx-auto max-w-5xl">
+          <div className="w-full">
             {!loading && !error && allJobs.length > 0 ? (
               <>
                 <div className="max-w-xl">
                   <label
                     htmlFor="job-search"
-                    className="mb-2 block text-sm font-semibold text-text-main"
+                    className="mb-2 block text-base font-semibold text-text-main"
                   >
                     Search
                   </label>
@@ -194,7 +193,7 @@ export function JobsPageClient() {
                     placeholder="Role, city, or company"
                     autoComplete="off"
                     enterKeyHint="search"
-                    className="h-12 w-full rounded-full border border-primary/25 bg-card px-5 text-base text-text-main placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className="h-14 w-full rounded-full bg-[var(--white)] px-6 text-lg text-text-main placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   />
                 </div>
 
@@ -205,7 +204,7 @@ export function JobsPageClient() {
                 >
                   <button
                     type="button"
-                    className={`filter-pill ${activeCategory === "all" ? "active" : ""}`}
+                    className="yb-filter"
                     aria-label="Show all jobs"
                     aria-pressed={activeCategory === "all"}
                     onClick={() => setActiveCategory("all")}
@@ -216,7 +215,7 @@ export function JobsPageClient() {
                     <button
                       key={category}
                       type="button"
-                      className={`filter-pill ${activeCategory === category ? "active" : ""}`}
+                      className="yb-filter"
                       aria-label={`Filter by ${category}`}
                       aria-pressed={activeCategory === category}
                       onClick={() => setActiveCategory(category)}
@@ -241,8 +240,8 @@ export function JobsPageClient() {
 
               {!loading && !error && filtered.length > 0 ? (
                 <>
-                  <p className="mb-2 text-sm text-muted">{countLabel}</p>
-                  <div className="flex flex-col">
+                  <p className="mb-3 text-base font-medium">{countLabel}</p>
+                  <div className="yb-board">
                     {filtered.map((job) => (
                       <JobCard key={job.id} job={job} />
                     ))}

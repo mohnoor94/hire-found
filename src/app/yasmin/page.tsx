@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function YasminPage() {
   return (
-    <div className="min-h-dvh font-sans text-text-main antialiased bg-[#FCF9F5]">
+    <div className="min-h-dvh font-sans text-text-main antialiased bg-background">
       <YasminPageClient />
       <Toaster position="top-right" richColors closeButton />
     </div>

@@ -1,23 +1,20 @@
-# HireFound - Product Context
+# Yasmin Blasi - Product Context
 
 ## What this is
-HireFound is the boutique executive search and recruitment practice of Yasmin Blasi, based in Jordan and serving the MENA region. The public site at hirefound.com introduces the practice, lists live vacancies, and routes employers, event organisers, and early-career audiences to a single booking conversation.
+The site of Yasmin Blasi, TEDx speaker and workplace trainer based in Jordan. It gets her booked to speak and train, and introduces HireFound, her boutique recruitment practice, as the second thing she does. Identity rules live in `docs/brand.md`.
 
-## Who it serves
-- Employers hiring from junior to C-suite who want direct founder access instead of an agency handoff.
-- Event and university partners booking talks, workshops, and sessions for people starting out.
-- Candidates discovering open roles through the vacancies board. Candidates are not sold coaching or CV services.
+## Who it serves, in order
+- Event organizers and media looking for a speaker or panelist.
+- Companies and universities planning a workshop.
+- Employers hiring from junior to C-suite who want to work with her directly.
+- Candidates looking for open roles. Candidates are not sold coaching or CV services.
 
 ## Product truth
-- Founder-led: every engagement is with Yasmin directly. 10+ years in HR and recruitment.
-- Positioning: matchmaking, not seat-filling. Fit and story over keywords.
-- Proof on the page: TEDx speaker, panel and summit photography, live vacancies, and the booking calendar.
-- One conversion door: the booking dialog (Let's Talk). Secondary path: Explore open roles.
-
-## Brand commitments
-- Warm linen ground, burgundy primary, gold secondary. DM Serif display with Inter body.
-- Voice is plain, warm, and first-person. Short lines. No hype, no agency-speak.
-- Yasmin's photography is a trust asset and should lead where possible.
+- TEDx talk "No One Cares About You", TEDxZarqaUniversity, April 7, 2026.
+- More than ten years in HR and recruitment. Founder of HireFound.
+- Co-host of the Malaf podcast, about work, since October 2026.
+- Proof on the page: the talk, the podcast and her interviews, stage photography, live vacancies.
+- One conversion door: the booking dialog (Say hello). WhatsApp and email are the side doors.
 
 ## Constraints
 - Static Next.js export. No new backend for marketing surfaces.

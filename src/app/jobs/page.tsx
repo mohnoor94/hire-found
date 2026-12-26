@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
-import { WaveWarmToDark } from "@/components/site/sections/WaveWarmToDark";
 import { JobsPageClient } from "@/components/jobs/jobs-page-client";
 import { JobsSkeletons } from "@/components/jobs/jobs-states";
 
@@ -37,7 +36,7 @@ export const metadata: Metadata = {
 
 function JobsFallback() {
   return (
-    <section className="bg-warm px-6 py-12 lg:py-16" aria-label="Job listings">
+    <section className="px-6 py-12 lg:py-16" aria-label="Job listings">
       <div className="mx-auto max-w-5xl">
         <JobsSkeletons count={4} />
       </div>
@@ -54,13 +53,14 @@ export default function JobsPage() {
       <SiteNav />
       <main
         id="main-content"
-        className="page-transition-enter pt-[calc(var(--site-nav-offset)+1.5rem)]"
+        data-field="day"
+        data-chapter=""
+        className="pt-[calc(var(--site-nav-offset)+1.5rem)]"
       >
         <Suspense fallback={<JobsFallback />}>
           <JobsPageClient />
         </Suspense>
       </main>
-      <WaveWarmToDark />
       <SiteFooter />
     </>
   );
