@@ -16,17 +16,15 @@ export default function NotFound() {
       <SiteNav />
       <main
         id="main-content"
-        data-field="day"
+        data-field="linen"
         data-chapter=""
         className="flex min-h-svh flex-col justify-end px-[var(--margin)] pt-[calc(var(--nav-h)+3rem)] pb-16"
       >
         <h1 className="yb-display">
-          Wrong page.
-          <br />
-          Nobody noticed.
+          This page isn’t here.
         </h1>
         <p className="yb-lead mt-8 max-w-[34ch]">
-          This one has moved or never existed. Carry on as if you meant it.
+          It may have moved, or the link may be wrong.
         </p>
         <div className="yb-actions mt-8">
           <Link href="/" className="yb-btn">

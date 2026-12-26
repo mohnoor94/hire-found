@@ -44,7 +44,7 @@ declare global {
   }
 }
 
-const CAL_BRAND = "B0245C";
+const CAL_BRAND = "7A1E4A";
 const LOAD_TIMEOUT_MS = 12_000;
 
 function calEmbedSrc(calLink: string) {
@@ -76,7 +76,7 @@ export function CalDialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-[70] bg-[#0c0f33]/75 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[70] bg-black/55 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <DialogPrimitive.Content
           id="booking-modal"
           aria-describedby="booking-modal-description"
@@ -89,7 +89,7 @@ export function CalDialog({
               : undefined
           }
         >
-          <div className="flex h-16 shrink-0 items-center gap-3 bg-[var(--mist)] pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
+          <div className="flex h-16 shrink-0 items-center gap-3 bg-[var(--hf-warm)] pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
             <img
               src={withBasePath("/assets/yasmin/avatar.webp")}
               alt=""
@@ -98,7 +98,7 @@ export function CalDialog({
             <div className="min-w-0 flex-1">
               <DialogPrimitive.Title
                 id="booking-modal-title"
-                className="text-xl leading-tight font-semibold tracking-[-0.03em] text-text-main"
+                className="font-accent text-xl leading-tight text-primary"
               >
                 Book time with Yasmin
               </DialogPrimitive.Title>

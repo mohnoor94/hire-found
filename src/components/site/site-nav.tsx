@@ -9,61 +9,42 @@ import { useBookingModal } from "@/components/site/cal-dialog";
 import { whatsApp } from "@/components/site/links";
 
 const SECTIONS = [
+  { label: "Speaking", id: "speaking" },
+  { label: "Training", id: "training" },
   { label: "My story", id: "story" },
-  { label: "Listen", id: "talk" },
-  { label: "Work with me", id: "work" },
+  { label: "Hiring", id: "hiring" },
 ] as const;
 
-/** Out of the way while you read down, back as soon as you look up. */
-function useNavPosition() {
-  const [position, setPosition] = useState({ away: false, raised: false });
-
-  useEffect(() => {
-    let last = window.scrollY;
-    const read = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - last) < 6) return;
-      const next = { away: y > last && y > 120, raised: y > 120 };
-      last = y;
-      setPosition((now) =>
-        now.away === next.away && now.raised === next.raised ? now : next,
-      );
-    };
-    window.addEventListener("scroll", read, { passive: true });
-    return () => window.removeEventListener("scroll", read);
-  }, []);
-
-  return position;
-}
-
-/** The bar takes the light of the chapter passing under it. */
-function useChapter(initial: string) {
-  const [chapter, setChapter] = useState<{ field: string; id: string | null }>({
-    field: initial,
-    id: null,
-  });
+/** Which part of the page is under the bar. */
+function useCurrentSection(initial: string) {
+  const [current, setCurrent] = useState<{
+    id: string | null;
+    field: string;
+  }>({ id: null, field: initial });
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
     const sections = document.querySelectorAll<HTMLElement>(
-      "main[data-chapter], main [data-chapter], footer[data-field]",
+      "main [data-chapter], footer[data-field]",
     );
-    if (sections.length === 0) return;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const el = entry.target as HTMLElement;
-          setChapter({ field: el.dataset.field ?? initial, id: el.id || null });
+          setCurrent({
+            id: el.id || el.closest("section")?.id || null,
+            field: el.dataset.field ?? "linen",
+          });
         }
       },
-      { rootMargin: "-36px 0px -94% 0px", threshold: 0 },
+      { rootMargin: "-38px 0px -94% 0px", threshold: 0 },
     );
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
-  }, [initial]);
+  }, []);
 
-  return chapter;
+  return current;
 }
 
 export function SiteNav() {
@@ -73,8 +54,7 @@ export function SiteNav() {
   const { open } = useBookingModal();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-  const chapter = useChapter(onHomepage ? "night" : "day");
-  const position = useNavPosition();
+  const current = useCurrentSection(onHomepage ? "blush" : "linen");
 
   const sectionHref = (id: string) => (onHomepage ? `#${id}` : `/#${id}`);
   const homeLabel = onHomepage
@@ -87,9 +67,7 @@ export function SiteNav() {
         id="navbar"
         aria-label="Main navigation"
         className="yb-nav"
-        data-field={chapter.field}
-        data-away={position.away}
-        data-raised={position.raised}
+        data-field={current.field}
       >
         <div className="yb-nav-row">
           <Link
@@ -106,7 +84,7 @@ export function SiteNav() {
                 key={id}
                 href={sectionHref(id)}
                 aria-current={
-                  onHomepage && chapter.id === id ? "location" : undefined
+                  onHomepage && current.id === id ? "location" : undefined
                 }
               >
                 {label}
@@ -122,7 +100,7 @@ export function SiteNav() {
               data-size="nav"
               onClick={(e) => open(e.currentTarget)}
             >
-              Say hello
+              Book a call
             </button>
           </div>
 
@@ -134,7 +112,7 @@ export function SiteNav() {
               data-size="nav"
               onClick={(e) => open(e.currentTarget)}
             >
-              Say hello
+              Book a call
             </button>
             <button
               ref={menuButtonRef}
@@ -156,7 +134,7 @@ export function SiteNav() {
         <DialogPrimitive.Portal>
           <DialogPrimitive.Content
             id="mobile-nav"
-            data-field="night"
+            data-field="linen"
             aria-describedby={undefined}
             className="yb-sheet data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 duration-200"
           >
@@ -207,7 +185,7 @@ export function SiteNav() {
                   open(menuButtonRef.current);
                 }}
               >
-                Say hello
+                Book a call
               </button>
               <a
                 id="nav-whatsapp-mobile"

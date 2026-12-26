@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import {
   Aref_Ruqaa,
-  Bricolage_Grotesque,
-  IBM_Plex_Sans_Arabic,
+  DM_Serif_Display,
+  Inter,
+  Noto_Sans_Arabic,
 } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { withBasePath } from "@/lib/base-path";
@@ -15,13 +16,19 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#0C0F33",
+  themeColor: "#F6D3CA",
 };
 
-const bricolage = Bricolage_Grotesque({
+const inter = Inter({
   subsets: ["latin"],
-  axes: ["opsz"],
-  variable: "--font-bricolage",
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const dmSerif = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-dm-serif",
   display: "swap",
 });
 
@@ -32,17 +39,16 @@ const arefRuqaa = Aref_Ruqaa({
   display: "swap",
 });
 
-const plexArabic = IBM_Plex_Sans_Arabic({
+const notoSansArabic = Noto_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["400", "600"],
-  variable: "--font-plex-arabic",
+  variable: "--font-noto-arabic",
   display: "swap",
   preload: false,
 });
 
 const TITLE = "Yasmin Blasi - Speaker and Trainer";
 const DESCRIPTION =
-  "I started before I was ready. Yasmin Blasi is a TEDx speaker, trainer, co-host of the Malaf podcast and founder of HireFound in Jordan.";
+  "I speak. I train. I recruit. Yasmin Blasi is a TEDx speaker, trainer, co-host of the Malaf podcast and founder of HireFound in Jordan.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -60,7 +66,7 @@ export const metadata: Metadata = {
         url: "https://mohnoor94.github.io/hire-found/assets/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Yasmin Blasi laughing on stage. I started before I was ready.",
+        alt: "Yasmin Blasi on stage. I speak. I train. I recruit.",
       },
     ],
     type: "website",
@@ -80,9 +86,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={cn(
         "scroll-smooth font-sans",
-        bricolage.variable,
+        inter.variable,
+        dmSerif.variable,
         arefRuqaa.variable,
-        plexArabic.variable,
+        notoSansArabic.variable,
       )}
     >
       <body className="overflow-x-hidden bg-background font-sans text-foreground antialiased">

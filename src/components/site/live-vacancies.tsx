@@ -98,8 +98,7 @@ export function LiveVacancies() {
     <section
       id="vacancies"
       ref={containerRef}
-      data-field="day"
-      data-chapter=""
+      data-field="linen"
       className="s-roles"
     >
       <div className="s-roles-head">

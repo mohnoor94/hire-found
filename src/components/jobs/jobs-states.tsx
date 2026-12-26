@@ -92,9 +92,9 @@ export function JobsSkeletons({ count = 4 }: { count?: number }) {
     <div className="yb-board" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
         <div key={i} className="yb-tile motion-safe:animate-pulse">
-          <div className="h-7 w-2/3 rounded-full bg-[var(--blush)]" />
-          <div className="mt-3 h-4 w-full max-w-md rounded-full bg-[var(--white)]" />
-          <div className="mt-4 h-3 w-48 rounded-full bg-[var(--white)]" />
+          <div className="h-7 w-2/3 rounded-full bg-[var(--hf-warm-dark)]" />
+          <div className="mt-3 h-4 w-full max-w-md rounded-full bg-[var(--card)]" />
+          <div className="mt-4 h-3 w-48 rounded-full bg-[var(--card)]" />
         </div>
       ))}
     </div>

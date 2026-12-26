@@ -3,9 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 
 vi.mock("next/font/google", () => ({
-  IBM_Plex_Sans_Arabic: () => ({ variable: "--font-plex-arabic" }),
+  Noto_Sans_Arabic: () => ({ variable: "--font-noto-arabic" }),
   Aref_Ruqaa: () => ({ variable: "--font-aref" }),
-  Bricolage_Grotesque: () => ({ variable: "--font-bricolage" }),
+  DM_Serif_Display: () => ({ variable: "--font-dm-serif" }),
+  Inter: () => ({ variable: "--font-inter" }),
 }));
 
 import { metadata as layoutMetadata } from "@/app/layout";

@@ -1,114 +1,102 @@
 /*
- * Yasmin Blasi - site identity.
- * The rules behind these values are in docs/brand.md.
- *
- * She says hello from the stage, then the page is morning: each section picks
- * up the colour exactly where the last one left it.
+ * Yasmin Blasi - the public pages.
+ * Colours and fonts come from globals.css. The rules are in docs/brand.md:
+ * linen, burgundy and a little gold, one serif for what she says, and space.
  */
 
 :root {
-  --night: #0c0f33;
-  --plum: #3d1653;
-  --berry: #7d2460;
-  --rose: #e8667f;
-  --peach: #ffb78a;
-  --blush: #ffe3d6;
-  --white: #ffffff;
-  --mist: #fff1eb;
-  --ink: #2a0f2e;
+  --burgundy: #5e1639;
+  /* Gold that can be read on linen. */
+  --gold-ink: #9a6836;
 
-  --margin: clamp(1.375rem, 4.4vw, 5rem);
-  --section: clamp(6rem, 13vw, 13rem);
-  --nav-h: 5rem;
-  --round: 1.25rem;
+  --margin: max(1.5rem, calc(50% - 37rem));
+  --section: clamp(5rem, 9.5vw, 9rem);
+  --nav-h: 4.75rem;
 
-  --t-body: clamp(1.125rem, 1.05rem + 0.3vw, 1.3125rem);
-  --t-lead: clamp(1.3125rem, 1.1rem + 0.8vw, 1.8125rem);
-  --t-title: clamp(1.875rem, 1.4rem + 1.7vw, 3.125rem);
-  --t-say: clamp(1.875rem, 1.1rem + 3vw, 4.125rem);
-  --t-head: clamp(2.75rem, 1.6rem + 4.4vw, 6rem);
-  --t-display: clamp(3.125rem, 1.7rem + 5.9vw, 8rem);
+  --t-body: clamp(1.0625rem, 1.02rem + 0.2vw, 1.1875rem);
+  --t-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem);
+  --t-title: clamp(1.5rem, 1.35rem + 0.65vw, 1.9375rem);
+  --t-head: clamp(2.375rem, 1.8rem + 2.3vw, 3.875rem);
+  --t-display: clamp(3.625rem, 1.9rem + 6vw, 6.75rem);
 
   --ease-out-yb: cubic-bezier(0.22, 1, 0.36, 1);
-}
-@media (max-width: 899px) {
-  :root {
-    --nav-h: 4.25rem;
-  }
 }
 
 [data-field] {
   color: var(--f-ink);
 }
-[data-field="night"] {
-  --f-bg: var(--night);
-  --f-ink: #fff;
-  --f-btn: #fff;
-  --f-btn-ink: var(--ink);
+[data-field="linen"] {
+  --f-ink: var(--foreground);
+  --f-head: var(--primary);
+  --f-btn: var(--primary);
+  --f-btn-hover: var(--hf-primary-light);
+  --f-btn-ink: var(--primary-foreground);
 }
-[data-field="day"] {
-  --f-bg: var(--mist);
-  --f-ink: var(--ink);
-  --f-btn: var(--ink);
-  --f-btn-ink: #fff;
+[data-field="blush"],
+[data-field="honey"] {
+  --f-ink: #3d0f27;
+  --f-head: var(--burgundy);
+  --f-btn: var(--burgundy);
+  --f-btn-hover: var(--primary);
+  --f-btn-ink: var(--hf-warm);
 }
-main[data-field] {
-  background-color: var(--mist);
+[data-field="blush"] {
+  --f-bg: #f6d3ca;
 }
-/* A breath of film grain, which also keeps the long skies from banding. */
-body::after {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: url("./grain.webp");
-  content: "";
-  pointer-events: none;
+[data-field="honey"] {
+  --f-bg: #eec68c;
+}
+[data-field="linen"] {
+  --f-bg: var(--hf-warm);
+}
+[data-field="burgundy"] {
+  --f-bg: var(--burgundy);
+}
+[data-field="burgundy"] {
+  --f-ink: var(--hf-warm);
+  --f-head: var(--hf-warm);
+  --f-btn: var(--hf-warm);
+  --f-btn-hover: #fff;
+  --f-btn-ink: var(--primary);
 }
 
-/* A chapter lands flush with the top of the screen. */
-:is(main, footer)[data-field],
+/* A section's own space already clears the bar. */
 [data-chapter] {
   scroll-margin-top: calc(var(--site-nav-offset) * -1);
 }
 
-/* === Type: one voice, talking === */
+/* === Type === */
 .yb-display,
 .yb-head,
-.yb-title,
-.yb-say {
-  font-weight: 500;
+.yb-title {
+  color: var(--f-head);
+  font-family: var(--font-dm-serif), Georgia, serif;
+  font-weight: 400;
   text-wrap: balance;
 }
 .yb-display {
   font-size: var(--t-display);
-  line-height: 0.98;
-  letter-spacing: -0.037em;
+  line-height: 1;
+  letter-spacing: -0.028em;
 }
 .yb-head {
   font-size: var(--t-head);
-  line-height: 1.02;
-  letter-spacing: -0.034em;
-}
-.yb-say {
-  font-size: var(--t-say);
-  line-height: 1.17;
-  letter-spacing: -0.027em;
-  text-wrap: pretty;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
 }
 .yb-title {
   font-size: var(--t-title);
-  line-height: 1.1;
-  letter-spacing: -0.032em;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
 }
 .yb-lead {
   font-size: var(--t-lead);
-  line-height: 1.42;
-  letter-spacing: -0.012em;
+  line-height: 1.6;
   text-wrap: pretty;
 }
 .yb-body {
   font-size: var(--t-body);
-  line-height: 1.6;
+  line-height: 1.65;
   text-wrap: pretty;
 }
 /* Ruqaa is how Arabic is written by hand. Leave room below it for the dots. */
@@ -116,19 +104,12 @@ body::after {
   font-family: var(--font-aref), serif;
   font-weight: 400;
   letter-spacing: 0;
-  line-height: 1.7;
-}
-
-/* === Frame === */
-.yb-section {
-  position: relative;
-  padding: var(--section) var(--margin);
 }
 
 /* === Controls === */
 .yb-btn {
   display: inline-flex;
-  min-height: 3.5rem;
+  min-height: 3.25rem;
   align-items: center;
   justify-content: center;
   gap: 0.625rem;
@@ -136,15 +117,14 @@ body::after {
   border-radius: 999px;
   background-color: var(--f-btn);
   color: var(--f-btn-ink);
-  font-size: 1.125rem;
-  font-weight: 500;
-  letter-spacing: -0.012em;
+  font-size: 1rem;
+  font-weight: 600;
   white-space: nowrap;
   touch-action: manipulation;
   cursor: pointer;
   transition:
-    transform 220ms var(--ease-out-yb),
-    background-color 220ms ease;
+    transform 160ms var(--ease-snappy),
+    background-color 160ms ease-out;
 }
 .yb-btn:active {
   transform: scale(0.97);
@@ -152,23 +132,22 @@ body::after {
 .yb-btn[data-size="nav"] {
   min-height: 2.75rem;
   padding: 0 1.25rem;
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
 }
 .yb-link {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  font-size: 1.125rem;
-  font-weight: 500;
+  color: var(--f-head);
+  font-weight: 600;
   text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.32em;
-  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
-  transition: text-decoration-color 180ms ease;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 0.35em;
+  transition: text-decoration-color 160ms ease-out;
 }
 @media (hover: hover) and (pointer: fine) {
   .yb-btn:hover {
-    background-color: color-mix(in srgb, var(--f-btn) 84%, var(--rose));
+    background-color: var(--f-btn-hover);
   }
   .yb-link:hover {
     text-decoration-color: currentColor;
@@ -178,22 +157,23 @@ body::after {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.5rem;
+  gap: 0.75rem 1.75rem;
 }
 [data-field] :is(a, button, input):focus-visible,
 [data-field]:is(a, button):focus-visible {
-  outline: 3px solid var(--f-ink);
+  outline: 2px solid var(--f-head);
   outline-offset: 3px;
 }
 
-/* === Navigation: steps aside while you read === */
+/* === Navigation === */
 .yb-wordmark {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
+  color: var(--f-head);
+  font-family: var(--font-dm-serif), Georgia, serif;
   font-size: 1.5rem;
-  font-weight: 500;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.015em;
   white-space: nowrap;
 }
 .yb-nav {
@@ -201,17 +181,8 @@ body::after {
   inset: 0 0 auto;
   z-index: 50;
   padding-top: env(safe-area-inset-top);
-  transition:
-    transform 420ms var(--ease-out-yb),
-    background-color 300ms ease,
-    color 300ms ease;
-}
-.yb-nav[data-raised="true"] {
-  background-color: color-mix(in srgb, var(--f-bg) 62%, transparent);
-  backdrop-filter: blur(18px);
-}
-.yb-nav[data-away="true"]:not(:focus-within) {
-  transform: translateY(-110%);
+  background-color: var(--f-bg);
+  color: var(--f-ink);
 }
 .yb-nav-row {
   display: flex;
@@ -224,25 +195,29 @@ body::after {
 .yb-nav-links {
   display: flex;
   align-items: center;
-  gap: clamp(1.25rem, 2.6vw, 2.5rem);
+  gap: clamp(1.25rem, 2.4vw, 2.25rem);
 }
 .yb-nav-links a {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  font-size: 1.0625rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
   text-decoration: underline;
   text-decoration-color: transparent;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.4em;
-  transition: text-decoration-color 200ms ease;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.5em;
+  transition:
+    color 160ms ease-out,
+    text-decoration-color 160ms ease-out;
 }
 .yb-nav-links a[aria-current] {
-  text-decoration-color: currentColor;
+  color: var(--f-head);
+  text-decoration-color: var(--secondary);
 }
 @media (hover: hover) and (pointer: fine) {
   .yb-nav-links a:hover {
-    text-decoration-color: currentColor;
+    color: var(--f-head);
   }
 }
 .yb-nav-compact {
@@ -258,6 +233,7 @@ body::after {
   justify-content: center;
   margin-right: -0.6rem;
   border-radius: 999px;
+  color: var(--f-head);
   cursor: pointer;
 }
 @media (max-width: 899px) {
@@ -276,7 +252,7 @@ body::after {
   flex-direction: column;
   overflow-y: auto;
   padding: env(safe-area-inset-top) var(--margin) calc(1.5rem + env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, var(--night), var(--plum) 60%, var(--berry));
+  background-color: var(--hf-warm);
   outline: none;
 }
 .yb-sheet-top {
@@ -292,11 +268,12 @@ body::after {
 }
 .yb-sheet li a {
   display: block;
-  padding: 0.4rem 0;
-  font-size: clamp(2.375rem, 11.5vw, 4rem);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 1.08;
+  padding: 0.5rem 0;
+  color: var(--f-head);
+  font-family: var(--font-dm-serif), Georgia, serif;
+  font-size: clamp(2.25rem, 10vw, 3.25rem);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
 .yb-sheet-foot {
   display: grid;
@@ -307,228 +284,318 @@ body::after {
   width: 100%;
 }
 
-/* === 1. Hello === */
-.s-hello {
-  --p: 0;
+/* === Her photographs: a print on a second sheet of paper, a little askew === */
+.s-print {
   position: relative;
-  display: flex;
-  min-height: 100svh;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-end;
-  gap: clamp(1.25rem, 3svh, 2.25rem);
-  overflow: hidden;
-  padding: calc(var(--nav-h) + 1rem) var(--margin) clamp(1.75rem, 6svh, 4rem);
-  background-color: var(--night);
 }
-.s-hello-photo {
-  position: absolute;
-  inset: 0;
+.s-print > div {
+  position: relative;
 }
-/* The hall going dark towards her words, so they can be read. */
-.s-hello-photo::after {
+.s-print > div::before {
   position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to right, rgb(12 15 51 / 0.72), rgb(12 15 51 / 0) 58%),
-    linear-gradient(to top, var(--night) 4%, rgb(12 15 51 / 0) 58%);
+  inset: -0.6rem;
+  border: 1px solid color-mix(in srgb, var(--secondary) 60%, transparent);
+  border-radius: 1.4rem;
+  background-color: var(--hf-warm-dark);
   content: "";
+  transform: rotate(-1.1deg);
 }
-.s-hello-back {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 100% 0;
-}
-.s-hello-her {
-  --w: min(96vw, 150svh);
-  position: absolute;
-  top: 5svh;
-  left: calc(68vw - 0.45 * var(--w));
-  width: var(--w);
-  max-width: none;
-  height: auto;
-  transform: translateY(calc(var(--p) * 7svh)) scale(calc(1 + var(--p) * 0.05));
-}
-.s-hello > :not(.s-hello-photo) {
+.s-print img {
   position: relative;
+  width: 100%;
+  border-radius: 1rem;
+  object-fit: cover;
 }
-.s-hello > .yb-lead {
-  max-width: 25em;
+.s-print figcaption,
+.s-watch figcaption {
+  color: var(--muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
-.s-hello h1 {
+.s-print figcaption {
+  margin-top: 1.4rem;
+}
+
+/* === 1. Three covers: she stands in front of what she does === */
+.s-cover {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 35rem;
+  overflow: hidden;
+  background-color: var(--f-bg);
+}
+.s-cover-say {
+  position: absolute;
+  top: calc(var(--nav-h) + 1svh);
+  left: calc(var(--margin) - 0.02em);
+  color: var(--f-head);
+  font-family: var(--font-dm-serif), Georgia, serif;
+  font-size: min(22.5vw, 39svh);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.s-cover > img {
+  position: absolute;
+  bottom: 0;
+  width: auto;
+  max-width: none;
+}
+#hero > img {
+  right: -8vw;
+  height: min(76svh, 62vw);
+}
+#i-train > img {
+  right: 4vw;
+  bottom: -14svh;
+  height: 98svh;
+}
+#i-recruit > img {
+  right: -3vw;
+  height: min(70svh, 56vw);
+}
+.s-cover-name,
+.s-cover-more {
+  position: absolute;
+  left: var(--margin);
+}
+.s-cover-name {
+  bottom: calc(clamp(1.75rem, 5svh, 3.5rem) + 10.25rem);
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.25rem);
+  letter-spacing: -0.015em;
+}
+.s-cover-name .yb-hand {
+  color: var(--f-head);
+  font-size: 1.8em;
+  line-height: 1.35;
+}
+.s-cover-more {
+  bottom: clamp(1.75rem, 5svh, 3.5rem);
   display: grid;
-  max-width: 58rem;
-  gap: clamp(0.75rem, 2svh, 1.25rem);
+  width: min(27rem, 40vw);
+  gap: 1.5rem;
 }
-@media (max-width: 899px) and (orientation: portrait) {
-  .s-hello-her {
-    --w: min(172vw, 84svh);
-    top: 9svh;
-    left: calc(56vw - 0.45 * var(--w));
+/* Her name is written once, from the first letter, the way a pen would. */
+@media (prefers-reduced-motion: no-preference) {
+  .s-cover-name .yb-hand {
+    animation: yb-write 1500ms cubic-bezier(0.45, 0.05, 0.3, 1) 700ms both;
   }
-  .s-hello-photo::after {
-    background: linear-gradient(to top, var(--night) 24%, rgb(12 15 51 / 0) 66%);
+  .s-sign.is-visible {
+    animation: yb-write 1900ms cubic-bezier(0.45, 0.05, 0.3, 1) 150ms both;
+  }
+  #hero > img {
+    animation: yb-enter 1200ms var(--ease-out-yb) 100ms backwards;
+  }
+  #hero .s-cover-say {
+    animation: yb-say 1300ms var(--ease-out-yb) backwards;
+  }
+  /* The words drift slower than she does as the next cover comes in. */
+  @supports (animation-timeline: view()) {
+    .s-cover:not(#hero) .s-cover-say {
+      animation: yb-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes yb-write {
+  from {
+    clip-path: inset(-20% -10% -30% 100%);
+  }
+  to {
+    clip-path: inset(-20% -10% -30% -10%);
+  }
+}
+@keyframes yb-enter {
+  from {
+    transform: translateY(9%);
+  }
+}
+@keyframes yb-say {
+  from {
+    opacity: 0;
+    transform: translateY(16%);
+  }
+}
+@keyframes yb-drift {
+  from {
+    transform: translateY(-45%);
   }
 }
 
-/* === 2. How she started === */
-.s-story {
+/* === Sections === */
+.s-section {
+  padding: var(--section) var(--margin);
+}
+.s-section[data-tone="deep"] {
+  background-color: var(--hf-warm-dark);
+}
+.s-section:is([data-field="honey"], [data-field="blush"], [data-field="burgundy"]) {
+  background-color: var(--f-bg);
+}
+.s-intro {
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-  align-items: center;
-  gap: 3rem clamp(3rem, 7vw, 8rem);
-  padding: calc(var(--section) * 0.8) var(--margin);
-  background: linear-gradient(to bottom, var(--mist), var(--blush));
+  max-width: 46rem;
+  gap: 1.25rem;
 }
-.s-story-say {
-  display: grid;
-  gap: clamp(1.75rem, 3vw, 2.75rem);
-}
-.s-story-say > .yb-lead {
-  max-width: 28em;
-}
-.s-story-text {
-  display: grid;
-  gap: 1em;
-}
-/* Two things got ticked: starting first, and this website a while later. */
-.s-list {
-  display: grid;
-  gap: 0.35rem;
-  font-size: var(--t-title);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
-}
-.s-list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5em;
-}
-.s-list svg {
-  width: 0.82em;
-  height: 0.82em;
-  flex-shrink: 0;
-  margin-top: 0.2em;
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.s-list path {
-  stroke: #fff;
-  stroke-width: 3.4;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  opacity: 0;
-}
-.s-list small {
-  display: inline-block;
-  margin-left: 0.75em;
-  font-size: var(--t-body);
+
+/* === 2. Speaking === */
+.s-huge {
+  color: var(--f-head);
+  font-family: var(--font-dm-serif), Georgia, serif;
+  font-size: min(15.6vw, 19rem);
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.045em;
+  line-height: 0.9;
 }
-.s-list [data-done] {
-  --wait: 500ms;
+.s-huge > span:not(.sr-only) {
+  display: block;
 }
-.s-list [data-done="later"] {
-  --wait: 1300ms;
+
+/* The title of her talk, big enough to be a joke on itself. */
+.s-title {
+  position: relative;
+  padding: clamp(4rem, 8vw, 8rem) var(--margin) clamp(4.5rem, 9vw, 9rem);
 }
-.s-list circle {
-  transition: fill 260ms ease var(--wait), stroke 260ms ease var(--wait);
+.s-title .s-huge > span:first-child {
+  text-indent: -0.4em;
 }
-.s-list path {
-  transition:
-    stroke-dashoffset 420ms var(--ease-out-yb) var(--wait),
-    opacity 1ms linear var(--wait);
+.s-title .s-huge {
+  font-size: min(15.6vw, 14.75rem);
 }
-.s-list small {
-  transition: opacity 500ms ease calc(var(--wait, 0ms) + 300ms);
+@media (min-width: 900px) and (max-width: 1379px) {
+  .s-title .s-huge > span:first-child {
+    text-indent: 0;
+  }
 }
-.s-list:not(.is-visible) small {
-  opacity: 0;
+.s-title .s-huge > span:last-child {
+  white-space: nowrap;
 }
-.s-list.is-visible [data-done] circle {
-  fill: #d43d63;
-  stroke: #d43d63;
+.s-title > div {
+  display: grid;
+  max-width: 34rem;
+  justify-items: start;
+  gap: 1.5rem;
+  margin-top: 2rem;
 }
-.s-list.is-visible [data-done] path {
-  opacity: 1;
-  stroke-dashoffset: 0;
+@media (min-width: 1100px) {
+  /* The explanation sits in the space "cares" leaves open. */
+  .s-title > div {
+    position: absolute;
+    top: clamp(5rem, 9.5vw, 10rem);
+    right: var(--margin);
+    width: min(25rem, 29vw);
+    margin-top: 0;
+  }
 }
-:is(.s-story, .s-together) figure img {
-  width: 100%;
-  border-radius: var(--round);
+
+/* What she speaks about: one line each, edge to edge. */
+.s-topics-field {
+  overflow: hidden;
+  padding: clamp(4rem, 7vw, 7rem) var(--margin);
+  background-color: var(--f-bg);
 }
-figcaption {
-  margin-top: 0.9rem;
-  font-size: 1.0625rem;
-  line-height: 1.45;
+.s-topics {
+  margin-top: clamp(1.5rem, 3vw, 3rem);
 }
-figcaption strong {
-  font-size: clamp(1.1875rem, 1.1rem + 0.35vw, 1.4375rem);
-  font-weight: 500;
-  letter-spacing: -0.02em;
+.s-topics li {
+  padding: 0.12em 0 0.2em;
+  border-top: 1px solid color-mix(in srgb, var(--f-head) 28%, transparent);
+  color: var(--f-head);
+  font-family: var(--font-dm-serif), Georgia, serif;
+  font-size: min(7.1vw, 6.5rem);
+  white-space: nowrap;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+/* Malaf: the word itself, enormous, with the episodes laid over it. */
+.s-malaf {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(4.5rem, 8vw, 8rem) var(--margin) var(--section);
+  background-color: var(--f-bg);
+}
+.s-malaf-word {
+  position: absolute;
+  top: -0.12em;
+  right: calc(var(--margin) - 1vw);
+  color: var(--primary);
+  font-size: min(46vw, 48rem);
   line-height: 1.25;
 }
-@media (max-width: 899px) {
-  .s-story {
-    grid-template-columns: 1fr;
-  }
-  .s-list small {
-    display: block;
-    margin: 0.15rem 0 0.35rem;
-  }
-}
-
-/* === 3. Hear her === */
-.s-listen {
+.s-malaf-say {
+  position: relative;
   display: grid;
-  gap: clamp(4.5rem, 9vw, 9rem);
-  padding: calc(var(--section) * 0.5) var(--margin) calc(var(--section) * 0.8);
-  background: linear-gradient(to bottom, var(--blush), #ffd0b4);
+  gap: 1.5rem;
+  max-width: 32rem;
 }
-.s-listen > h2 {
-  margin-bottom: calc(clamp(4.5rem, 9vw, 9rem) * -0.5);
+.s-malaf .s-watch {
+  position: relative;
+  margin-top: clamp(5rem, 13vw, 13rem);
 }
-.s-listen-talk,
-.s-listen-malaf {
+.s-malaf .s-watch :is(figcaption, strong) {
+  color: var(--f-ink);
+}
+.s-talk > .s-film {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  border-radius: 0;
+}
+.s-film:not([data-playing]) .s-play {
+  padding-inline: var(--margin);
+}
+.s-list {
+  width: 100%;
+}
+.s-list li {
+  padding: 1rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--secondary) 45%, transparent);
+}
+.s-list li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.s-watch {
   display: grid;
-  gap: clamp(1.75rem, 3vw, 3rem);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(2rem, 3vw, 2.75rem) clamp(1rem, 2vw, 1.75rem);
+  margin-top: clamp(2.5rem, 4.5vw, 4rem);
 }
-.s-listen-say {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 1rem clamp(2rem, 6vw, 7rem);
+.s-watch figure {
+  grid-column: span 2;
 }
-.s-listen-say [lang="ar"] {
+.s-watch figure:nth-child(-n + 2) {
+  grid-column: span 3;
+}
+.s-watch figcaption {
+  margin-top: 0.9rem;
+}
+.s-watch strong {
+  color: var(--foreground);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.s-more {
+  margin-top: var(--section);
+}
+.s-more [lang="ar"] {
   font-family: var(--font-aref), serif;
   letter-spacing: 0;
   line-height: 1;
-}
-.s-pair {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2.5rem clamp(1rem, 2vw, 2rem);
-}
-.s-listen-guest {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 2.5rem clamp(1rem, 2vw, 2rem);
 }
 .s-clip {
   position: relative;
   aspect-ratio: 16 / 9;
   width: 100%;
   overflow: hidden;
-  border-radius: var(--round);
-  background-color: var(--ink);
+  border-radius: 1rem;
+  background-color: var(--burgundy);
 }
 .s-clip :is(img, iframe) {
   position: absolute;
@@ -541,6 +608,12 @@ figcaption strong {
   object-fit: cover;
   transition: transform 700ms var(--ease-out-yb);
 }
+.s-film {
+  border-radius: 1.25rem;
+}
+.s-film:not([data-playing]) {
+  aspect-ratio: 2 / 1;
+}
 .s-film img {
   object-position: 50% 30%;
 }
@@ -550,31 +623,29 @@ figcaption strong {
   display: flex;
   width: 100%;
   align-items: end;
-  gap: 1.25rem;
-  padding: clamp(0.875rem, 1.4vw, 1.25rem);
+  gap: 1.125rem;
+  padding: clamp(0.875rem, 1.4vw, 1.125rem);
   border-radius: inherit;
   color: #fff;
-  font-size: 1.125rem;
   line-height: 1.4;
   text-align: left;
   cursor: pointer;
 }
 .s-play strong {
-  font-size: clamp(1.375rem, 1.1rem + 0.8vw, 1.875rem);
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-family: var(--font-dm-serif), Georgia, serif;
+  font-size: var(--t-title);
+  font-weight: 400;
 }
 .s-play-disc {
   display: inline-flex;
-  width: 3.25rem;
-  height: 3.25rem;
+  width: 3rem;
+  height: 3rem;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background-color: #fff;
-  color: var(--ink);
-  transition: transform 500ms var(--ease-out-yb);
+  background-color: var(--hf-warm);
+  color: var(--primary);
 }
 .s-play-disc svg {
   width: 36%;
@@ -583,162 +654,235 @@ figcaption strong {
   fill: currentColor;
 }
 .s-film .s-play {
-  align-items: end;
-  padding: clamp(1.25rem, 3vw, 2.75rem);
+  align-items: center;
+  align-content: end;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  padding-top: 0;
+  top: auto;
+  height: 100%;
 }
-.s-film .s-play > span:last-child {
-  padding-bottom: 0.4rem;
+.s-film .s-play > * {
+  align-self: end;
 }
 .s-film .s-play-disc {
-  width: clamp(4rem, 6.5vw, 6rem);
-  height: clamp(4rem, 6.5vw, 6rem);
+  width: clamp(3.5rem, 5vw, 4.5rem);
+  height: clamp(3.5rem, 5vw, 4.5rem);
 }
 .s-play:focus-visible {
   outline-color: #fff !important;
   outline-offset: -6px !important;
 }
 @media (hover: hover) and (pointer: fine) {
-  .s-play:hover .s-play-disc {
-    transform: scale(1.1);
-  }
   .s-clip:hover img {
-    transform: scale(1.025);
-  }
-}
-@media (max-width: 899px) {
-  .s-film:not([data-playing]) {
-    aspect-ratio: 4 / 5;
-  }
-  .s-film img {
-    object-position: 60% 30%;
-  }
-  .s-listen-say,
-  .s-pair,
-  .s-listen-guest {
-    grid-template-columns: 1fr;
+    transform: scale(1.02);
   }
 }
 
-/* === 4. Your turn === */
-.s-turn {
-  padding: calc(var(--section) * 0.9) var(--margin);
-  background: linear-gradient(to bottom, #ffd0b4, #ff9f8c 45%, var(--peach));
-}
-.s-turn h2 {
-  max-width: 11em;
-}
-.s-turn > .yb-lead {
-  margin-top: 1.25rem;
-}
-.s-turn-grid {
+/* === 3 and 4. Training, and her story: a photograph beside the words === */
+.s-beside {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 3rem clamp(2rem, 6vw, 7rem);
-  margin-top: clamp(2.5rem, 4.5vw, 4.5rem);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: clamp(3rem, 7vw, 7rem);
 }
-.s-asks {
+.s-beside[data-photo="right"] {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+.s-beside[data-photo="right"] > figure {
+  order: 1;
+}
+.s-beside img {
+  aspect-ratio: 4 / 5;
+}
+.s-beside > div {
   display: grid;
   justify-items: start;
-  align-content: start;
-  gap: 0.75rem;
+  gap: 1.5rem;
 }
-.s-asks button {
-  min-height: 3.5rem;
-  padding: 0.7rem 1.6rem;
-  border-radius: 1.9rem;
-  background-color: rgb(255 255 255 / 0.42);
-  font-size: clamp(1.1875rem, 1rem + 0.8vw, 1.625rem);
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    background-color 220ms ease,
-    color 220ms ease,
-    transform 320ms var(--ease-out-yb);
+.s-beside .yb-lead {
+  max-width: 34em;
 }
-.s-asks button:active {
-  transform: scale(0.98);
+.s-beside .yb-actions {
+  margin-top: 0.75rem;
 }
-@media (hover: hover) and (pointer: fine) {
-  .s-asks button:hover {
-    background-color: rgb(255 255 255 / 0.75);
+.s-who {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 0.5rem;
+}
+.s-who > div {
+  display: grid;
+  gap: 0.4rem;
+}
+
+/* The doubts, in the language she heard them in. Each one lets go as you pass. */
+.s-doubts {
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+}
+.s-doubts li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 3rem;
+  padding: clamp(1.25rem, 2.4vw, 2rem) 0;
+  border-top: 1px solid color-mix(in srgb, var(--secondary) 45%, transparent);
+  color: var(--f-ink);
+  font-family: var(--font-dm-serif), Georgia, serif;
+  font-size: clamp(2rem, 0.9rem + 4.6vw, 6rem);
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.s-doubts li:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary) 45%, transparent);
+}
+.s-doubts .yb-hand {
+  margin-inline-end: auto;
+  color: var(--secondary);
+  line-height: 1.5;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .s-doubts li > span {
+      animation: yb-let-go linear both;
+      animation-timeline: view();
+      animation-range: exit-crossing -33vh exit-crossing -9vh;
+    }
   }
 }
-.s-asks button[aria-pressed="true"] {
-  background-color: var(--ink);
-  color: #fff;
-}
-.s-answer {
-  min-height: 19rem;
-}
-.s-answer .yb-say {
-  margin-bottom: 1.5rem;
-}
-.s-answer > * {
-  animation: yb-rise 700ms var(--ease-out-yb) backwards;
-}
-@keyframes yb-rise {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-}
-@media (max-width: 899px) {
-  .s-turn-grid {
-    grid-template-columns: 1fr;
+@keyframes yb-let-go {
+  to {
+    opacity: 0.16;
   }
 }
 
-/* === 5. Work together === */
-.s-together {
+/* Training: she stands in front of the headline, like the covers. */
+.s-train {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(6rem, 9vw, 9rem) var(--margin) clamp(4rem, 6vw, 6rem);
+  background-color: var(--f-bg);
+}
+.s-train > div {
+  position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
-  align-items: start;
-  gap: 3rem clamp(2.5rem, 7vw, 8rem);
-  padding: calc(var(--section) * 0.8) var(--margin) calc(var(--section) * 0.5);
-  background: linear-gradient(to bottom, var(--peach), var(--blush) 40%, var(--mist));
+  justify-items: start;
+  gap: 1.75rem;
+  width: min(34rem, 44vw);
+  margin-top: clamp(2.5rem, 5vw, 5rem);
 }
-@media (min-width: 900px) {
-  .s-together > figure {
-    position: sticky;
-    top: calc(50svh - 17vw);
-  }
+.s-train > img {
+  position: absolute;
+  right: 1vw;
+  bottom: 0;
+  width: min(35vw, 38rem);
+  height: auto;
 }
-.s-ways {
-  display: grid;
-  gap: clamp(3rem, 5.5vw, 5.5rem);
-  margin-top: clamp(3rem, 5vw, 5rem);
+
+.s-train .s-huge {
+  font-size: min(13.4vw, 12.4rem);
+  white-space: nowrap;
 }
-.s-ways article {
+
+/* The doubts, loud and in the dark. The next section turns the light on. */
+.s-voices {
+  overflow: hidden;
+  padding: clamp(6rem, 9vw, 9rem) var(--margin) clamp(5rem, 9vw, 9rem);
+  background-color: var(--f-bg);
+}
+.s-voices .s-intro {
+  max-width: none;
+  gap: clamp(2rem, 4vw, 4rem);
+}
+.s-voices .yb-lead {
+  max-width: 32em;
+}
+
+/* HireFound, across the whole page. */
+.s-hiring-field {
+  overflow: hidden;
+}
+.s-hirefound {
+  margin-bottom: clamp(2.5rem, 5vw, 5rem);
+  font-size: min(19.2vw, 16.3rem);
+  white-space: nowrap;
+}
+
+/* The turn in her story, as big as it felt. */
+.s-anyway {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--f-bg);
+}
+.s-anyway > p:first-child {
+  padding: clamp(4rem, 7vw, 7rem) var(--margin) 0;
+  color: var(--f-head);
+  font-family: var(--font-dm-serif), Georgia, serif;
+  font-size: min(21vw, 22rem);
+  letter-spacing: -0.045em;
+  line-height: 0.86;
+}
+.s-anyway > p:first-child span {
+  display: block;
+}
+.s-anyway > img {
+  position: absolute;
+  right: -7vw;
+  bottom: 0;
+  width: min(58vw, 62rem);
+  height: auto;
+}
+.s-anyway > div {
+  position: relative;
   display: grid;
   gap: 1rem;
-  scroll-margin-top: 3rem;
+  width: min(27rem, 36vw);
+  margin-left: var(--margin);
+  padding: clamp(3rem, 6vw, 6rem) 0 clamp(4rem, 7vw, 7rem);
 }
-.s-ways article > div:first-child {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .s-anyway > img {
+      animation: yb-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 48%;
+    }
+  }
+}
+@keyframes yb-lift {
+  from {
+    transform: translateY(26%);
+  }
+}
+
+/* === 5. HireFound === */
+.s-hiring {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  align-items: start;
+  gap: 3rem clamp(3rem, 7vw, 7rem);
+}
+.s-hiring > div:first-child {
+  display: grid;
+  justify-items: start;
   gap: 1.5rem;
-}
-.s-ways .yb-lead {
-  max-width: 30em;
 }
 .s-hf {
   width: auto;
-  height: 3.75rem;
-  color: #7a1e4a;
+  height: 3.5rem;
+  color: var(--primary);
 }
-.s-ways .yb-actions {
-  margin-top: 1.75rem;
+.s-hiring .yb-actions {
+  margin-top: 0.75rem;
 }
-@media (max-width: 899px) {
-  .s-together {
-    grid-template-columns: 1fr;
-  }
-  .s-together > figure {
-    order: 1;
-  }
+.s-hiring .s-list li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.5rem 0;
+}
+.s-hiring .s-list li:first-child {
+  padding-top: 0;
 }
 
 /* === Open roles === */
@@ -746,18 +890,14 @@ figcaption strong {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   align-items: start;
-  gap: 2.5rem clamp(2rem, 6vw, 7rem);
-  padding: calc(var(--section) * 0.6) var(--margin);
-  background-color: var(--mist);
+  gap: 2.5rem clamp(3rem, 7vw, 7rem);
+  padding: 0 var(--margin) var(--section);
+  background-color: var(--hf-warm-dark);
+  scroll-margin-top: 2rem;
 }
 .s-roles-head {
   display: grid;
   gap: 1.25rem;
-}
-@media (max-width: 899px) {
-  .s-roles {
-    grid-template-columns: 1fr;
-  }
 }
 .yb-board {
   display: grid;
@@ -765,115 +905,248 @@ figcaption strong {
 }
 .yb-tile {
   display: block;
-  padding: clamp(1.5rem, 2.8vw, 2.75rem);
-  border-radius: var(--round);
-  background-color: var(--white);
-  color: var(--ink);
-  transition: background-color 240ms ease;
-}
-a.yb-tile:active {
-  background-color: var(--peach);
+  padding: clamp(1.5rem, 2.6vw, 2.25rem);
+  border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
+  border-radius: 1rem;
+  background-color: var(--card);
+  color: var(--foreground);
+  transition: border-color 200ms ease-out;
 }
 .yb-filter {
   min-height: 2.75rem;
   padding: 0 1.15rem;
   border-radius: 999px;
-  background-color: var(--white);
-  color: var(--ink);
-  font-size: 1.0625rem;
+  background-color: color-mix(in srgb, var(--primary) 8%, var(--hf-warm));
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 600;
   cursor: pointer;
   transition:
-    background-color 180ms ease,
-    color 180ms ease;
+    background-color 160ms ease-out,
+    color 160ms ease-out;
 }
 .yb-filter[aria-pressed="true"] {
-  background-color: var(--ink);
-  color: #fff;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
 }
 @media (hover: hover) and (pointer: fine) {
-  a.yb-tile:hover,
+  a.yb-tile:hover {
+    border-color: var(--primary);
+  }
   .yb-filter[aria-pressed="false"]:hover {
-    background-color: var(--blush);
+    color: var(--primary);
   }
 }
 
-/* === The end: the sun is up === */
+/* === The end === */
 .s-end {
-  position: relative;
-  overflow: hidden;
-  padding: var(--section) var(--margin) 1.75rem;
-  background: linear-gradient(
-    to bottom,
-    var(--mist),
-    var(--blush) 20%,
-    var(--peach) 58%,
-    #f98f83 88%,
-    #f07a80
-  );
-}
-.s-end h2 {
-  max-width: 10em;
+  display: grid;
+  gap: clamp(4rem, 8vw, 7rem);
+  padding: var(--section) var(--margin) 2rem;
+  background-color: var(--burgundy);
 }
 .s-end-say {
   display: grid;
-  max-width: 34rem;
-  gap: 2rem;
-  margin-top: clamp(2rem, 4vw, 3.5rem);
+  justify-items: start;
+  gap: 1.5rem;
 }
-.s-sign {
-  margin: clamp(1rem, 3vw, 3rem) 0 0;
-  color: #fff;
-  font-size: clamp(9rem, 33vw, 36rem);
-  line-height: 1.32;
-  text-align: center;
-  white-space: nowrap;
-}
-.s-end-foot {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
+.s-end-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 2rem;
-  font-size: 1.0625rem;
+  gap: 2rem;
 }
+/* Signed. Keep the whole word in view: without its first letters it is an insult. */
+.s-sign {
+  color: color-mix(in srgb, var(--secondary) 80%, var(--burgundy));
+  font-size: clamp(8rem, 21vw, 19rem);
+  line-height: 1.35;
+}
+.s-end-say .yb-lead {
+  max-width: 30em;
+}
+.s-end-say .yb-actions {
+  margin-top: 0.75rem;
+}
+.s-end-foot,
 .s-end-foot nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.75rem;
+  align-items: center;
+  gap: 0.25rem 1.75rem;
+}
+.s-end-foot {
+  justify-content: space-between;
+  font-size: 0.9375rem;
 }
 .s-end-foot a {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.3em;
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-end-foot a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.35em;
+  }
 }
 
-/* === Arrivals, and never hiding content from visitors without scripts === */
+/* === Phones and small tablets: one column, photographs after the words === */
+@media (max-width: 899px) {
+  :root {
+    --nav-h: 4.25rem;
+  }
+  .s-hiring,
+  .s-roles,
+  .s-end-main,
+  .s-beside,
+  .s-beside[data-photo="right"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .s-beside > figure {
+    order: 1;
+  }
+  .s-print {
+    margin: 0 0.4rem;
+  }
+  .s-cover {
+    --words: 17.5rem;
+  }
+  .s-cover-say {
+    left: 0;
+    width: 100%;
+    font-size: min(27.5vw, 19svh);
+    text-align: center;
+  }
+  #hero > img {
+    right: 50%;
+    bottom: var(--words);
+    height: min(calc(94svh - var(--words) - var(--nav-h) - 19vw), 112vw);
+    transform: translateX(53%);
+  }
+  #i-train > img {
+    right: 50%;
+    bottom: calc(var(--words) - 34svh);
+    height: calc(130svh - var(--words) - var(--nav-h) - 19vw);
+    transform: translateX(50%);
+  }
+  #i-recruit > img {
+    right: 50%;
+    bottom: var(--words);
+    height: min(calc(95svh - var(--words) - var(--nav-h) - 19vw), 100vw);
+    transform: translateX(50%);
+  }
+  .s-cover::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--words);
+    background-color: var(--f-bg);
+    content: "";
+  }
+  .s-cover-name,
+  .s-cover-more {
+    z-index: 1;
+  }
+  .s-cover-name {
+    bottom: 13.1rem;
+  }
+  .s-cover-more {
+    right: var(--margin);
+    bottom: 1.5rem;
+    width: auto;
+    gap: 0.9rem;
+  }
+  .s-topics li {
+    font-size: 7.6vw;
+  }
+  .s-train .s-huge {
+    font-size: 14.6vw;
+  }
+  .s-malaf .s-watch {
+    margin-top: 3rem;
+  }
+  .s-malaf-word {
+    top: -0.05em;
+    font-size: 78vw;
+  }
+  .s-malaf-say {
+    padding-top: 62vw;
+  }
+  .s-train {
+    padding-bottom: 0;
+  }
+  .s-train > div {
+    width: auto;
+  }
+  .s-train > img {
+    position: relative;
+    right: auto;
+    display: block;
+    width: min(88vw, 34rem);
+    margin: 2rem auto 0;
+  }
+  .s-anyway > p:first-child {
+    font-size: 22.5vw;
+    white-space: nowrap;
+  }
+  .s-anyway > img {
+    position: relative;
+    right: auto;
+    display: block;
+    width: 108vw;
+    max-width: none;
+    margin: -4vw 0 0 -2vw;
+  }
+  .s-anyway > div {
+    position: relative;
+    width: auto;
+    margin: 0;
+    padding: 2rem var(--margin) 4rem;
+    background-color: var(--f-bg);
+  }
+  .s-sign {
+    justify-self: center;
+    font-size: min(44vw, 19rem);
+  }
+  .s-film:not([data-playing]) {
+    aspect-ratio: 4 / 5;
+  }
+  .s-film img {
+    object-position: 60% 30%;
+  }
+}
+@media (max-width: 639px) {
+  .s-watch figure:nth-child(n) {
+    grid-column: 1 / -1;
+  }
+  /* The guest appearances sit in a row each, and open up when played. */
+  .s-watch figure:nth-child(n + 3):not(:has([data-playing])) {
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+  }
+  .s-watch figure:nth-child(n + 3):not(:has([data-playing])) figcaption {
+    margin: 0;
+  }
+  .s-watch figure:nth-child(n + 3) .s-play {
+    padding: 0.5rem;
+  }
+  .s-watch figure:nth-child(n + 3) .s-play-disc {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+}
+
+/* Nothing stays hidden from visitors without scripts. */
 @media (scripting: none) {
   .reveal-on-scroll {
     opacity: 1 !important;
     transform: none !important;
   }
-  .s-list small {
-    opacity: 1 !important;
-  }
-  .s-list [data-done] circle {
-    fill: #d43d63;
-    stroke: #d43d63;
-  }
-  .s-list [data-done] path {
-    opacity: 1;
-    stroke-dashoffset: 0;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .s-answer > *,
-  .s-list *,
-  .yb-nav {
-    animation: none !important;
-    transition: none !important;
+  .s-clip img {
+    transition: none;
   }
 }

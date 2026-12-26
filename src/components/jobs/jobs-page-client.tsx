@@ -193,7 +193,7 @@ export function JobsPageClient() {
                     placeholder="Role, city, or company"
                     autoComplete="off"
                     enterKeyHint="search"
-                    className="h-14 w-full rounded-full bg-[var(--white)] px-6 text-lg text-text-main placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                    className="h-14 w-full rounded-full bg-[var(--card)] px-6 text-lg text-text-main placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                   />
                 </div>
 

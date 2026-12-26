@@ -99,25 +99,25 @@ describe("Phase 3 Site Components Parity", () => {
       });
     }
 
-    it("puts her story first, with one way to say hello", async () => {
+    it("puts speaking and training first, with one way to book", async () => {
       await renderNav();
 
       const nav = container.querySelector("nav#navbar");
       expect(nav?.textContent).toContain("Yasmin Blasi");
-      expect(nav?.getAttribute("data-field")).toBe("night");
 
       const hrefs = Array.from(
         container.querySelectorAll(".yb-nav-links a"),
       ).map((a) => a.getAttribute("href"));
       expect(hrefs).toEqual([
+        "#speaking",
+        "#training",
         "#story",
-        "#talk",
-        "#work",
+        "#hiring",
         "/jobs/",
       ]);
       expect(
         container.querySelector("#nav-book-a-call-desktop")?.textContent,
-      ).toBe("Say hello");
+      ).toBe("Book a call");
     });
 
     it("opens a full menu on small screens with booking and WhatsApp", async () => {
@@ -132,10 +132,10 @@ describe("Phase 3 Site Components Parity", () => {
       });
 
       const sheet = document.getElementById("mobile-nav");
-      expect(sheet?.querySelectorAll("li a").length).toBe(4);
+      expect(sheet?.querySelectorAll("li a").length).toBe(5);
       expect(
         document.getElementById("nav-book-a-call-mobile")?.textContent,
-      ).toBe("Say hello");
+      ).toBe("Book a call");
       const whatsApp = document.getElementById("nav-whatsapp-mobile");
       expect(whatsApp?.getAttribute("href")).toContain("wa.me/962793001043");
       expect(whatsApp?.getAttribute("target")).toBe("_blank");
@@ -166,14 +166,10 @@ describe("Phase 3 Site Components Parity", () => {
 
       const footer = container.querySelector("footer#contact");
       expect(footer?.querySelector("h2")?.textContent).toBe(
-        "So, what are you waiting for?",
+        "Let’s talk.",
       );
-      expect(footer?.textContent).toContain("your event, your team");
+      expect(footer?.querySelector('[lang="ar"]')?.textContent).toBe("ياسمين");
       expect(footer?.querySelector('a[href="/jobs/"]')).not.toBeNull();
-      expect(
-        footer?.querySelector('[lang="ar"]')?.textContent?.trim(),
-      ).toBe("ياسمين");
-
       for (const channel of [
         "wa.me/962793001043",
         "linkedin.com",
@@ -290,7 +286,7 @@ describe("Phase 3 Site Components Parity", () => {
       const src = iframe?.getAttribute("src") ?? "";
       expect(src).toContain("https://cal.com/yasminblasi");
       expect(src).toContain("embed=true");
-      expect(src).toContain("brandColor=B0245C");
+      expect(src).toContain("brandColor=7A1E4A");
       expect(interval).not.toHaveBeenCalled();
 
       await act(async () => {

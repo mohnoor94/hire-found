@@ -222,7 +222,7 @@ export function JobDetail({ job }: JobDetailProps) {
             data-tally-src={tallyUrl}
             src={tallyUrl}
             title="Application Form"
-            className="mt-6 min-h-[400px] w-full rounded-3xl bg-[var(--white)] p-4"
+            className="mt-6 min-h-[400px] w-full rounded-3xl bg-[var(--card)] p-4"
           />
           <p className="mt-3 text-sm text-muted">
             <a

@@ -11,34 +11,40 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const asset = (name) => path.join(ROOT, "public/assets", name);
 
 const base = `
-  @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..600&display=block");
+  @import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400..600&family=Aref+Ruqaa&display=block");
   * { box-sizing: border-box; margin: 0; }
-  body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #0c0f33; color: #fff; font-family: "Bricolage Grotesque"; font-weight: 500; letter-spacing: -.02em; }
-  img, .shade { position: absolute; }
+  body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #fcf9f5; color: #2d2926; font-family: Inter; }
+  .words { position: absolute; left: 68px; top: 0; bottom: 0; display: grid; align-content: center; }
+  h1 { color: #7a1e4a; font: 400 118px/1 "DM Serif Display"; letter-spacing: -.028em; }
+  .hi { display: flex; align-items: center; gap: 24px; margin-bottom: 18px; font-size: 38px; letter-spacing: -.012em; }
+  .hi b { color: #9a6836; font: 400 72px/1.3 "Aref Ruqaa"; letter-spacing: 0; }
+  .more { margin-top: 26px; font-size: 27px; }
+  .print { position: absolute; right: 68px; top: 58px; width: 420px; height: 514px; }
+  .print::before { position: absolute; inset: -14px; border: 1.5px solid #d4a57499; border-radius: 30px; background: #f3ebe3; content: ""; transform: rotate(-1.1deg); }
+  .print img { position: relative; width: 100%; height: 100%; border-radius: 22px; object-fit: cover; }
 `;
 
-/** The first screen of the site: she says hello. */
-function hello({ plate, her }) {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>${base}
-  .plate { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 100% 0; }
-  .her { top: 18px; left: 390px; width: 940px; }
-  .shade { inset: 0; background: linear-gradient(90deg, #0c0f33ee, #0c0f3300 64%), linear-gradient(0deg, #0c0f33, #0c0f3300 60%); }
-  h1 { position: absolute; left: 52px; bottom: 48px; font-size: 84px; font-weight: 500; line-height: .98; letter-spacing: -.045em; }
-  h1 span { display: block; margin-bottom: 18px; font-size: 34px; letter-spacing: -.02em; }
-</style></head><body><img class="plate" src="${plate}"><img class="her" src="${her}"><div class="shade"></div>
-  <h1><span>Hi, I’m Yasmin.</span>I started before<br>I was ready.</h1></body></html>`;
-}
+const card = (words, picture, position) =>
+  `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>${base}</style></head><body><div class="words">${words}</div><div class="print"><img src="${picture}" style="object-position:${position}"></div></body></html>`;
 
-/** The jobs board: morning, and a friendly face. */
-function roles({ portrait }) {
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>${base}
-  body { background: linear-gradient(#e8667f, #ffb78a 62%, #ffe3d6); color: #2a0f2e; }
-  h1 { position: absolute; left: 52px; top: 60px; font-size: 128px; font-weight: 500; line-height: .96; letter-spacing: -.045em; }
-  p { position: absolute; left: 52px; bottom: 52px; font-size: 34px; }
-  img { right: 0; top: 0; width: 460px; height: 100%; object-fit: cover; object-position: 50% 20%; }
-</style></head><body><h1>Looking<br>for a job?</h1><p>Open roles from Yasmin Blasi at HireFound</p>
-  <img src="${portrait}"></body></html>`;
-}
+/** The first cover of the site. */
+const hello = (picture) =>
+  `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><style>${base}
+  body { background: #f6d3ca; color: #3d0f27; }
+  h1 { position: absolute; left: 48px; top: 20px; color: #5e1639; font-size: 272px; letter-spacing: -.045em; white-space: nowrap; }
+  .her { position: absolute; right: -96px; bottom: 0; height: 500px; }
+  .hi { position: absolute; left: 60px; bottom: 96px; margin: 0; }
+  .hi b { color: #5e1639; }
+  .more { position: absolute; left: 60px; bottom: 56px; }
+</style></head><body><h1>I speak.</h1><img class="her" src="${picture}"><p class="hi">Hi, I’m Yasmin. <b lang="ar" dir="rtl">ياسمين</b></p><p class="more">I train and I recruit, too.</p></body></html>`;
+
+/** The jobs board, with a friendly face. */
+const roles = (picture) =>
+  card(
+    `<h1>Looking<br>for a job?</h1><p class="more">Open roles from Yasmin Blasi at HireFound</p>`,
+    picture,
+    "50% 30%",
+  );
 
 async function dataUri(name, type) {
   return `data:${type};base64,${(await fs.readFile(asset(name))).toString("base64")}`;
@@ -57,14 +63,13 @@ async function render(browser, html, name) {
   }
 }
 
-const plate = await dataUri("yasmin/stage-plate.webp", "image/webp");
-const her = await dataUri("yasmin/stage-yasmin.webp", "image/webp");
+const panel = await dataUri("yasmin/cut-speak.webp", "image/webp");
 const portrait = await dataUri("yasmin/expo-portrait.webp", "image/webp");
 const browser = await puppeteer.launch({ headless: true });
 
 try {
-  await render(browser, hello({ plate, her }), "og-image.png");
-  await render(browser, roles({ portrait }), "og-jobs.png");
+  await render(browser, hello(panel), "og-image.png");
+  await render(browser, roles(portrait), "og-jobs.png");
 } finally {
   await browser.close();
 }
