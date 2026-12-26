@@ -4,19 +4,19 @@
 
 @theme inline {
 
-    /* HireFound - Stage C direction: linen, burgundy, gold */
+    /* Shared tokens for /jobs and /yasmin. The identity itself is in site.css. */
     --color-warm: var(--hf-warm);
     --color-warm-dark: var(--hf-warm-dark);
-    --color-primary: #7A1E4A;
+    --color-primary: #B0245C;
     --color-primary-light: var(--hf-primary-light);
     --color-primary-dark: var(--hf-primary-dark);
-    --color-secondary: #D4A574;
-    --color-secondary-light: #E0BA92;
+    --color-secondary: #F7B3B8;
+    --color-secondary-light: #FFE3D6;
     --color-dark: #1A1A2E;
     --color-dark-light: #252540;
     --color-text-main: var(--hf-text-main);
-    --color-linen: #FCF9F5;
-    --color-muted: #5E534C;
+    --color-linen: #FFFFFF;
+    --color-muted: #6B5069;
     --color-whatsapp: #25D366;
     --color-success: #7A9E7E;
     --color-butterfly-lavender: #C4B5FD;
@@ -25,13 +25,13 @@
     --color-butterfly-violet: #7C3AED;
     --color-butterfly-rose: #FDA4AF;
     --color-butterfly-gold: #FCD34D;
-    --font-accent: var(--font-dm-serif), Georgia, serif;
-    --font-sans: var(--font-inter), var(--font-noto-arabic), "Noto Sans Arabic", system-ui, sans-serif;
-    --font-heading: var(--font-dm-serif), Georgia, serif;
+    --font-accent: var(--font-bricolage), var(--font-plex-arabic), system-ui, sans-serif;
+    --font-sans: var(--font-bricolage), var(--font-plex-arabic), system-ui, sans-serif;
+    --font-heading: var(--font-bricolage), var(--font-plex-arabic), system-ui, sans-serif;
     --shadow-card: 0 8px 24px rgba(45, 41, 38, 0.07);
     --shadow-card-hover: 0 16px 36px rgba(45, 41, 38, 0.1);
-    --shadow-warm: 0 8px 20px rgba(122, 30, 74, 0.16);
-    --shadow-glow: 0 12px 32px rgba(122, 30, 74, 0.14);
+    --shadow-warm: 0 8px 20px rgba(176, 36, 92, 0.16);
+    --shadow-glow: 0 12px 32px rgba(176, 36, 92, 0.14);
 
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
@@ -78,31 +78,31 @@
 :root {
     --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-out-smooth: cubic-bezier(0.16, 1, 0.3, 1);
-    --site-nav-offset: calc(4rem + env(safe-area-inset-top, 0px));
-    --hf-warm: #FCF9F5;
-    --hf-warm-dark: #F3EBE3;
-    --hf-text-main: #2D2926;
-    --hf-primary-light: #963B63;
-    --hf-primary-dark: #5E1639;
-    --background: #FCF9F5;
-    --foreground: #2D2926;
-    --card: #FFFCF8;
-    --card-foreground: #2D2926;
-    --popover: #FCF9F5;
-    --popover-foreground: #2D2926;
-    --primary: #7A1E4A;
-    --primary-foreground: #FCF9F5;
-    --secondary: #D4A574;
-    --secondary-foreground: #2D2926;
+    --site-nav-offset: calc(4.5rem + env(safe-area-inset-top, 0px));
+    --hf-warm: #FFFFFF;
+    --hf-warm-dark: #FFF1EB;
+    --hf-text-main: #2A0F2E;
+    --hf-primary-light: #D0477C;
+    --hf-primary-dark: #861746;
+    --background: #FFFFFF;
+    --foreground: #2A0F2E;
+    --card: #FFFFFF;
+    --card-foreground: #2A0F2E;
+    --popover: #FFFFFF;
+    --popover-foreground: #2A0F2E;
+    --primary: #B0245C;
+    --primary-foreground: #FFFFFF;
+    --secondary: #F7B3B8;
+    --secondary-foreground: #2A0F2E;
     /* Text color in this app (`text-muted`), not a shadcn surface. */
-    --muted: #5E534C;
-    --muted-foreground: #5E534C;
-    --accent: #F3EBE3;
-    --accent-foreground: #7A1E4A;
+    --muted: #6B5069;
+    --muted-foreground: #6B5069;
+    --accent: #FFF1EB;
+    --accent-foreground: #B0245C;
     --destructive: oklch(0.577 0.245 27.325);
-    --border: color-mix(in srgb, #7A1E4A 14%, #FCF9F5);
-    --input: color-mix(in srgb, #7A1E4A 18%, #FCF9F5);
-    --ring: #7A1E4A;
+    --border: color-mix(in srgb, #B0245C 14%, #FFFFFF);
+    --input: color-mix(in srgb, #B0245C 18%, #FFFFFF);
+    --ring: #B0245C;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -211,11 +211,11 @@
     @apply bg-warm text-text-main;
   }
   ::selection {
-    background: #7a1e4a;
-    color: #fcf9f5;
+    background: #4b0a2b;
+    color: #f4b3c4;
   }
   :where(input, textarea, [contenteditable="true"]) {
-    caret-color: #7a1e4a;
+    caret-color: #b0245c;
   }
   button {
     user-select: none;
@@ -313,7 +313,7 @@
   from {
     transform: scale(0.85);
     background-color: color-mix(in srgb, var(--primary) 0%, var(--background));
-    box-shadow: 0 0 0 0 rgba(122, 30, 74, 0);
+    box-shadow: 0 0 0 0 rgba(176, 36, 92, 0);
   }
   to {
     transform: scale(1);
@@ -357,7 +357,7 @@
     &:hover {
       transform: translateY(-2px);
       border-color: color-mix(in srgb, var(--primary) 30%, var(--secondary));
-      box-shadow: 0 16px 36px rgba(122, 30, 74, 0.1);
+      box-shadow: 0 16px 36px rgba(176, 36, 92, 0.1);
     }
   }
 
@@ -743,7 +743,7 @@
   .ys-card:hover {
     transform: translateY(-2px);
     border-color: color-mix(in srgb, var(--primary) 30%, var(--secondary));
-    box-shadow: 0 16px 36px rgba(122, 30, 74, 0.14);
+    box-shadow: 0 16px 36px rgba(176, 36, 92, 0.14);
   }
 }
 

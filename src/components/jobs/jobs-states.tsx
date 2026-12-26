@@ -1,16 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { VacanciesEmptyIllustration } from "@/components/jobs/vacancies-empty-illustration";
-import {
-  LoupeSearchEmptyIllustration,
-  FolderArchivedJobIllustration,
-  BoardPauseIllustration,
-} from "@/components/illustrations";
 import { RefreshCwIcon } from "lucide-react";
 
 const primaryAction =
-  "inline-flex min-h-12 touch-manipulation cursor-pointer items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground select-none active:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "yb-btn";
 
 type JobsEmptyStateProps = {
   message: string;
@@ -22,14 +16,9 @@ export function JobsEmptyState({ message }: JobsEmptyStateProps) {
     message.toLowerCase().includes("match");
 
   return (
-    <div className="flex flex-col items-start py-10">
-      {isSearchFilter ? (
-        <LoupeSearchEmptyIllustration width={140} height={122} />
-      ) : (
-        <VacanciesEmptyIllustration />
-      )}
-      <p className="mt-6 mb-2 text-lg font-semibold text-text-main">{message}</p>
-      <p className="max-w-[65ch] text-sm leading-relaxed text-muted">
+    <div className="yb-tile">
+      <p className="yb-title">{message}</p>
+      <p className="yb-body mt-3 max-w-[46ch]">
         {isSearchFilter
           ? "Try a different search term or clear filters to see all live openings."
           : "New openings show up here as they come in. Check back soon."}
@@ -51,23 +40,20 @@ export function JobsErrorState({
     <div
       role="alert"
       aria-live="polite"
-      className="my-4 rounded-2xl border border-secondary/35 bg-card/40 p-2 shadow-xs"
+      className="yb-tile"
     >
-      <div className="flex flex-col items-center justify-center rounded-xl border border-secondary/30 bg-card/80 px-6 py-12 text-center backdrop-blur-xs">
-        <div className="mb-5 flex justify-center">
-          <BoardPauseIllustration width={140} height={122} />
-        </div>
-        <h3 className="font-accent text-2xl text-primary text-balance">
+      <div className="grid justify-items-start gap-4">
+        <h3 className="yb-title">
           The board is taking a breath
         </h3>
-        <p className="mt-2 max-w-[50ch] text-sm leading-relaxed text-muted text-pretty">
+        <p className="yb-body max-w-[46ch]">
           We are having trouble connecting to live roles right now. Give it a moment, or try checking again below.
         </p>
         <button
           type="button"
           onClick={onRetry}
           disabled={isRetrying}
-          className="mt-6 inline-flex min-h-11 touch-manipulation cursor-pointer items-center justify-center gap-2 rounded-full border border-primary/25 bg-warm px-6 text-sm font-semibold text-primary shadow-xs transition-all duration-200 hover:border-primary/40 hover:bg-card active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60 select-none"
+          className="yb-btn mt-2 disabled:opacity-60"
           aria-label={isRetrying ? "Checking for open roles" : "Check again for open roles"}
         >
           <RefreshCwIcon
@@ -84,11 +70,8 @@ export function JobsErrorState({
 export function JobsNotFoundState() {
   return (
     <div className="flex flex-col items-start py-10">
-      <div className="mb-6">
-        <FolderArchivedJobIllustration width={140} height={122} />
-      </div>
-      <h1 className="font-accent mb-2 text-3xl text-primary">Job Not Found</h1>
-      <p className="mb-8 max-w-[65ch] text-sm leading-relaxed text-muted">
+      <h1 className="yb-head mb-4">Job Not Found</h1>
+      <p className="mb-8 yb-body max-w-[46ch]">
         This role is no longer available or may have been removed. Browse the
         current openings.
       </p>
@@ -106,12 +89,12 @@ export function JobsNotFoundState() {
 
 export function JobsSkeletons({ count = 4 }: { count?: number }) {
   return (
-    <div className="flex flex-col" aria-hidden="true">
+    <div className="yb-board" aria-hidden="true">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="animate-pulse border-t border-secondary py-7">
-          <div className="h-7 w-2/3 rounded bg-warm-dark" />
-          <div className="mt-3 h-4 w-full max-w-md rounded bg-warm-dark" />
-          <div className="mt-4 h-3 w-48 rounded bg-warm-dark" />
+        <div key={i} className="yb-tile motion-safe:animate-pulse">
+          <div className="h-7 w-2/3 rounded-full bg-[var(--blush)]" />
+          <div className="mt-3 h-4 w-full max-w-md rounded-full bg-[var(--white)]" />
+          <div className="mt-4 h-3 w-48 rounded-full bg-[var(--white)]" />
         </div>
       ))}
     </div>

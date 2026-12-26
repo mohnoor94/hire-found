@@ -44,7 +44,7 @@ declare global {
   }
 }
 
-const CAL_BRAND = "7A1E4A";
+const CAL_BRAND = "B0245C";
 const LOAD_TIMEOUT_MS = 12_000;
 
 function calEmbedSrc(calLink: string) {
@@ -76,7 +76,7 @@ export function CalDialog({
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Overlay className="fixed inset-0 z-[70] bg-black/55 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[70] bg-[#0c0f33]/75 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0" />
         <DialogPrimitive.Content
           id="booking-modal"
           aria-describedby="booking-modal-description"
@@ -89,21 +89,21 @@ export function CalDialog({
               : undefined
           }
         >
-          <div className="flex h-16 shrink-0 items-center gap-3 border-b border-primary/10 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
+          <div className="flex h-16 shrink-0 items-center gap-3 bg-[var(--mist)] pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
             <img
-              src={withBasePath("/assets/yasmin-blasi.png")}
+              src={withBasePath("/assets/yasmin/avatar.webp")}
               alt=""
-              className="size-10 rounded-full object-cover"
+              className="size-11 rounded-full object-cover"
             />
             <div className="min-w-0 flex-1">
               <DialogPrimitive.Title
                 id="booking-modal-title"
-                className="font-accent text-base sm:text-lg leading-tight text-primary"
+                className="text-xl leading-tight font-semibold tracking-[-0.03em] text-text-main"
               >
                 Book time with Yasmin
               </DialogPrimitive.Title>
-              <p className="text-xs text-muted">
-                Hiring, speaking, or a workshop.
+              <p className="text-[0.9375rem] text-muted">
+                Speaking, training or hiring.
               </p>
             </div>
             <DialogPrimitive.Close asChild>
@@ -121,7 +121,7 @@ export function CalDialog({
             id="booking-modal-description"
             className="sr-only"
           >
-            Choose a time to talk with Yasmin about hiring, speaking, or a workshop.
+            Choose a time to talk with Yasmin about speaking, training or hiring.
           </DialogPrimitive.Description>
           <div className="relative min-h-0 flex-1">
             {status === "error" ? (
@@ -250,9 +250,11 @@ export function CalDialogProvider({ children }: { children: ReactNode }) {
       } catch {
         // Ignore
       }
-      document.startViewTransition?.(() => {
+      const transition = document.startViewTransition?.(() => {
         setIsOpen(true);
       });
+      // The dialog opens either way; a skipped animation is not an error.
+      transition?.ready?.catch(() => {});
     } else {
       setIsOpen(true);
     }

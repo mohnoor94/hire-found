@@ -1,36 +1,31 @@
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
-import { ActionStack } from "@/components/site/action-stack";
 import { LiveVacancies } from "@/components/site/live-vacancies";
 import { Hero } from "@/components/site/sections/Hero";
-import { About } from "@/components/site/sections/About";
-import { Services } from "@/components/site/sections/Services";
-import { HowItWorks } from "@/components/site/sections/HowItWorks";
-import { InTheRoom } from "@/components/site/sections/InTheRoom";
+import { Story } from "@/components/site/sections/Story";
+import { Listen } from "@/components/site/sections/Listen";
+import { YourTurn } from "@/components/site/sections/YourTurn";
+import { Together } from "@/components/site/sections/Together";
 import { Trust } from "@/components/site/sections/Trust";
-import { WaveWarmToDark } from "@/components/site/sections/WaveWarmToDark";
-import { AmbientBackdrop } from "@/components/site/ambient-backdrop";
 
+/** Yasmin, in her own words: how she started, where to hear her, work together. */
 export default function HomePage() {
   return (
     <>
-      <a href="#hero" className="skip-link">
+      <a href="#story" className="skip-link">
         Skip to content
       </a>
-      <AmbientBackdrop />
       <SiteNav />
-      <main className="page-transition-enter relative z-10">
+      <main>
         <Hero />
-        <About />
-        <LiveVacancies />
-        <Services />
-        <HowItWorks />
-        <InTheRoom />
+        <Story />
+        <Listen />
+        <YourTurn />
+        <Together />
         <Trust />
+        <LiveVacancies />
       </main>
-      <WaveWarmToDark from="warm" />
       <SiteFooter />
-      <ActionStack />
     </>
   );
 }

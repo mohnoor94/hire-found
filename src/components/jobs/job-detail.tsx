@@ -152,7 +152,7 @@ export function JobDetail({ job }: JobDetailProps) {
         <h1
           ref={titleRef}
           tabIndex={-1}
-          className="font-accent text-3xl tracking-[-0.02em] text-balance text-primary outline-none md:text-4xl"
+          className="yb-head outline-none"
         >
           {job.title}
         </h1>
@@ -166,7 +166,7 @@ export function JobDetail({ job }: JobDetailProps) {
           </p>
         ) : null}
 
-        <p className="mt-4 max-w-[65ch] text-sm text-muted">{meta.join(" · ")}</p>
+        <p className="mt-6 max-w-[65ch] text-lg font-medium">{meta.join(", ")}</p>
 
         <div className="mt-6 flex items-center gap-3">
           <button
@@ -185,14 +185,14 @@ export function JobDetail({ job }: JobDetailProps) {
       </header>
 
       {hasArabicDescription || hasEnglishDescription ? (
-        <section className="mt-10 border-t border-secondary pt-10">
-          <h2 className="font-accent mb-6 text-2xl text-primary">
+        <section className="mt-16">
+          <h2 className="yb-title mb-6">
             About This Role
           </h2>
 
           {hasArabicDescription ? (
             <div
-              className="job-description mb-8 max-w-[65ch] text-base leading-relaxed text-text-main"
+              className="job-description mb-8 max-w-[65ch] text-lg leading-relaxed text-text-main"
               dir="rtl"
               lang="ar"
               dangerouslySetInnerHTML={{
@@ -203,7 +203,7 @@ export function JobDetail({ job }: JobDetailProps) {
 
           {hasEnglishDescription ? (
             <div
-              className="job-description max-w-[65ch] text-base leading-relaxed text-text-main"
+              className="job-description max-w-[65ch] text-lg leading-relaxed text-text-main"
               {...(descriptionIsArabic
                 ? { dir: "rtl" as const, lang: "ar" }
                 : {})}
@@ -216,13 +216,13 @@ export function JobDetail({ job }: JobDetailProps) {
       ) : null}
 
       {hasTally ? (
-        <section className="mt-10 border-t border-secondary pt-10">
-          <h2 className="font-accent text-2xl text-primary">Apply Now</h2>
+        <section className="mt-16">
+          <h2 className="yb-title">Apply Now</h2>
           <iframe
             data-tally-src={tallyUrl}
             src={tallyUrl}
             title="Application Form"
-            className="mt-6 min-h-[400px] w-full rounded-[16px] border border-primary/15 bg-card"
+            className="mt-6 min-h-[400px] w-full rounded-3xl bg-[var(--white)] p-4"
           />
           <p className="mt-3 text-sm text-muted">
             <a
@@ -235,8 +235,8 @@ export function JobDetail({ job }: JobDetailProps) {
             </a>
           </p>
           <div className="mt-10">
-            <h3 className="font-accent text-xl text-primary">Have Questions?</h3>
-            <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted">
+            <h3 className="yb-title">Have Questions?</h3>
+            <p className="mt-2 yb-body max-w-[60ch]">
               The form above is the direct way to apply. You can also reach out via WhatsApp or email with questions about this position.
             </p>
             <ContactActions
@@ -247,11 +247,11 @@ export function JobDetail({ job }: JobDetailProps) {
           </div>
         </section>
       ) : (
-        <section className="mt-10 border-t border-secondary pt-10">
-          <h2 className="font-accent text-2xl text-primary">
+        <section className="mt-16">
+          <h2 className="yb-title">
             Interested? Get in Touch
           </h2>
-          <p className="mt-2 max-w-[65ch] text-sm leading-relaxed text-muted">
+          <p className="mt-2 yb-body max-w-[60ch]">
             Apply directly via WhatsApp or email, or reach out with any questions.
           </p>
           <ContactActions

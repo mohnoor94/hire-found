@@ -79,7 +79,7 @@
 a:focus-visible,
 button:focus-visible,
 [tabindex="0"]:focus-visible:not(.ProseMirror):not(.tiptap-editor):not([contenteditable="true"]) {
-  outline: 2px solid var(--primary, #7a1e4a);
+  outline: 2px solid var(--primary, #b0245c);
   outline-offset: 2px;
 }
 
@@ -106,7 +106,7 @@ button:focus-visible,
 
 /* === Arabic Font (from Jobs_Page) === */
 [lang="ar"], [dir="rtl"] {
-  font-family: var(--font-noto-arabic), 'Noto Sans Arabic', 'Inter', system-ui, sans-serif;
+  font-family: var(--font-plex-arabic), var(--font-bricolage), system-ui, sans-serif;
 }
 
 
