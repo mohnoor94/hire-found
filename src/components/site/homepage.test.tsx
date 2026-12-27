@@ -231,6 +231,25 @@ describe("Homepage", () => {
     expect(container.querySelector("img")?.alt).toContain("Yasmin Blasi");
   });
 
+  it("switches between her rooms and keeps every photo on disk", async () => {
+    await show(<About />);
+    const photos = [...container.querySelectorAll<HTMLImageElement>(".about-frame img")];
+    expect(photos).toHaveLength(4);
+    for (const photo of photos) {
+      const file = photo.getAttribute("src")!.replace(/^.*\/assets\//, "public/assets/");
+      expect(existsSync(file)).toBe(true);
+    }
+    expect(container.querySelector(".about-count")?.textContent?.replace(/\s+/g, " ")).toBe("01 / 04");
+    expect(photos[0].hasAttribute("data-active")).toBe(true);
+
+    await press(".about-list li:nth-child(2) button");
+    expect(container.querySelector(".about-list li:nth-child(2) button")?.getAttribute("aria-pressed")).toBe("true");
+    expect(container.querySelector(".about-list li:nth-child(1) button")?.getAttribute("aria-pressed")).toBe("false");
+    expect(photos[1].hasAttribute("data-active")).toBe(true);
+    expect(photos[0].hasAttribute("data-active")).toBe(false);
+    expect(container.querySelector(".about-count")?.textContent?.replace(/\s+/g, " ")).toBe("02 / 04");
+  });
+
   it("keeps the unapproved testimonial off the site", async () => {
     await show(<Trust />);
     expect(container.querySelector("#trust")).toBeNull();
