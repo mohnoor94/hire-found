@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { withBasePath } from "@/lib/base-path";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
 
@@ -15,6 +16,13 @@ export default function NotFound() {
       </a>
       <SiteNav />
       <main id="main-content" data-tone="light" className="solid lost">
+        <img
+          className="spare-chair"
+          src={withBasePath("/assets/yasmin/chair.webp")}
+          alt=""
+          width={732}
+          height={495}
+        />
         <h1 className="huge">No one sits here.</h1>
         <p className="lead">This page has moved, or it never existed.</p>
         <div className="actions">

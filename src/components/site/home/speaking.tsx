@@ -43,7 +43,7 @@ export function Speaking() {
   const ref = useScrollReveal<HTMLElement>({ staggerMs: 60 });
 
   return (
-    <section id="speaking" ref={ref} data-tone="light" className="solid speaking">
+    <section id="speaking" ref={ref} data-tone="light" data-chapter="speaking" className="solid sheet speaking">
       <div id="talk" className="talk">
         <h2 className="huge reveal-on-scroll">“No one cares about you.”</h2>
         <Film

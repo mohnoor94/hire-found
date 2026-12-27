@@ -99,6 +99,7 @@ export function LiveVacancies() {
       id="vacancies"
       ref={containerRef}
       data-tone="light"
+      data-chapter="hiring"
       className="solid roles"
     >
       <div>

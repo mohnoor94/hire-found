@@ -137,6 +137,16 @@ describe("Homepage", () => {
     expect(decodeURIComponent(link)).toContain("plan a workshop");
   });
 
+  it("leads someone looking for a job to the open roles", async () => {
+    await show(<YourSeat />);
+    const job = [...container.querySelectorAll<HTMLElement>("button.choice")].find(
+      (button) => button.textContent === "A job",
+    )!;
+    await act(async () => job.click());
+    expect(container.querySelector("#seat-jobs")?.getAttribute("href")).toBe("/jobs/");
+    expect(container.querySelector("#seat-book")).toBeNull();
+  });
+
   it("introduces her in her own voice", async () => {
     await show(<About />);
     expect(container.querySelector("h2")?.textContent).toBe("I’m not your usual recruiter.");

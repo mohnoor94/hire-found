@@ -8,7 +8,7 @@ export function About() {
   const ref = useScrollReveal<HTMLElement>({ staggerMs: 60 });
 
   return (
-    <section id="about" ref={ref} data-tone="dark" className="solid about">
+    <section id="about" ref={ref} data-tone="dark" data-chapter="about" className="solid sheet-end about">
       <img
         className="about-photo"
         src={withBasePath("/assets/room/tedx.webp")}

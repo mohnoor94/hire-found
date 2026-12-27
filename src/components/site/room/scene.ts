@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { between, CHAIRS, HERS, ROOMS, seat, YOURS, type Room } from "./layouts";
+import { between, CHAIRS, ease, HERS, ROOMS, seat, YOURS, type Room, type Seat } from "./layouts";
 
 type View = {
   /** Camera position and what it looks at. */
@@ -30,6 +30,13 @@ const TALL: Record<Room, View> = {
   pair: { ...WIDE.pair, from: [0, 4, 15.8], shift: [0, -0.15] },
   one: { ...WIDE.one, from: [0, 2.8, 10.5], shift: [0, -0.27] },
 };
+
+/** Close enough to hear her, with room for one line beside her. */
+const NEAR: Record<"wide" | "tall", View> = {
+  wide: { ...WIDE.rows, from: [0, 2.9, 3.1], at: [0, 2.85, -4], shift: [0.17, 0] },
+  tall: { ...WIDE.rows, from: [0, 3.2, 10.4], at: [0, 2.3, -4], shift: [0, -0.13] },
+};
+const UP = new THREE.Vector3(0, 1, 0);
 
 /** The last scene shows whichever room the visitor asks for, beside the words. */
 const ASIDE: Partial<Record<Room, Pick<View, "from" | "at">>> = {
@@ -171,8 +178,6 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   const looking = new Float32Array(CHAIRS);
   const glow = new Float32Array(CHAIRS);
   const eye = new THREE.Vector3();
-  const aim = new THREE.Vector3();
-  const swap = new THREE.Vector3();
 
   const mouse = new THREE.Vector2();
   const ray = new THREE.Raycaster();
@@ -184,8 +189,12 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   // The chairs start scattered and find their rows as the page opens.
   const opened = performance.now();
   let asked: Room | null = null;
-  let askedFrom: Room = "one";
-  let askedAt = 0;
+  let waiting = 0;
+  let across = 0;
+  /** Where every chair is now, so any change starts from there without a jump. */
+  const placed: Seat[] = [];
+  let held: Seat[] | null = null;
+  let turned = -Infinity;
   let width = 0;
   let height = 0;
   let ready = false;
@@ -201,25 +210,52 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   }
 
   /**
-   * `t` is 0 at the first room, 1 at the second, and between while chairs move.
+   * Where the page is. `t` is 0 at the first room, 1 at the second, and between
+   * while chairs move. `lean` is how far the camera has come up to her on the
+   * first screen. `stay` is how long the visitor has been in each room.
    * `on` is the room being shown. It changes while the page covers the canvas,
    * so its colour is already there when it comes into view.
    */
   function scrolled() {
     let t = 0;
     let on = 0;
-    acts.forEach((act, i) => {
-      if (i === 0) return;
-      const { top } = act.getBoundingClientRect();
-      const moved = still
-        ? Number(top < height)
-        : Math.min(1, Math.max(0, (height * 0.7 - top) / (height * 0.95)));
-      if (top < height) on = i;
-      t += moved;
-      // The words wait until the chairs have settled.
-      act.toggleAttribute("data-set", moved > 0.78);
+    const share = (n: number, of: number) => Math.min(1, Math.max(0, n / of));
+    const stay = acts.map((act, i) => {
+      const box = act.getBoundingClientRect();
+      const spare = box.height - height;
+      if (i === 0) return spare > 40 ? share(-box.top, spare) : 0;
+      if (box.top < height) on = i;
+      t += still ? Number(box.top < height) : share(height * 0.7 - box.top, height * 0.95);
+      return still ? 0 : share(-box.top - height * 0.25, spare + height * 0.5);
     });
-    return { t, on };
+    return { t, on, stay };
+  }
+
+  // The scene follows the page a moment behind, so a wheel click never shows.
+  let calm = scrolled();
+  let fresh = true;
+  function follow(dt: number) {
+    const page = scrolled();
+    if (still || fresh) calm = page;
+    else {
+      const k = 1 - Math.exp(-dt * 6.5);
+      calm = {
+        on: page.on,
+        t: calm.t + (page.t - calm.t) * k,
+        stay: page.stay.map((n, i) => calm.stay[i] + (n - calm.stay[i]) * k),
+      };
+    }
+    fresh = false;
+    acts.forEach((act, i) => {
+      // The words wait until the chairs have settled, and leave before the room does.
+      if (i === 0) return;
+      const leaving =
+        i < acts.length - 1 && act.getBoundingClientRect().bottom < height * 0.9;
+      act.toggleAttribute("data-set", calm.t > i - 0.2 && !leaving);
+    });
+    acts[0].style.setProperty("--lean", calm.stay[0].toFixed(3));
+    acts[0].toggleAttribute("data-near", calm.stay[0] > 0.55);
+    return calm;
   }
 
   function viewOf(room: Room, last: boolean): View {
@@ -241,27 +277,65 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
     };
   }
 
+  type Pose = { eye: THREE.Vector3; aim: THREE.Vector3; shift: THREE.Vector2 };
+  const pose = (view: View): Pose => ({
+    eye: new THREE.Vector3(...view.from),
+    aim: new THREE.Vector3(...view.at),
+    shift: new THREE.Vector2(...view.shift),
+  });
+  const glide = (from: Pose, to: Pose, k: number): Pose => ({
+    eye: from.eye.lerp(to.eye, k),
+    aim: from.aim.lerp(to.aim, k),
+    shift: from.shift.lerp(to.shift, k),
+  });
+
+  /** A room is never quite still: the camera keeps moving while you are in it. */
+  function inside(room: Room, on: number, stay: number[]): Pose {
+    const at = pose(viewOf(room, room === "one"));
+    const time = stay[ROOMS.indexOf(room)];
+    if (room === "rows" && on === 0) {
+      return glide(at, pose(width / height < 0.85 ? NEAR.tall : NEAR.wide), ease(time));
+    }
+    if (room === "ring") at.eye.applyAxisAngle(UP, time * 0.55);
+    if (room === "pair") at.eye.lerp(at.aim, time * 0.13);
+    if (room === "one") at.eye.applyAxisAngle(UP, time * 0.3);
+    return at;
+  }
+
+  let current = pose(WIDE.rows);
+  let heldPose = current;
+  function release(room: Room | null) {
+    held = placed.map((at) => ({ ...at }));
+    heldPose = current;
+    turned = performance.now();
+    asked = room;
+  }
+
   function frame(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
-    const { t, on } = scrolled();
+    const { t, on, stay } = follow(dt);
     const index = Math.min(ROOMS.length - 2, Math.floor(t));
-    let from: Room = ROOMS[index];
-    let to: Room = ROOMS[index + 1];
-    let progress = t - index;
-    const end = t >= ROOMS.length - 1;
-    const choosing = end && asked !== null;
-    if (choosing) {
-      from = askedFrom;
-      to = asked!;
-      progress = still ? 1 : Math.min(1, (now - askedAt) / 1500);
-    }
+    const from: Room = ROOMS[index];
+    const to: Room = ROOMS[index + 1];
+    const progress = t - index;
+    const end = t > ROOMS.length - 1.02;
+    if (!end && asked !== null) release(null);
+    const choosing = asked !== null;
 
-    const start = viewOf(from, choosing);
-    const stop = viewOf(to, choosing || (to === "one" && end));
-    const pan = THREE.MathUtils.smootherstep(progress, 0, 1);
-    eye.fromArray(start.from).lerp(swap.fromArray(stop.from), pan);
-    aim.fromArray(start.at).lerp(swap.fromArray(stop.at), pan);
+    let view = choosing
+      ? pose(viewOf(asked!, true))
+      : glide(inside(from, on, stay), inside(to, on, stay), ease(progress));
+    const mixing = still ? 1 : Math.min(1, (now - turned) / 1500);
+    if (mixing < 1 && held) {
+      view = glide(
+        { eye: heldPose.eye.clone(), aim: heldPose.aim.clone(), shift: heldPose.shift.clone() },
+        view,
+        ease(mixing),
+      );
+    }
+    current = view;
+    eye.copy(view.eye);
 
     if (!still) {
       drift.lerp(mouse, 1 - Math.exp(-dt * 3));
@@ -269,13 +343,13 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
       eye.y += drift.y * 0.25;
     }
     camera.position.copy(eye);
-    camera.lookAt(aim);
+    camera.lookAt(view.aim);
     camera.aspect = width / height;
     camera.setViewOffset(
       width,
       height,
-      -(start.shift[0] + (stop.shift[0] - start.shift[0]) * pan) * width,
-      (start.shift[1] + (stop.shift[1] - start.shift[1]) * pan) * height,
+      -view.shift.x * width,
+      view.shift.y * height,
       width,
       height,
     );
@@ -283,7 +357,7 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
     const { ground: wall, chair: fabric } = WIDE[ROOMS[on]];
     wallNow.set(wall);
     fog.color.copy(wallNow);
-    fog.near = eye.distanceTo(aim) + 4;
+    fog.near = eye.distanceTo(view.aim) + 4;
     fog.far = fog.near + 17;
     ground.style.backgroundColor = `#${wallNow.getHexString()}`;
     chairNow.set(fabric);
@@ -292,14 +366,14 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
     // She is on stage for the talk, then the room is about you.
     stage.visible = on === 0;
 
-    const share = (room: Room) =>
-      (from === room ? 1 - pan : 0) + (to === room ? pan : 0);
-    const waiting = choosing ? share("rows") : 0;
+    const soften = still ? 1 : 1 - Math.exp(-dt * 4);
+    waiting += (Number(asked === "rows") - waiting) * soften;
     front.visible = waiting > 0.001;
     front.scale.setScalar(Math.max(0.001, waiting));
     hers.rotation.y = still ? 0 : Math.sin(now / 1300) * 0.1;
     // Her chair is white from the moment that room is shown.
-    const across = choosing ? share("pair") : Number(on >= 2);
+    if (choosing) across += (Number(asked === "pair") - across) * soften;
+    else across = Number(on >= 2);
 
     if (mouseIn && !still) {
       ray.setFromCamera(mouse, camera);
@@ -313,7 +387,11 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
 
     const intro = still ? 1 : Math.min(1, (now - opened) / 1900);
     for (let i = 0; i < CHAIRS; i++) {
-      const at = between(seat(from, i, choosing), seat(to, i, choosing), progress, i);
+      let at = choosing
+        ? { ...seat(asked!, i, true), lift: 0 }
+        : between(seat(from, i), seat(to, i), progress, i);
+      if (mixing < 1 && held) at = between(held[i], at, mixing, i);
+      placed[i] = at;
       const far = Math.hypot(spot.x - at.x, spot.z - at.z);
       const near = mouseIn && !still ? Math.exp(-(far * far) / 9) : 0;
 
@@ -355,6 +433,7 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   function loop(now: number) {
     frameId = requestAnimationFrame(loop);
     if (seen()) frame(now);
+    else fresh = true;
   }
 
   const onMove = (event: PointerEvent) => {
@@ -381,10 +460,8 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   return {
     /** Set out the chairs for what the visitor needs. */
     ask(room: Room) {
-      askedFrom = asked ?? "one";
-      asked = room;
-      askedAt = performance.now();
-      if (still) frame(askedAt);
+      release(room);
+      if (still) frame(performance.now());
     },
     dispose() {
       cancelAnimationFrame(frameId);

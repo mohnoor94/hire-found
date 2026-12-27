@@ -1,4 +1,5 @@
 import { About } from "@/components/site/home/about";
+import { FloorPlan } from "@/components/site/home/floor-plan";
 import { Hero } from "@/components/site/home/hero";
 import { Hiring } from "@/components/site/home/hiring";
 import { Speaking } from "@/components/site/home/speaking";
@@ -24,6 +25,7 @@ export default function HomePage() {
         <About />
         <YourSeat />
       </main>
+      <FloorPlan />
       <SiteFooter />
     </>
   );

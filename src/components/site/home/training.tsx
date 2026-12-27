@@ -29,17 +29,17 @@ export function Training() {
 
   return (
     <>
-      <section data-act="ring" data-tone="light" className="act circle">
+      <section data-act="ring" data-tone="light" data-chapter="training" className="act circle">
         <span id="training" className="act-mark" />
         <div className="act-hold">
           <h2>
             <span>Now we move</span> <span>the chairs.</span>
           </h2>
-          <p className="lead">In my workshops, nobody hides in the back row.</p>
+          <p className="lead">You’ve listened. Now you try it. Nobody hides in the back row.</p>
         </div>
       </section>
 
-      <section ref={ref} data-tone="light" className="solid practise">
+      <section ref={ref} data-tone="light" data-chapter="training" className="solid sheet practise">
         <figure className="practise-photo reveal-on-scroll">
           <img
             src={withBasePath("/assets/yasmin/blazer.webp")}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { fetchJobs, getCategories, type Job } from "@/lib/jobs";
 import { useFocusRevalidate } from "@/hooks/use-focus-revalidate";
+import { withBasePath } from "@/lib/base-path";
 import { formatCategoryLabel } from "@/lib/yasmin/labels";
 import { JobCard } from "@/components/jobs/job-card";
 import { JobDetail } from "@/components/jobs/job-detail";
@@ -130,11 +131,22 @@ export function JobsPageClient() {
       {!slug ? (
         <section className="bg-warm px-[var(--edge)] pt-6 pb-2 lg:pt-10">
           <div className="site-width">
-            <h1 className="big">Find your seat.</h1>
-            <p className="lead mt-6">
-              Roles I’m matching across the region. Search by role, city,
-              or team.
-            </p>
+            <div className="jobs-head">
+              <div>
+                <h1 className="big">Find your seat.</h1>
+                <p className="lead mt-6">
+                  Roles I’m matching across the region. Search by role, city, or
+                  team.
+                </p>
+              </div>
+              <img
+                className="spare-chair"
+                src={withBasePath("/assets/yasmin/chair.webp")}
+                alt=""
+                width={732}
+                height={495}
+              />
+            </div>
           </div>
         </section>
       ) : null}
