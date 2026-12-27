@@ -86,7 +86,7 @@ html:not(:has(.hf-admin)) .font-accent {
   font-size: var(--t-lead);
   line-height: 1.32;
   letter-spacing: -0.02em;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 :lang(ar) {
   font-family: var(--font-rubik);
@@ -1016,12 +1016,36 @@ html:not(:has(.hf-admin)) .font-accent {
   letter-spacing: -0.045em;
 }
 .practise-groups li {
-  margin-top: 0.7rem;
-  font-size: var(--t-text);
-  line-height: 1.4;
+  margin-top: 0.55em;
+  color: var(--berry);
+  font-size: clamp(1.25rem, 1.42vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
 }
-.practise-groups h3 + ul {
+.practise-who + ul {
   margin-top: 1.1rem;
+}
+/* On a phone the picture sits across from its name, and the lines fill the width. */
+@media (max-width: 699px) {
+  .practise-groups {
+    gap: 3.5rem;
+  }
+  .practise-who {
+    display: grid;
+    grid-template-columns: 1fr 46%;
+    align-items: end;
+    gap: 1rem;
+  }
+  .practise-who h3 {
+    grid-row: 1;
+  }
+  .practise-who .seats {
+    margin-bottom: 0;
+  }
+  .practise-groups li {
+    font-size: min(1.5rem, 6vw);
+  }
 }
 @media (min-width: 700px) {
   .practise-groups {
@@ -1038,9 +1062,10 @@ html:not(:has(.hf-admin)) .font-accent {
     max-width: none;
   }
   .practise {
-    grid-template-columns: 5fr 7fr;
+    /* The words start on the same line as in every other section. */
+    grid-template-columns: 1fr 1fr;
     align-items: center;
-    gap: clamp(3rem, 6vw, 7rem);
+    gap: clamp(2rem, 6vw, 7rem);
   }
 }
 
@@ -1117,6 +1142,7 @@ html:not(:has(.hf-admin)) .font-accent {
   max-width: 36ch;
   font-size: var(--t-text);
   line-height: 1.45;
+  text-wrap: balance;
 }
 @media (min-width: 640px) {
   .services {
@@ -1585,9 +1611,6 @@ html:not(:has(.hf-admin)) .font-accent {
   .talk {
     height: 200svh;
   }
-  :is(.circle, .pair) .lead {
-    text-wrap: pretty;
-  }
   :is(.circle, .pair) .actions {
     justify-content: flex-start;
     column-gap: 1.1rem;
@@ -1743,4 +1766,25 @@ html:not(:has(.hf-admin)) .filter-pill {
 }
 .lost .spare-chair {
   width: clamp(11rem, 26vw, 24rem);
+}
+
+/* === Alignment on phones: every line of text starts on the left edge === */
+@media (max-width: 699px) {
+  .topics h3,
+  .topics > p {
+    text-align: start;
+  }
+  .topics li button {
+    left: 0;
+    transform: translateY(calc(var(--step-y) * var(--behind))) scale(calc(var(--share) / 0.985));
+    transform-origin: top left;
+  }
+  .topics .actions {
+    justify-content: flex-start;
+  }
+  .footer-ways ul {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 2.5rem;
+  }
 }
