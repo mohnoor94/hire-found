@@ -6,6 +6,7 @@ import { hushRoom } from "@/components/site/room/room";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { BookButton } from "./book-button";
 import { Film } from "./film";
+import { PulledChair } from "./pulled-chair";
 
 const TOPICS = [
   "Hiring, from both sides",
@@ -26,7 +27,13 @@ const WATCH = [
 export function Speaking() {
   const ref = useScrollReveal<HTMLElement>({ staggerMs: 60 });
 
-  const [playing, setPlaying] = useState(false);
+  // One film at a time, so two never talk over each other.
+  const [playing, setPlaying] = useState<string | null>(null);
+  const play = (id: string) => {
+    setPlaying(id);
+    hushRoom(id === VIDEOS.tedx.id);
+  };
+  const talking = playing === VIDEOS.tedx.id;
 
   return (
     <>
@@ -34,7 +41,7 @@ export function Speaking() {
         data-act="talk"
         data-tone="dark"
         data-chapter="speaking"
-        data-playing={playing || undefined}
+        data-playing={talking || undefined}
         className="act talk"
       >
         <span id="speaking" className="act-mark" />
@@ -45,10 +52,8 @@ export function Speaking() {
             video={VIDEOS.tedx}
             label="Watch, 8 minutes in Arabic"
             className="talk-film"
-            onPlay={() => {
-              setPlaying(true);
-              hushRoom();
-            }}
+            playing={talking}
+            onPlay={() => play(VIDEOS.tedx.id)}
           />
         </div>
       </section>
@@ -79,11 +84,18 @@ export function Speaking() {
         </div>
 
         <div className="watch">
-          <h3 className="big reveal-on-scroll">Pull up a chair and listen.</h3>
+          <div className="watch-head">
+            <h3 className="big reveal-on-scroll">Pull up a chair and listen.</h3>
+            <PulledChair beside={playing && !talking ? `film-${playing}` : null} />
+          </div>
           <ul>
             {WATCH.map(({ video, title, where, href }) => (
-              <li key={video.id} className="reveal-on-scroll">
-                <Film video={video} />
+              <li key={video.id} id={`film-${video.id}`} data-playing={playing === video.id || undefined} className="reveal-on-scroll">
+                <Film
+                  video={video}
+                  playing={playing === video.id}
+                  onPlay={() => play(video.id)}
+                />
                 <h4>{title}</h4>
                 <p>
                   <a href={href} target="_blank" rel="noopener noreferrer">

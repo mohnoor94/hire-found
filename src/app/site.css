@@ -695,6 +695,36 @@ html:not(:has(.hf-admin)) .font-accent {
 .watch {
   margin-top: clamp(7rem, 13vw, 13rem);
 }
+.watch-head {
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(0.5rem, 3vw, 3rem);
+}
+/* The visitor's chair, one frame of a strip that turns it round. */
+.pulled {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: clamp(6rem, 17vw, 16rem);
+  aspect-ratio: 4 / 3;
+  margin-bottom: -0.75rem;
+  pointer-events: none;
+}
+.pulled > span {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+.pulled img {
+  width: auto;
+  max-width: none;
+  height: 100%;
+}
+/* It comes in from outside the page. */
+.speaking {
+  overflow-x: clip;
+}
 .watch ul {
   display: grid;
   gap: 2.5rem clamp(1rem, 2vw, 2rem);
@@ -743,6 +773,12 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 .watch li p a:is(:hover, :focus-visible) {
   color: var(--plum);
+}
+@media (min-width: 700px) {
+  /* Room for the chair beside the title. */
+  .watch li[data-playing] h4 {
+    padding-inline-end: max(5.25rem, 24%);
+  }
 }
 .watch-more {
   max-width: none;

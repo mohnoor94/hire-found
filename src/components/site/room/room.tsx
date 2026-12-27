@@ -10,8 +10,8 @@ const ASK = "room:ask";
 const FILM = "room:film";
 
 /** Turn the lights down further while her film plays. */
-export function hushRoom() {
-  document.dispatchEvent(new Event(FILM));
+export function hushRoom(on: boolean) {
+  document.dispatchEvent(new CustomEvent<boolean>(FILM, { detail: on }));
 }
 
 /** Set out the chairs for what the visitor picked. */
@@ -32,7 +32,8 @@ export function Room() {
     let gone = false;
     const onAsk = (event: Event) =>
       scene?.ask((event as CustomEvent<RoomName>).detail);
-    const onFilm = () => scene?.hush();
+    const onFilm = (event: Event) =>
+      scene?.hush((event as CustomEvent<boolean>).detail);
     document.addEventListener(ASK, onAsk);
     document.addEventListener(FILM, onFilm);
 

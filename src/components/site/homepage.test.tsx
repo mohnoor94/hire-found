@@ -55,6 +55,8 @@ describe("Homepage", () => {
   let root: Root;
 
   beforeEach(() => {
+    // jsdom has no media queries.
+    vi.stubGlobal("matchMedia", () => ({ matches: false }));
     container = document.createElement("div");
     document.body.appendChild(container);
     root = createRoot(container);
@@ -65,6 +67,7 @@ describe("Homepage", () => {
       root.unmount();
     });
     container.remove();
+    vi.unstubAllGlobals();
   });
 
   const show = (node: React.ReactNode) =>
@@ -110,6 +113,17 @@ describe("Homepage", () => {
     document.removeEventListener("room:film", film);
     expect(film).toHaveBeenCalledOnce();
     expect(container.querySelector("iframe")?.src).toContain("J_LioE5yWlU");
+  });
+
+  it("plays one video at a time", async () => {
+    await show(<Speaking />);
+    await press(".watch li:nth-child(1) .film");
+    await press(".watch li:nth-child(3) .film");
+    expect(container.querySelectorAll("iframe")).toHaveLength(1);
+    expect(container.querySelector(".watch li:nth-child(3) iframe")).not.toBeNull();
+    await press(".talk-film");
+    expect(container.querySelectorAll("iframe")).toHaveLength(1);
+    expect(container.querySelector(".talk iframe")).not.toBeNull();
   });
 
   it("credits every video with a link to where it lives", async () => {
