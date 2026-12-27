@@ -6,7 +6,6 @@ export function Hero() {
       id="hero"
       data-act="rows"
       data-tone="dark"
-      data-chapter="speaking"
       className="act hero"
     >
       <div className="hero-hold">

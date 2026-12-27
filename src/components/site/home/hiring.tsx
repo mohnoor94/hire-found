@@ -35,7 +35,7 @@ export function Hiring() {
 
   return (
     <>
-      <section data-act="pair" data-tone="light" data-chapter="hiring" className="act pair">
+      <section data-act="pair" data-tone="light" className="act pair">
         <span id="hiring" className="act-mark" />
         <div className="act-hold">
           <h2>
@@ -54,7 +54,7 @@ export function Hiring() {
         </div>
       </section>
 
-      <section ref={ref} data-tone="light" data-chapter="hiring" className="solid sheet-top hirefound">
+      <section ref={ref} data-tone="light" className="solid sheet-top hirefound">
         <div className="hirefound-say">
           <h2 className="big reveal-on-scroll">Anyone can fill a seat.</h2>
           <p className="lead reveal-on-scroll">

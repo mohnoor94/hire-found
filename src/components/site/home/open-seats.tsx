@@ -33,7 +33,6 @@ export function OpenSeats() {
       id="vacancies"
       ref={ref}
       data-tone="light"
-      data-chapter="hiring"
       className="solid open-seats"
     >
       <Link href="/jobs/" className="open-seats-line reveal-on-scroll">

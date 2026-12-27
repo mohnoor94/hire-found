@@ -40,7 +40,6 @@ export function Speaking() {
       <section
         data-act="talk"
         data-tone="dark"
-        data-chapter="speaking"
         data-playing={talking || undefined}
         className="act talk"
       >
@@ -58,7 +57,7 @@ export function Speaking() {
         </div>
       </section>
 
-      <section ref={ref} data-tone="light" data-chapter="speaking" className="solid sheet speaking">
+      <section ref={ref} data-tone="light" className="solid sheet speaking">
         <div className="talk-say">
           <p className="big reveal-on-scroll">
             It’s good news. Most of the judging you worry about only happens in
