@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { between, CHAIRS, ROOMS, seat, YOURS, type Room } from "./layouts";
+import { between, CHAIRS, HERS, ROOMS, seat, YOURS, type Room } from "./layouts";
 
 type View = {
   /** Camera position and what it looks at. */
@@ -15,6 +15,7 @@ type View = {
 
 const PLUM = "#3d0a26";
 const CITRON = "#dcf25a";
+const WHITE = "#f6f1ec";
 
 const WIDE: Record<Room, View> = {
   rows: { from: [0, 3.1, 13.2], at: [0, 1.75, -4], shift: [0, 0.01], ground: PLUM, chair: "#8c2458" },
@@ -107,9 +108,11 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   floor.receiveShadow = true;
   scene.add(floor);
 
+  const shape = armchair();
+  const cloth = new THREE.MeshStandardMaterial({ roughness: 1, bumpMap: wool(), bumpScale: 1.6 });
   const chairs = new THREE.InstancedMesh(
-    armchair(),
-    new THREE.MeshStandardMaterial({ roughness: 1, bumpMap: wool(), bumpScale: 1.6 }),
+    shape,
+    cloth,
     CHAIRS,
   );
   chairs.castShadow = chairs.receiveShadow = true;
@@ -135,6 +138,19 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   stage.position.z = -6.6;
   scene.add(stage);
 
+  // When the visitor asks for a speaker, her chair waits at the front.
+  const front = new THREE.Group();
+  const riser = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.35, 0.22, 56), podium.material);
+  riser.position.y = 0.11;
+  const hers = new THREE.Mesh(shape, cloth.clone());
+  hers.material.color.set(WHITE);
+  hers.position.y = 0.22;
+  hers.scale.setScalar(1.15);
+  for (const part of [riser, hers]) part.castShadow = part.receiveShadow = true;
+  front.add(riser, hers);
+  front.position.set(0, 0, -5.1);
+  scene.add(front);
+
   let loaded = false;
   new THREE.TextureLoader().load(photo, (texture) => {
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -149,6 +165,7 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   const tint = new THREE.Color();
   const wallNow = new THREE.Color();
   const chairNow = new THREE.Color();
+  const herWhite = new THREE.Color(WHITE);
   const citron = new THREE.Color(CITRON);
   const white = new THREE.Color("#ffffff");
   const looking = new Float32Array(CHAIRS);
@@ -212,11 +229,15 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
     const one = (tall ? TALL : WIDE).one;
     const aside = ASIDE[room];
     if (!aside) return one;
-    const back = tall ? 1.45 : 1.3;
+    const back = !tall ? 1.3 : room === "pair" ? 1.6 : 2.15;
     return {
       ...one,
-      from: aside.from.map((n) => n * back) as [number, number, number],
-      at: aside.at,
+      from: aside.from.map((n, axis) =>
+        // Straight on in a narrow frame, so both ends of the rows fit.
+        tall && axis === 0 ? 0 : n * back,
+      ) as [number, number, number],
+      // On a phone the words are above, so the stage has to sit lower.
+      at: tall && room === "rows" ? [0, 0, -2.6] : aside.at,
     };
   }
 
@@ -259,17 +280,26 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
       height,
     );
 
-    const { ground: wall, chair: cloth } = WIDE[ROOMS[on]];
+    const { ground: wall, chair: fabric } = WIDE[ROOMS[on]];
     wallNow.set(wall);
     fog.color.copy(wallNow);
     fog.near = eye.distanceTo(aim) + 4;
     fog.far = fog.near + 17;
     ground.style.backgroundColor = `#${wallNow.getHexString()}`;
-    chairNow.set(cloth);
+    chairNow.set(fabric);
     floorPaint.opacity = 0.42 - 0.2 * (wallNow.r > 0.3 ? 1 : 0);
 
     // She is on stage for the talk, then the room is about you.
     stage.visible = on === 0;
+
+    const share = (room: Room) =>
+      (from === room ? 1 - pan : 0) + (to === room ? pan : 0);
+    const waiting = choosing ? share("rows") : 0;
+    front.visible = waiting > 0.001;
+    front.scale.setScalar(Math.max(0.001, waiting));
+    hers.rotation.y = still ? 0 : Math.sin(now / 1300) * 0.1;
+    // Her chair is white from the moment that room is shown.
+    const across = choosing ? share("pair") : Number(on >= 2);
 
     if (mouseIn && !still) {
       ray.setFromCamera(mouse, camera);
@@ -301,6 +331,7 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
       dummy.updateMatrix();
       chairs.setMatrixAt(i, dummy.matrix);
       if (i === YOURS) tint.copy(citron);
+      else if (i === HERS) tint.copy(chairNow).lerp(herWhite, across);
       else tint.copy(chairNow).lerp(white, glow[i] * 0.22);
       chairs.setColorAt(i, tint);
     }

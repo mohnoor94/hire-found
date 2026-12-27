@@ -32,6 +32,9 @@ kept.forEach((chair, place) => {
   rank[chair] = place;
 });
 
+/** The chair across from yours when it is just the two of you. It is white, like hers on stage. */
+export const HERS = kept[1];
+
 function rows(chair: number): Seat {
   const row = Math.floor(chair / COLS);
   const col = (chair % COLS) - (COLS - 1) / 2;
