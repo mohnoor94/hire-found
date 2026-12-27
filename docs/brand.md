@@ -1,0 +1,44 @@
+# Yasmin Blasi - Brand
+
+## The idea: take a seat
+
+Everything Yasmin does is an arrangement of chairs. A talk is rows, a workshop is a ring, an interview is two chairs facing each other. The site is one 3D room that rearranges as you scroll, and one bright chair, yours, stays in it from the first screen to the last.
+
+1. **Take a seat.** Yasmin on stage in her white armchair, with rows in front. Chairs turn to look at the pointer.
+2. **Speaking.** Her TEDx talk, topics, the Malaf podcast and her interviews.
+3. **Now we move the chairs.** The rows become a ring. Training.
+4. **Two chairs. One honest talk.** Hiring, HireFound and the open roles.
+5. **I'm not your usual recruiter.** About her.
+6. **This one's yours.** One chair. Picking a speaker, a workshop or a hire sets out the room for it and writes the WhatsApp message.
+
+`تفضّلوا` is what you say in Jordan when you offer someone a seat.
+
+## Look
+
+- Colours live in `src/app/site.css`: plum, berry, apricot, blush, paper. Citron is kept for the visitor's chair and the main action.
+- One typeface, Rubik, for English and Arabic.
+- The room is in `src/components/site/room/`: `layouts.ts` places the chairs, `scene.ts` draws them.
+- With reduced motion the room changes without travel. Without WebGL her photo and flat colour stand in.
+- The admin (`/yasmin`) keeps its own look.
+
+## Voice
+
+First person, short and warm. No em dashes. Never add an event, number or quote she has not given us.
+
+## Social cards
+
+They are photographs of the site. Start it, then run `npm run generate:og <url>`.
+
+## Sources
+
+- TEDx, "No One Cares About You": https://www.youtube.com/watch?v=J_LioE5yWlU
+- Malaf podcast, co-host: https://www.youtube.com/watch?v=6hTNEl-XRMs and https://www.youtube.com/watch?v=XKqXQu7iGoE
+- Iskandar podcast: https://www.youtube.com/watch?v=VKvVQRrDA5c
+- Al Mamlaka TV: https://www.youtube.com/watch?v=qibgOnAK3Ws and https://www.youtube.com/watch?v=gn2shzqR1oQ
+- Live session, 29 December 2026: https://www.youtube.com/watch?v=oLgGZoHtVV0
+
+## Waiting on Yasmin
+
+- Approve the wording. Only the talk title is hers word for word.
+- Confirm her years of experience. Her notes are unclear, so the site gives no number.
+- Send testimonials and photos of a real workshop.

@@ -128,14 +128,11 @@ export function JobsPageClient() {
   return (
     <div key={slug || "directory"} className="job-view-transition">
       {!slug ? (
-        <section className="bg-warm px-6 pt-6 pb-2 lg:pt-10">
-          <div className="mx-auto max-w-5xl">
-            <h1 className="font-accent text-4xl tracking-[-0.02em] text-balance text-primary md:text-5xl">
-              Find Your Match
-            </h1>
-            <div className="mt-5 h-px w-12 bg-secondary" aria-hidden="true" />
-            <p className="mt-5 max-w-[65ch] text-lg text-muted">
-              Roles I&apos;m matching across the region. Search by role, city,
+        <section className="bg-warm px-[var(--edge)] pt-6 pb-2 lg:pt-10">
+          <div className="site-width">
+            <h1 className="big">Find your seat.</h1>
+            <p className="lead mt-6">
+              Roles I’m matching across the region. Search by role, city,
               or team.
             </p>
           </div>
@@ -144,10 +141,10 @@ export function JobsPageClient() {
 
       {slug ? (
         <section
-          className="bg-warm px-6 py-10 lg:py-14"
+          className="bg-warm px-[var(--edge)] py-10 lg:py-14"
           aria-label="Job details"
         >
-          <div className="mx-auto max-w-5xl">
+          <div className="site-width">
             {loading || detailJob === undefined ? (
               <div className="flex justify-center py-16">
                 <div
@@ -173,10 +170,10 @@ export function JobsPageClient() {
         </section>
       ) : (
         <section
-          className="bg-warm px-6 py-8 lg:py-12"
+          className="bg-warm px-[var(--edge)] py-8 lg:py-12"
           aria-label="Job listings"
         >
-          <div className="mx-auto max-w-5xl">
+          <div className="site-width">
             {!loading && !error && allJobs.length > 0 ? (
               <>
                 <div className="max-w-xl">

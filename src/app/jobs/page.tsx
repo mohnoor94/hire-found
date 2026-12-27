@@ -2,16 +2,15 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
-import { WaveWarmToDark } from "@/components/site/sections/WaveWarmToDark";
 import { JobsPageClient } from "@/components/jobs/jobs-page-client";
 import { JobsSkeletons } from "@/components/jobs/jobs-states";
 
 export const metadata: Metadata = {
-  title: "Find Your Match - Open Roles | HireFound",
+  title: "Find Your Seat - Open Roles | HireFound",
   description:
     "Curated leadership, tech, and hospitality career opportunities across Jordan and the GCC with HireFound.",
   openGraph: {
-    title: "Find Your Match - Open Roles | HireFound",
+    title: "Find Your Seat - Open Roles | HireFound",
     description:
       "Curated leadership, tech, and hospitality career opportunities across Jordan and the GCC.",
     url: "https://mohnoor94.github.io/hire-found/jobs/",
@@ -28,7 +27,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Find Your Match - Open Roles | HireFound",
+    title: "Find Your Seat - Open Roles | HireFound",
     description:
       "Curated leadership, tech, and hospitality career opportunities across Jordan and the GCC.",
     images: ["https://mohnoor94.github.io/hire-found/assets/og-jobs.png"],
@@ -37,8 +36,8 @@ export const metadata: Metadata = {
 
 function JobsFallback() {
   return (
-    <section className="bg-warm px-6 py-12 lg:py-16" aria-label="Job listings">
-      <div className="mx-auto max-w-5xl">
+    <section className="bg-warm px-[var(--edge)] py-12 lg:py-16" aria-label="Job listings">
+      <div className="site-width">
         <JobsSkeletons count={4} />
       </div>
     </section>
@@ -60,7 +59,6 @@ export default function JobsPage() {
           <JobsPageClient />
         </Suspense>
       </main>
-      <WaveWarmToDark />
       <SiteFooter />
     </>
   );

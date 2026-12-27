@@ -1,0 +1,77 @@
+"use client";
+
+import { withBasePath } from "@/lib/base-path";
+import { useScrollReveal } from "@/hooks/use-scroll-reveal";
+import { BookButton } from "./book-button";
+
+const GROUPS = [
+  {
+    who: "For companies",
+    learn: [
+      "Interview well, and hire well",
+      "Say what you mean at work",
+      "Build a personal brand",
+      "Work across generations",
+    ],
+  },
+  {
+    who: "For universities",
+    learn: [
+      "What employers actually expect",
+      "Getting ready for a first job",
+      "From student to colleague",
+    ],
+  },
+] as const;
+
+export function Training() {
+  const ref = useScrollReveal<HTMLElement>({ staggerMs: 60 });
+
+  return (
+    <>
+      <section data-act="ring" data-tone="light" className="act circle">
+        <span id="training" className="act-mark" />
+        <div className="act-hold">
+          <h2>
+            <span>Now we move</span> <span>the chairs.</span>
+          </h2>
+          <p className="lead">In my workshops, nobody hides in the back row.</p>
+        </div>
+      </section>
+
+      <section ref={ref} data-tone="light" className="solid practise">
+        <figure className="practise-photo reveal-on-scroll">
+          <img
+            src={withBasePath("/assets/yasmin/blazer.webp")}
+            alt="Yasmin Blasi in a cream blazer at AI Expo, wearing a speaker badge"
+            width={604}
+            height={1156}
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+        <div className="practise-say">
+          <h2 className="big reveal-on-scroll">You learn it by doing it.</h2>
+          <p className="lead reveal-on-scroll">
+            Practical sessions, built around the people in the room.
+          </p>
+          <div className="practise-groups">
+            {GROUPS.map((group) => (
+              <div key={group.who} className="reveal-on-scroll">
+                <h3>{group.who}</h3>
+                <ul>
+                  {group.learn.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          <div className="reveal-on-scroll">
+            <BookButton id="training-book">Plan a workshop</BookButton>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
