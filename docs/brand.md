@@ -6,10 +6,12 @@ Everything Yasmin does is an arrangement of chairs. A talk is rows, a workshop i
 
 1. **Take a seat.** Yasmin on stage in her white armchair, with rows in front. As you scroll, the camera comes up to her: "I have something to tell you."
 2. **"No one cares about you."** The lights go down, and you watch her TEDx talk from your chair. They dim further when it plays. Then topics, the Malaf podcast and her interviews, where the visitor's chair pulls up beside the headline and sits at whichever video is playing.
-3. **Now we move the chairs.** You've listened, now you try it. The rows become a ring. Training.
-4. **Two chairs. One honest talk.** The room gets small. Hiring, HireFound and the open roles.
+3. **I train teams.** "Now we move the chairs." You've listened, now you try it. The rows become a ring.
+4. **I find the right person.** "Two chairs, one honest talk." The room gets small. Hiring, HireFound and the open roles.
 5. **I'm not your usual recruiter.** Same conversation, different chairs. About her.
 6. **This one's yours.** You've seen every room. Picking a speaker, a workshop, a hire or a job sets out the room for it.
+
+In a room that sells something, the headline says what she does, in the same words as the first screen. The chairs are the line under it, then one button.
 
 Each part should hand over to the next. While you read, the floor plan in the corner keeps your chair and hers in sight and names the next room.
 

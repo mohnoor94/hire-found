@@ -428,11 +428,18 @@ html:not(:has(.hf-admin)) .font-accent {
   text-align: center;
 }
 .circle h2 {
-  font-size: clamp(3.1rem, min(6vw, 10.4svh), 7rem);
+  font-size: clamp(3.1rem, min(6.6vw, 11.5svh), 7.6rem);
 }
 .circle .lead {
   margin-top: 1.5rem;
-  max-width: 27ch;
+  max-width: 29ch;
+}
+:is(.circle, .pair) .lead {
+  text-wrap: balance;
+}
+:is(.circle, .pair) .actions {
+  justify-content: center;
+  margin-top: 1.75rem;
 }
 .pair .act-hold {
   align-items: center;
@@ -1097,6 +1104,22 @@ html:not(:has(.hf-admin)) .font-accent {
   .hero-do .btn {
     min-height: 3rem;
   }
+  .circle h2 {
+    font-size: min(5.6vw, 10svh);
+  }
+  .pair .act-hold {
+    padding-top: 9svh;
+  }
+  .pair h2 {
+    font-size: min(7vw, 12.5svh);
+  }
+  .pair .lead {
+    max-width: 40ch;
+    margin-top: 1rem;
+  }
+  :is(.circle, .pair) .actions {
+    margin-top: 1.1rem;
+  }
 }
 
 /* === Phones === */
@@ -1152,6 +1175,10 @@ html:not(:has(.hf-admin)) .font-accent {
   }
   .talk {
     height: 200svh;
+  }
+  :is(.circle, .pair) .actions {
+    justify-content: flex-start;
+    column-gap: 1.1rem;
   }
   .circle,
   .pair {

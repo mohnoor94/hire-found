@@ -33,9 +33,18 @@ export function Hiring() {
         <span id="hiring" className="act-mark" />
         <div className="act-hold">
           <h2>
-            <span>Two chairs.</span> <span>One honest talk.</span>
+            <span>I find the</span> <span>right person.</span>
           </h2>
-          <p className="lead">When it’s about one person, the room gets small. That’s how I recruit in Jordan and the Gulf.</p>
+          <p className="lead">
+            Two chairs, one honest talk. That’s how I recruit for companies in
+            Jordan and the Gulf.
+          </p>
+          <div className="actions">
+            <BookButton id="hiring-room-book">Tell me who you need</BookButton>
+            <a className="link" href="#vacancies">
+              Looking for a job?
+            </a>
+          </div>
         </div>
       </section>
 
