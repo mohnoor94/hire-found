@@ -150,7 +150,17 @@ export function SiteNav() {
         <Link href={home ? "#hero" : "/"} className="nav-name">
           Yasmin Blasi
         </Link>
-        <ul onPointerLeave={() => setPointed(undefined)}>
+        <ul
+          onPointerLeave={() => setPointed(undefined)}
+          onBlur={(event) => {
+            if (
+              !(event.relatedTarget instanceof Node) ||
+              !event.currentTarget.contains(event.relatedTarget)
+            ) {
+              setPointed(undefined);
+            }
+          }}
+        >
           {NAV_ITEMS.map((item) => (
             <li key={item.to}>
               <Link
@@ -158,7 +168,6 @@ export function SiteNav() {
                 data-to={item.to}
                 onPointerEnter={() => setPointed(item.to)}
                 onFocus={() => setPointed(item.to)}
-                onBlur={() => setPointed(undefined)}
               >
                 {item.label}
               </Link>

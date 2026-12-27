@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { SiteNav } from "./site-nav";
@@ -171,6 +173,66 @@ describe("Phase 3 Site Components Parity", () => {
       ) as HTMLButtonElement;
       await act(async () => book.click());
       expect(document.getElementById("booking-modal")).not.toBeNull();
+    });
+
+    it("keeps the chair from reverting while focus moves between menu links", async () => {
+      const marks = [["speaking", -900], ["training", 100], ["hiring", 2000]] as const;
+      const added = marks.map(([id, top]) => {
+        const mark = document.body.appendChild(document.createElement("div"));
+        mark.id = id;
+        mark.getBoundingClientRect = () => ({ top }) as DOMRect;
+        return mark;
+      });
+      try {
+        await inProvider(<SiteNav />);
+        const training = container.querySelector<HTMLAnchorElement>(
+          '#navbar li a[data-to="#training"]',
+        )!;
+        const hiring = container.querySelector<HTMLAnchorElement>(
+          '#navbar li a[data-to="#hiring"]',
+        )!;
+        const book = container.querySelector<HTMLButtonElement>(
+          "#nav-book-a-call-desktop",
+        )!;
+
+        // Focus Training while scrolled into Speaking.
+        await act(async () => training.focus());
+        const svgOnTraining = container.querySelector(".nav-chair svg");
+        expect(svgOnTraining).not.toBeNull();
+
+        // Moving focus out of Training toward Hiring must not reset the chair first.
+        await act(async () => {
+          training.dispatchEvent(
+            new FocusEvent("focusout", { bubbles: true, relatedTarget: hiring }),
+          );
+        });
+        expect(container.querySelector(".nav-chair svg")).toBe(svgOnTraining);
+
+        // Moving focus onto Hiring hops the chair to Hiring.
+        await act(async () => hiring.focus());
+        const svgOnHiring = container.querySelector(".nav-chair svg");
+        expect(svgOnHiring).not.toBe(svgOnTraining);
+
+        // Leaving the list resets the chair back to the active scroll section.
+        await act(async () => {
+          hiring.dispatchEvent(
+            new FocusEvent("focusout", { bubbles: true, relatedTarget: book }),
+          );
+        });
+        expect(container.querySelector(".nav-chair svg")).not.toBe(svgOnHiring);
+      } finally {
+        added.forEach((mark) => mark.remove());
+      }
+    });
+
+    it("keeps .nav-chair excluded from pointer-events overrides in site.css", () => {
+      const css = readFileSync(
+        resolve(process.cwd(), "src/app/site.css"),
+        "utf8",
+      );
+      expect(css).not.toMatch(/#navbar\s*>\s*\*\s*\{/);
+      expect(css).toMatch(/#navbar\s*>\s*:not\(\.nav-chair\)\s*\{\s*pointer-events:\s*auto;/);
+      expect(css).toMatch(/\.nav-chair\s*\{[^}]*pointer-events:\s*none;/);
     });
   });
 
