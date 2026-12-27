@@ -239,7 +239,7 @@ html:not(:has(.hf-admin)) .font-accent {
     transform 0.45s var(--step),
     background-color 0s 0.45s;
 }
-#navbar > * {
+#navbar > :not(.nav-chair) {
   pointer-events: auto;
 }
 #navbar a {
@@ -259,6 +259,8 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 #navbar ul {
   display: none;
+  align-self: stretch;
+  align-items: center;
   gap: clamp(1.4rem, 2.6vw, 2.6rem);
 }
 /* The visitor's chair, in place of an underline. */
