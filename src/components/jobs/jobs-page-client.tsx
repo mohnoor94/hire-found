@@ -121,7 +121,7 @@ export function JobsPageClient() {
   const emptyMessage = query.trim()
     ? "No roles match that search."
     : activeCategory === "all"
-      ? "Quiet on the board"
+      ? "Every seat is taken."
       : `Nothing in ${formatCategoryLabel(activeCategory)} just yet`;
   const countLabel =
     filtered.length === 1 ? "1 open role" : `${filtered.length} open roles`;

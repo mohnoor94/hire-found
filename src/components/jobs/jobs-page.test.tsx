@@ -173,7 +173,7 @@ describe("Phase 4 Jobs page", () => {
     });
     await flushEffects();
 
-    expect(container.textContent).toContain("Quiet on the board");
+    expect(container.textContent).toContain("Every seat is taken.");
   });
 
   it("shows error state and retries", async () => {

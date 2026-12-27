@@ -114,13 +114,13 @@ describe("Homepage", () => {
     );
     for (const [room, offer, book, next] of [
       [".circle", "I train teams.", "#training-room-book", "#topics"],
-      [".pair", "I find the right person.", "#hiring-room-book", "#vacancies"],
+      [".pair", "I find the right person.", "#hiring-room-book", "/jobs/"],
     ]) {
       const act = container.querySelector(room)!;
       expect(act.querySelector("h2")?.textContent).toBe(offer);
       expect(act.querySelector(book)).not.toBeNull();
       expect(act.querySelector(".actions a")?.getAttribute("href")).toBe(next);
-      expect(container.querySelector(next)).not.toBeNull();
+      if (next.startsWith("#")) expect(container.querySelector(next)).not.toBeNull();
     }
     await press("#hiring-room-book");
     expect(document.getElementById("booking-modal")?.dataset.state).toBe("open");
