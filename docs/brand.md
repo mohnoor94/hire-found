@@ -45,7 +45,7 @@ They are photographs of the site. Start it, then run `npm run generate:og <url>`
 - Malaf podcast, co-host: https://www.youtube.com/watch?v=6hTNEl-XRMs and https://www.youtube.com/watch?v=XKqXQu7iGoE
 - Iskandar podcast: https://www.youtube.com/watch?v=VKvVQRrDA5c
 - Al Mamlaka TV: https://www.youtube.com/watch?v=qibgOnAK3Ws and https://www.youtube.com/watch?v=gn2shzqR1oQ
-- Live session, 29 December 2026: https://www.youtube.com/watch?v=oLgGZoHtVV0
+- E-NAS Studio, live on 29 December 2026 and then a recording: https://www.youtube.com/watch?v=oLgGZoHtVV0
 
 ## Waiting on Yasmin
 

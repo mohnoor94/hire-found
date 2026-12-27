@@ -8,17 +8,14 @@ export const VIDEOS = {
   iskandar: { id: "VKvVQRrDA5c", title: "Iskandar podcast: the curse of perfectionism" },
   degree: { id: "gn2shzqR1oQ", title: "Al Mamlaka TV: degrees and promotions" },
   professional: { id: "qibgOnAK3Ws", title: "Al Mamlaka TV: what being professional means" },
+  brand: { id: "oLgGZoHtVV0", title: "E-NAS Studio: turning experience into a personal brand" },
 } as const;
 
 export type Video = (typeof VIDEOS)[keyof typeof VIDEOS];
 
-/** Her next public session. It leaves the page by itself once it is over. */
-export const NEXT_LIVE = {
-  title: "How to turn your experience into a personal brand",
-  when: "Tuesday 29 December, 8:30 PM in Amman",
-  ends: "2026-12-29T19:30:00Z",
-  url: "https://www.youtube.com/watch?v=oLgGZoHtVV0",
-} as const;
+/** Where a video lives, for anyone who wants to share it or see the rest. */
+export const onYouTube = (video: Video) => `https://www.youtube.com/watch?v=${video.id}`;
+export const MALAF = "https://www.youtube.com/@MalafPodcast";
 
 export const LINKEDIN = "https://www.linkedin.com/in/yasminblasi";
 export const INSTAGRAM = "https://www.instagram.com/hirefound";

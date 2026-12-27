@@ -112,16 +112,18 @@ describe("Homepage", () => {
     expect(container.querySelector("iframe")?.src).toContain("J_LioE5yWlU");
   });
 
-  it("drops the next live session once it is over", async () => {
-    const now = vi.spyOn(Date, "now");
-    now.mockReturnValue(Date.parse("2026-12-28T00:00:00Z"));
+  it("credits every video with a link to where it lives", async () => {
     await show(<Speaking />);
-    expect(container.querySelector(".live")).not.toBeNull();
-    await act(async () => root.render(null));
-    now.mockReturnValue(Date.parse("2026-12-30T00:00:00Z"));
-    await show(<Speaking />);
-    expect(container.querySelector(".live")).toBeNull();
-    now.mockRestore();
+    const cards = [...container.querySelectorAll(".watch li")];
+    expect(cards).toHaveLength(6);
+    for (const card of cards) {
+      const link = card.querySelector("p a");
+      expect(link?.getAttribute("href")).toMatch(/^https:\/\/www\.youtube\.com\//);
+      expect(link?.getAttribute("rel")).toContain("noopener");
+    }
+    expect(container.querySelector(".watch-more a")?.getAttribute("href")).toContain("linkedin.com/in/yasminblasi");
+    // Nothing here has a date on it, so nothing goes stale.
+    expect(container.querySelector(".watch")?.textContent).not.toMatch(/december|\bnext,? live/i);
   });
 
   it("sets out the room for what the visitor picks, and writes the message", async () => {
