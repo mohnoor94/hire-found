@@ -13,7 +13,7 @@ Everything Yasmin does is an arrangement of chairs. A talk is rows, a workshop i
 
 In a room that sells something, the headline says what she does, in the same words as the first screen. The chairs are the line under it, then one button.
 
-Each part should hand over to the next. While you read, the floor plan in the corner keeps your chair and hers in sight and names the next room.
+Each part should hand over to the next. Nothing floats over the page: only the bar at the top follows you.
 
 ## No boxes
 

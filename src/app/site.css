@@ -530,70 +530,6 @@ html:not(:has(.hf-admin)) .font-accent {
   transform: none;
 }
 
-/* === The floor plan === */
-.plan {
-  position: fixed;
-  right: var(--edge);
-  bottom: calc(1.25rem + env(safe-area-inset-bottom));
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  padding: 0.6rem;
-  border-radius: 1.4rem;
-  background: var(--berry);
-  color: var(--paper);
-  opacity: 0;
-  transform: translateY(1.5rem);
-  pointer-events: none;
-  transition:
-    opacity 0.35s,
-    transform 0.6s var(--step);
-}
-.plan[data-shown] {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-.plan svg {
-  width: 3.4rem;
-  height: 3.4rem;
-  overflow: hidden;
-}
-.plan rect {
-  fill: #dd93ba;
-  transition: transform 0.9s var(--step);
-}
-.plan [data-who="yours"] {
-  fill: var(--citron);
-}
-.plan [data-who="hers"] {
-  fill: #fff;
-}
-.plan span {
-  display: none;
-}
-.plan strong {
-  font-weight: 500;
-}
-.plan:focus-visible {
-  outline: 3px solid var(--plum);
-  outline-offset: 3px;
-}
-@media (min-width: 900px) {
-  .plan {
-    padding-right: 1.25rem;
-  }
-  .plan span {
-    display: block;
-  }
-}
-@media (hover: hover) {
-  .plan[data-shown]:hover {
-    transform: translateY(-3px);
-  }
-}
-
 /* === Speaking === */
 .talk {
   height: 230svh;
@@ -746,7 +682,7 @@ html:not(:has(.hf-admin)) .font-accent {
   text-wrap: balance;
 }
 .watch li p {
-  margin-top: 0.35rem;
+  margin-top: -0.05rem;
   color: var(--muted);
 }
 @media (min-width: 700px) {
@@ -774,6 +710,9 @@ html:not(:has(.hf-admin)) .font-accent {
   }
 }
 .watch li p a {
+  /* Easier to tap, with the text where it was. */
+  display: inline-block;
+  padding-block: 0.4rem;
   text-decoration: underline;
   text-decoration-color: currentColor;
   text-underline-offset: 0.25em;
@@ -1334,10 +1273,6 @@ html:not(:has(.hf-admin)) .font-accent {
 @media (prefers-reduced-motion: reduce) {
   .hero-near {
     display: none;
-  }
-  .plan,
-  .plan rect {
-    transition: none;
   }
   .hero h1 span,
   .hero-who,

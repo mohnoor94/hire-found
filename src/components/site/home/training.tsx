@@ -32,7 +32,7 @@ export function Training() {
 
   return (
     <>
-      <section data-act="ring" data-tone="light" data-chapter="training" className="act circle">
+      <section data-act="ring" data-tone="light" className="act circle">
         <span id="training" className="act-mark" />
         <div className="act-hold">
           <h2>
@@ -51,7 +51,7 @@ export function Training() {
         </div>
       </section>
 
-      <section id="topics" ref={ref} data-tone="light" data-chapter="training" className="solid sheet practise">
+      <section id="topics" ref={ref} data-tone="light" className="solid sheet practise">
         <figure className="practise-photo reveal-on-scroll">
           <img
             src={withBasePath("/assets/yasmin/blazer.webp")}
