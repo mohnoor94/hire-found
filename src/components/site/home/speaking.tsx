@@ -3,16 +3,18 @@
 import { useState } from "react";
 import { LINKEDIN, MALAF, onYouTube, VIDEOS } from "@/components/site/links";
 import { hushRoom } from "@/components/site/room/room";
+import { Words } from "@/components/site/words";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { BookButton } from "./book-button";
 import { Film } from "./film";
 import { PulledChair } from "./pulled-chair";
 
+/** `ems` is how wide each line is at a size of one, so every row can fit its width. */
 const TOPICS = [
-  "Hiring, from both sides",
-  "Generations at work",
-  "Leadership and culture",
-  "How careers really go",
+  { topic: "Hiring, from both sides", ems: 8.6 },
+  { topic: "Generations at work", ems: 7.84 },
+  { topic: "Leadership and culture", ems: 8.87 },
+  { topic: "How careers really go", ems: 8.35 },
 ] as const;
 
 const WATCH = [
@@ -46,7 +48,7 @@ export function Speaking() {
         <span id="speaking" className="act-mark" />
         <span id="talk" className="act-mark" />
         <div className="act-hold">
-          <h2>“No one cares about you.”</h2>
+          <h2><Words>“No one cares about you.”</Words></h2>
           <Film
             video={VIDEOS.tedx}
             label="Watch, 8 minutes in Arabic"
@@ -59,9 +61,11 @@ export function Speaking() {
 
       <section ref={ref} data-tone="light" className="solid sheet speaking">
         <div className="talk-say">
-          <p className="big reveal-on-scroll">
-            It’s good news. Most of the judging you worry about only happens in
-            your head.
+          <h3 className="big reveal-on-scroll">
+            <Words>It’s good news.</Words>
+          </h3>
+          <p className="lead reveal-on-scroll">
+            Most of the judging you worry about only happens in your head.
           </p>
           <div className="actions reveal-on-scroll">
             <BookButton id="speaking-book">Invite me to speak</BookButton>
@@ -74,9 +78,13 @@ export function Speaking() {
         <div className="topics">
           <h3 className="lead reveal-on-scroll">Ask me to talk about</h3>
           <ul>
-            {TOPICS.map((topic) => (
-              <li key={topic} className="reveal-on-scroll">
-                {topic}
+            {TOPICS.map(({ topic, ems }) => (
+              <li
+                key={topic}
+                className="reveal-on-scroll"
+                style={{ "--ems": ems } as React.CSSProperties}
+              >
+                <Words>{topic}</Words>
               </li>
             ))}
           </ul>
@@ -84,7 +92,7 @@ export function Speaking() {
 
         <div className="watch">
           <div className="watch-head">
-            <h3 className="big reveal-on-scroll">Pull up a chair and listen.</h3>
+            <h3 className="big reveal-on-scroll"><Words>Pull up a chair and listen.</Words></h3>
             <PulledChair beside={playing && !talking ? `film-${playing}` : null} />
           </div>
           <ul>

@@ -32,11 +32,21 @@ Each part should hand over to the next. Nothing floats over the page: only the b
 
 `تفضّلوا` is what you say in Jordan when you offer someone a seat.
 
+## Words
+
+Words are set out like the chairs.
+
+- "Take a seat." The last word sits lower than the others.
+- What she talks about stands in rows, seen from the stage. The nearest is the largest. `ems` in `speaking.tsx` is the measured width of each line, so measure it again when a line changes.
+- "I find the right person." is two lines that face each other, like the two chairs under them.
+- "Anyone can fill a seat." has the chair in place of the word. The picture's alt text says "seat".
+- Headlines come up word by word with `<Words>`. Everything else fades in quietly.
+
 ## Look
 
 - Colours live in `src/app/site.css`: plum, berry, apricot, blush, paper. Citron is kept for the visitor's chair and the main action.
 - White is Yasmin's chair: on stage, at the front when someone asks for a speaker, and across from the visitor.
-- One typeface, Rubik, for English and Arabic. The footer's last line and the name on its chair are the one exception: Familjen Grotesk. The font file holds only the letters it needs, so new words there need a new file.
+- One typeface, Familjen Grotesk, with Rubik for Arabic. Six sizes, `--t-room` to `--t-small` in `site.css`. Use one of them before adding another.
 - The room is in `src/components/site/room/`: `layouts.ts` places the chairs, `scene.ts` draws them.
 - With reduced motion the room changes without travel. Without WebGL her photo and flat colour stand in.
 - The admin (`/yasmin`) keeps its own look.

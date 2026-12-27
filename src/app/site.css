@@ -9,12 +9,21 @@
   --paper: #fffafb;
   --edge: clamp(1.25rem, 3.4vw, 3.5rem);
   --step: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Six sizes. The hero, the rooms and the rows of topics fit themselves. */
+  --t-room: clamp(3.3rem, 8.6vw, 9.75rem);
+  --t-big: clamp(2.75rem, 6.4vw, 6.75rem);
+  --t-mid: clamp(1.75rem, 3vw, 3.2rem);
+  --t-lead: clamp(1.25rem, 1.8vw, 1.75rem);
+  --t-text: clamp(1.125rem, 1.4vw, 1.45rem);
+  --t-small: 1.0625rem;
+  --tight: -0.055em;
 }
 
 /* The admin keeps its own look, so the public theme steps aside for it. */
 html:not(:has(.hf-admin)) {
-  --font-dm-serif: var(--font-rubik);
-  --font-inter: var(--font-rubik);
+  --font-dm-serif: var(--font-familjen);
+  --font-inter: var(--font-familjen);
   --font-noto-arabic: var(--font-rubik);
   --background: var(--paper);
   --foreground: var(--plum);
@@ -49,8 +58,8 @@ html:not(:has(.hf-admin)) .font-accent {
 .big,
 .act h1,
 .act h2 {
-  font-weight: 500;
-  letter-spacing: -0.055em;
+  font-weight: 600;
+  letter-spacing: var(--tight);
   line-height: 0.92;
 }
 .huge {
@@ -64,16 +73,41 @@ html:not(:has(.hf-admin)) .font-accent {
   }
 }
 .big {
-  font-size: clamp(2.6rem, 6.2vw, 6.4rem);
-  line-height: 0.96;
+  font-size: var(--t-big);
+  line-height: 0.95;
   text-wrap: balance;
 }
 .lead {
   max-width: 34ch;
-  font-size: clamp(1.2rem, 1.75vw, 1.7rem);
-  line-height: 1.35;
-  letter-spacing: -0.015em;
+  font-size: var(--t-lead);
+  line-height: 1.32;
+  letter-spacing: -0.02em;
   text-wrap: pretty;
+}
+:lang(ar) {
+  font-family: var(--font-rubik);
+  letter-spacing: 0;
+}
+
+/* === Words === */
+/* Each word waits below its line, then comes up. The room under it is for g, p and y. */
+.word {
+  display: inline-block;
+  overflow: clip;
+  margin: -0.12em -0.06em -0.24em;
+  padding: 0.12em 0.06em 0.24em;
+}
+.word > span {
+  display: inline-block;
+  transition: transform 0.95s var(--step);
+  transition-delay: calc(var(--w) * 60ms);
+}
+.reveal-on-scroll:not(.is-visible) .word > span,
+.hero:not([data-near]) .hero-near .word > span,
+.room[data-ready] ~ main .act:not(.hero, [data-set], [data-playing], :focus-within) .word > span {
+  transform: translateY(125%);
+  transition-duration: 0.3s;
+  transition-delay: 0s;
 }
 
 /* === Controls === */
@@ -86,7 +120,7 @@ html:not(:has(.hf-admin)) .font-accent {
   border-radius: 1.15rem;
   background: var(--citron);
   color: var(--plum);
-  font-size: 1.0625rem;
+  font-size: var(--t-small);
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -102,7 +136,7 @@ html:not(:has(.hf-admin)) .font-accent {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  font-size: 1.0625rem;
+  font-size: var(--t-small);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.3em;
@@ -186,8 +220,8 @@ html:not(:has(.hf-admin)) .font-accent {
   align-items: center;
 }
 #navbar .nav-name {
-  font-size: 1.35rem;
-  font-weight: 500;
+  font-size: 1.4rem;
+  font-weight: 600;
   letter-spacing: -0.035em;
 }
 #navbar ul {
@@ -214,7 +248,7 @@ html:not(:has(.hf-admin)) .font-accent {
 .nav-menu {
   min-width: 3.5rem;
   min-height: 2.75rem;
-  font-size: 1.0625rem;
+  font-size: var(--t-small);
   font-weight: 500;
   text-align: end;
   cursor: pointer;
@@ -252,7 +286,7 @@ html:not(:has(.hf-admin)) .font-accent {
   display: block;
   padding-block: 0.3rem;
   font-size: clamp(2.8rem, 13vw, 4.5rem);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.05;
   letter-spacing: -0.05em;
 }
@@ -332,27 +366,15 @@ html:not(:has(.hf-admin)) .font-accent {
   position: absolute;
   top: 26svh;
   left: var(--edge);
-  font-size: clamp(2.4rem, 5vw, 5.6rem);
-  font-weight: 500;
+  font-size: var(--t-big);
+  font-weight: 600;
   line-height: 0.96;
   letter-spacing: -0.05em;
-  opacity: 0;
-  transform: translateY(1.75rem);
   pointer-events: none;
-  transition:
-    opacity 0.3s,
-    transform 0.3s;
 }
-.hero-near span {
+.hero-near > span {
   display: block;
   white-space: nowrap;
-}
-.hero[data-near] .hero-near {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 0.6s,
-    transform 0.9s var(--step);
 }
 .hero[data-near] :is(.hero-who, .hero-do) {
   visibility: hidden;
@@ -361,20 +383,27 @@ html:not(:has(.hf-admin)) .font-accent {
   display: flex;
   grid-column: 1 / -1;
   justify-content: space-between;
-  font-size: clamp(4rem, 11.6vw, 13.5rem);
+  font-size: clamp(4rem, 12.6vw, 14.5rem);
 }
 .hero h1 span {
   white-space: nowrap;
 }
+/* The last word does what it says. */
+.hero h1 span:last-child {
+  position: relative;
+  top: 0.13em;
+}
 .hero-do {
   justify-self: end;
+  /* Clear of the word that sits lower. */
+  margin-top: 1.4vw;
 }
 .hero-who {
   max-width: 23ch;
   text-wrap: balance;
-  font-size: clamp(1.15rem, 1.65vw, 1.65rem);
-  line-height: 1.35;
-  letter-spacing: -0.015em;
+  font-size: var(--t-lead);
+  line-height: 1.32;
+  letter-spacing: -0.02em;
 }
 .hero-do {
   display: flex;
@@ -389,7 +418,22 @@ html:not(:has(.hf-admin)) .font-accent {
   animation: arrive 1s var(--step) backwards;
 }
 .hero h1 span:last-child {
-  animation-delay: 0.12s;
+  animation: sit-down 1.5s 0.12s backwards;
+}
+@keyframes sit-down {
+  0% {
+    transform: translateY(2rem);
+    opacity: 0;
+  }
+  40%,
+  58% {
+    transform: translateY(-0.2em);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  76% {
+    transform: translateY(0.05em) scaleY(0.94);
+  }
 }
 .hero-who {
   animation-delay: 0.3s;
@@ -422,9 +466,9 @@ html:not(:has(.hf-admin)) .font-accent {
   flex-direction: column;
 }
 .act h2 {
-  font-size: clamp(3.3rem, 8.4vw, 9.5rem);
+  font-size: var(--t-room);
 }
-.act h2 span {
+.act h2 > span:not(.word) {
   display: block;
   white-space: nowrap;
 }
@@ -434,7 +478,7 @@ html:not(:has(.hf-admin)) .font-accent {
   text-align: center;
 }
 .circle h2 {
-  font-size: clamp(3.1rem, min(6.6vw, 11.5svh), 7.6rem);
+  font-size: clamp(3.1rem, min(7.4vw, 12.5svh), 8.4rem);
 }
 .circle .lead {
   margin-top: 1.5rem;
@@ -452,8 +496,17 @@ html:not(:has(.hf-admin)) .font-accent {
   padding-top: clamp(6.5rem, 15svh, 10rem);
   text-align: center;
 }
+/* Two lines, facing like the two chairs under them. */
+@media (min-width: 900px) {
+  .pair h2 > span:first-child {
+    transform: translateX(-13%);
+  }
+  .pair h2 > span:last-child {
+    transform: translateX(9%);
+  }
+}
 .pair .lead {
-  max-width: 28ch;
+  max-width: 31ch;
   margin-top: 1.5rem;
 }
 
@@ -473,6 +526,13 @@ html:not(:has(.hf-admin)) .font-accent {
   transition:
     opacity 0.6s,
     transform 0.8s var(--step);
+}
+
+/* Words do their own moving, so their line stays where it is. */
+.room[data-ready] ~ main .act:not(.hero) .act-hold > h2:has(.word),
+.solid .reveal-on-scroll:has(.word) {
+  opacity: 1;
+  transform: none;
 }
 
 /* Without WebGL there is no room to see through to. */
@@ -526,7 +586,7 @@ html:not(:has(.hf-admin)) .font-accent {
   border-bottom-right-radius: clamp(1.75rem, 4vw, 4rem);
 }
 .solid .reveal-on-scroll {
-  transform: translateY(2rem);
+  transform: translateY(1rem);
   transition:
     opacity 0.7s,
     transform 0.95s var(--step),
@@ -537,6 +597,27 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 
 /* === Speaking === */
+@media (min-width: 900px) {
+  /* The news on one side, what it means on the other. */
+  .solid .talk-say {
+    display: grid;
+    align-items: end;
+    gap: 2rem clamp(2rem, 6vw, 7rem);
+    grid-template-columns: 1fr 1fr;
+  }
+  .talk-say .big {
+    grid-row: span 2;
+    align-self: start;
+    font-size: var(--t-room);
+    line-height: 0.88;
+  }
+}
+.talk-say .lead {
+  max-width: 24ch;
+  font-size: var(--t-mid);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
 .talk {
   height: 230svh;
 }
@@ -620,26 +701,57 @@ html:not(:has(.hf-admin)) .font-accent {
     min-height: 3.5rem;
     padding-right: 1.6rem;
     border-radius: 1.15rem;
-    font-size: 1.0625rem;
+    font-size: var(--t-small);
   }
 }
 .topics {
   margin-top: clamp(7rem, 13vw, 13rem);
 }
-.topics li {
-  font-size: clamp(1.5rem, 7.7vw, 8.4rem);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.055em;
-}
+/* Rows of seats, seen from the stage: the nearest is the largest. */
 .topics ul {
-  margin-top: 1.5rem;
+  --row: calc(100vw - 2 * var(--edge));
+  margin-top: 1.75rem;
+  text-align: center;
 }
-.topics li:nth-child(even) {
-  text-align: end;
+.topics li {
+  font-size: calc(var(--row) * var(--share) / var(--ems));
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--tight);
+  white-space: nowrap;
 }
-.topics li:nth-child(odd) {
+.topics li + li {
+  margin-top: 0.06em;
+}
+.topics li:nth-child(1) {
+  --share: 0.62;
+  color: #c0709a;
+}
+.topics li:nth-child(2) {
+  --share: 0.73;
+  color: #a5447a;
+}
+.topics li:nth-child(3) {
+  --share: 0.86;
   color: var(--berry);
+}
+.topics li:nth-child(4) {
+  --share: 0.985;
+}
+@media (min-width: 700px) {
+  .topics li:nth-child(1) {
+    --share: 0.4;
+  }
+  .topics li:nth-child(2) {
+    --share: 0.55;
+  }
+  .topics li:nth-child(3) {
+    --share: 0.75;
+  }
+}
+.topics h3 {
+  max-width: none;
+  text-align: center;
 }
 .watch {
   margin-top: clamp(7rem, 13vw, 13rem);
@@ -681,8 +793,8 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 .watch h4 {
   margin-top: 1rem;
-  font-size: clamp(1.25rem, 1.7vw, 1.6rem);
-  font-weight: 500;
+  font-size: clamp(1.3rem, 1.7vw, 1.65rem);
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.025em;
   text-wrap: balance;
@@ -790,14 +902,14 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 .practise-groups h3,
 .services h3 {
-  font-size: clamp(1.6rem, 2.3vw, 2.3rem);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
+  font-size: var(--t-mid);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
 }
 .practise-groups li {
   margin-top: 0.7rem;
-  font-size: 1.125rem;
+  font-size: var(--t-text);
   line-height: 1.4;
 }
 .practise-groups h3 + ul {
@@ -848,6 +960,20 @@ html:not(:has(.hf-admin)) .font-accent {
   margin-top: 0.75rem;
 }
 
+/* The word is the thing itself. */
+.seat-word {
+  display: inline-block;
+  width: auto;
+  height: 0.98em;
+  margin: -0.1em 0 -0.06em 0.02em;
+  vertical-align: -0.12em;
+  transition: transform 0.8s 0.45s cubic-bezier(0.3, 1.45, 0.5, 1), opacity 0.2s 0.45s;
+}
+.reveal-on-scroll:not(.is-visible) .seat-word {
+  opacity: 0;
+  transform: translateY(-60%) rotate(-8deg);
+}
+
 /* A small scene of chairs. The visitor's chair arrives last. */
 .seats {
   position: relative;
@@ -881,7 +1007,7 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 .services p {
   max-width: 36ch;
-  font-size: clamp(1.125rem, 1.45vw, 1.45rem);
+  font-size: var(--t-text);
   line-height: 1.45;
 }
 @media (min-width: 640px) {
@@ -919,10 +1045,6 @@ html:not(:has(.hf-admin)) .font-accent {
   .services li:nth-child(4) {
     grid-column: 6 / 13;
     margin-top: 9vw;
-  }
-  .services h3 {
-    font-size: clamp(2rem, 3.3vw, 3.5rem);
-    letter-spacing: -0.045em;
   }
 }
 
@@ -1013,7 +1135,7 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 .role h3 {
   font-size: clamp(2rem, 4.2vw, 4.4rem);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.05em;
   transition: transform 0.45s var(--step);
@@ -1112,7 +1234,7 @@ html:not(:has(.hf-admin)) .font-accent {
   padding: 0 1.25rem;
   border-radius: 1rem;
   background: var(--berry);
-  font-size: 1.0625rem;
+  font-size: var(--t-small);
   cursor: pointer;
   touch-action: manipulation;
   transition:
@@ -1132,13 +1254,6 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 
 /* === Footer === */
-/* Familjen Grotesk, cut down to the letters of the last line and her name. */
-@font-face {
-  font-family: "Familjen Footer";
-  src: url("./fonts/familjen-footer.woff2") format("woff2");
-  font-weight: 600;
-  font-display: swap;
-}
 .site-footer {
   display: grid;
   overflow: hidden;
@@ -1149,7 +1264,6 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 .footer-line,
 .chair text {
-  font-family: "Familjen Footer", var(--font-rubik), sans-serif;
   font-weight: 600;
   letter-spacing: -0.06em;
 }
@@ -1181,7 +1295,7 @@ html:not(:has(.hf-admin)) .font-accent {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
-  font-size: 1.0625rem;
+  font-size: var(--t-small);
   font-weight: 500;
   text-decoration: underline;
   text-decoration-color: transparent;
@@ -1320,11 +1434,11 @@ html:not(:has(.hf-admin)) .font-accent {
   }
   .hero h1 {
     display: block;
-    font-size: clamp(3rem, 17vw, 8rem);
+    font-size: clamp(3rem, 19.2vw, 9rem);
   }
   .hero-who {
-    max-width: 30ch;
-    margin-top: 1rem;
+    max-width: 28ch;
+    margin-top: 1.5rem;
   }
   .hero-do {
     width: 100%;
@@ -1356,6 +1470,9 @@ html:not(:has(.hf-admin)) .font-accent {
   }
   .talk {
     height: 200svh;
+  }
+  :is(.circle, .pair) .lead {
+    text-wrap: pretty;
   }
   :is(.circle, .pair) .actions {
     justify-content: flex-start;
@@ -1391,6 +1508,12 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .word > span,
+  .seat-word {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
   .hero-near {
     display: none;
   }

@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { withBasePath } from "@/lib/base-path";
 import { whatsApp } from "@/components/site/links";
 import { Seats } from "@/components/site/seats";
+import { Words } from "@/components/site/words";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { BookButton } from "./book-button";
 import { OpenSeats } from "./open-seats";
@@ -39,7 +41,8 @@ export function Hiring() {
         <span id="hiring" className="act-mark" />
         <div className="act-hold">
           <h2>
-            <span>I find the</span> <span>right person.</span>
+            <span><Words>I find the</Words></span>{" "}
+            <span><Words from={3}>right person.</Words></span>
           </h2>
           <p className="lead">
             Two chairs, one honest talk. That’s how I recruit for companies in
@@ -56,7 +59,15 @@ export function Hiring() {
 
       <section ref={ref} data-tone="light" className="solid sheet-top hirefound">
         <div className="hirefound-say">
-          <h2 className="big reveal-on-scroll">Anyone can fill a seat.</h2>
+          <h2 className="big reveal-on-scroll"><Words>Anyone can fill a</Words>{" "}
+            <img
+              className="seat-word"
+              src={withBasePath("/assets/yasmin/chair.webp")}
+              alt="seat"
+              width={732}
+              height={495}
+            />
+          </h2>
           <p className="lead reveal-on-scroll">
             I look for the person who belongs in it. HireFound is my boutique
             recruitment agency, and you work with me directly, from first call
