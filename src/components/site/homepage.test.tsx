@@ -140,6 +140,28 @@ describe("Homepage", () => {
     }
   });
 
+  it("brings the topic you pick to the front row, and books a call about that one", async () => {
+    await show(<Speaking />);
+    const rows = () =>
+      [...container.querySelectorAll<HTMLElement>(".topics li")]
+        .sort((a, b) => Number(a.dataset.row) - Number(b.dataset.row))
+        .map((row) => row.textContent);
+    const button = () => container.querySelector("#topic-book")?.textContent;
+    expect(button()).toBe("Invite me to talk about careers");
+    await press(".topics li:nth-child(2) button");
+    expect(rows()).toEqual([
+      "Hiring, from both sides",
+      "Leadership and culture",
+      "How careers really go",
+      "Generations at work",
+    ]);
+    expect(button()).toBe("Invite me to talk about generations");
+    expect(container.querySelectorAll('.topics [aria-pressed="true"]')).toHaveLength(1);
+    await press("#topic-book");
+    const calendar = document.querySelector<HTMLIFrameElement>("#booking-cal-container")!;
+    expect(new URL(calendar.src).searchParams.get("notes")).toBe("Talk topic: Generations at work");
+  });
+
   it("loads the TEDx player only when it is pressed", async () => {
     await show(<Speaking />);
     expect(container.querySelector("iframe")).toBeNull();

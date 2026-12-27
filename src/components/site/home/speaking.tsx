@@ -8,14 +8,7 @@ import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { BookButton } from "./book-button";
 import { Film } from "./film";
 import { PulledChair } from "./pulled-chair";
-
-/** `ems` is how wide each line is at a size of one, so every row can fit its width. */
-const TOPICS = [
-  { topic: "Hiring, from both sides", ems: 8.6 },
-  { topic: "Generations at work", ems: 7.84 },
-  { topic: "Leadership and culture", ems: 8.87 },
-  { topic: "How careers really go", ems: 8.35 },
-] as const;
+import { Topics } from "./topics";
 
 const WATCH = [
   { video: VIDEOS.malaf1, title: "Manager or employee: who’s the real victim?", where: "Malaf, the podcast I co-host", href: MALAF },
@@ -75,20 +68,7 @@ export function Speaking() {
           </div>
         </div>
 
-        <div className="topics">
-          <h3 className="lead reveal-on-scroll">Ask me to talk about</h3>
-          <ul>
-            {TOPICS.map(({ topic, ems }) => (
-              <li
-                key={topic}
-                className="reveal-on-scroll"
-                style={{ "--ems": ems } as React.CSSProperties}
-              >
-                <Words>{topic}</Words>
-              </li>
-            ))}
-          </ul>
-        </div>
+        <Topics />
 
         <div className="watch">
           <div className="watch-head">

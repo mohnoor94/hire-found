@@ -248,6 +248,47 @@ describe("Phase 3 Site Components Parity", () => {
       interval.mockRestore();
     });
 
+    it("hands the animation name from the button to the window, and survives a skipped animation", async () => {
+      const named = () =>
+        [...document.querySelectorAll<HTMLElement>("[style]")]
+          .filter((el) => el.style.getPropertyValue("view-transition-name") || el.style.viewTransitionName)
+          .map((el) => el.id);
+      let before: string[] = [];
+      let during: string[] = [];
+      let end = () => {};
+      Object.assign(document, {
+        startViewTransition: (change: () => void) => {
+          before = [...container.querySelectorAll<HTMLElement>("#test-open")]
+            .filter((el) => el.style.viewTransitionName)
+            .map((el) => el.id);
+          change();
+          during = document.getElementById("booking-modal") ? ["booking-modal"] : [];
+          return {
+            ready: Promise.reject(new Error("skipped")),
+            finished: new Promise<void>((resolve) => (end = resolve)),
+          };
+        },
+      });
+      try {
+        await act(async () => {
+          root.render(
+            <CalDialogProvider>
+              <TestTrigger />
+            </CalDialogProvider>,
+          );
+        });
+        const trigger = container.querySelector("#test-open") as HTMLButtonElement;
+        await act(async () => trigger.click());
+        expect(before).toEqual(["test-open"]);
+        expect(during).toEqual(["booking-modal"]);
+        expect(trigger.style.viewTransitionName).toBeFalsy();
+        await act(async () => end());
+        expect(named()).toEqual([]);
+      } finally {
+        delete (document as Partial<Document>).startViewTransition;
+      }
+    });
+
     it("displays executive consultation title and does not show job seeker banner", async () => {
       await act(async () => {
         root.render(

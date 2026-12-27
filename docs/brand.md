@@ -37,7 +37,7 @@ Each part should hand over to the next. Nothing floats over the page: only the b
 Words are set out like the chairs.
 
 - "Take a seat." The last word sits lower than the others.
-- What she talks about stands in rows, seen from the stage. The nearest is the largest. `ems` in `speaking.tsx` is the measured width of each line, so measure it again when a line changes.
+- What she talks about stands in rows, seen from the stage. The nearest is the largest. Picking a topic brings it to the front row, and the others step back. `ems` in `topics.tsx` is the measured width of each line, so measure it again when a line changes.
 - "I find the right person." is two lines that face each other, like the two chairs under them.
 - "Anyone can fill a seat." has the chair in place of the word. The picture's alt text says "seat".
 - Headlines come up word by word with `<Words>`. Everything else fades in quietly.
