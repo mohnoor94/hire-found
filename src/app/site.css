@@ -296,13 +296,60 @@ html:not(:has(.hf-admin)) .font-accent {
 
 /* === Hero === */
 .hero {
+  height: 210svh;
+}
+.hero-hold {
+  position: sticky;
+  top: 0;
   display: grid;
-  min-height: 100svh;
+  height: 100svh;
+  overflow: hidden;
   grid-template-columns: 1fr 1fr;
   align-content: start;
   row-gap: 1.75rem;
   padding: clamp(7rem, 17svh, 12rem) var(--edge) 0;
   color: var(--paper);
+}
+/* The title makes way as the camera comes up to her. */
+.hero h1 span {
+  opacity: calc(1 - var(--lean, 0) * 3);
+  transform: translateX(calc(var(--lean, 0) * -45vw));
+}
+.hero h1 span:last-child {
+  transform: translateX(calc(var(--lean, 0) * 45vw));
+}
+.hero-who,
+.hero-do {
+  opacity: calc(1 - var(--lean, 0) * 5);
+}
+.hero-near {
+  position: absolute;
+  top: 26svh;
+  left: var(--edge);
+  font-size: clamp(2.4rem, 5vw, 5.6rem);
+  font-weight: 500;
+  line-height: 0.96;
+  letter-spacing: -0.05em;
+  opacity: 0;
+  transform: translateY(1.75rem);
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.hero-near span {
+  display: block;
+  white-space: nowrap;
+}
+.hero[data-near] .hero-near {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.6s,
+    transform 0.9s var(--step);
+}
+.hero[data-near] :is(.hero-who, .hero-do) {
+  visibility: hidden;
 }
 .hero h1 {
   display: flex;
@@ -380,7 +427,7 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 .circle .lead {
   margin-top: 1.5rem;
-  max-width: 24ch;
+  max-width: 27ch;
 }
 .pair .act-hold {
   align-items: center;
@@ -419,6 +466,12 @@ html:not(:has(.hf-admin)) .font-accent {
 [data-flat] .pair {
   background: var(--blush);
 }
+[data-flat] .hero {
+  height: auto;
+}
+[data-flat] .hero-near {
+  display: none;
+}
 [data-flat] .one {
   min-height: 0;
   background: var(--plum);
@@ -434,6 +487,92 @@ html:not(:has(.hf-admin)) .font-accent {
 .solid {
   padding: clamp(6rem, 12vw, 12rem) var(--edge);
   background: var(--paper);
+}
+
+/* A section slides over the room like a sheet of paper, and lifts off the next. */
+.sheet,
+.sheet-top {
+  border-top-left-radius: clamp(1.75rem, 4vw, 4rem);
+  border-top-right-radius: clamp(1.75rem, 4vw, 4rem);
+}
+.sheet,
+.sheet-end {
+  border-bottom-left-radius: clamp(1.75rem, 4vw, 4rem);
+  border-bottom-right-radius: clamp(1.75rem, 4vw, 4rem);
+}
+.solid .reveal-on-scroll {
+  transform: translateY(2rem);
+  transition:
+    opacity 0.7s,
+    transform 0.95s var(--step),
+    background-color 0.25s;
+}
+.solid .reveal-on-scroll.is-visible {
+  transform: none;
+}
+
+/* === The floor plan === */
+.plan {
+  position: fixed;
+  right: var(--edge);
+  bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.6rem;
+  border-radius: 1.4rem;
+  background: var(--berry);
+  color: var(--paper);
+  opacity: 0;
+  transform: translateY(1.5rem);
+  pointer-events: none;
+  transition:
+    opacity 0.35s,
+    transform 0.6s var(--step);
+}
+.plan[data-shown] {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.plan svg {
+  width: 3.4rem;
+  height: 3.4rem;
+  overflow: hidden;
+}
+.plan rect {
+  fill: #dd93ba;
+  transition: transform 0.9s var(--step);
+}
+.plan [data-who="yours"] {
+  fill: var(--citron);
+}
+.plan [data-who="hers"] {
+  fill: #fff;
+}
+.plan span {
+  display: none;
+}
+.plan strong {
+  font-weight: 500;
+}
+.plan:focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: 3px;
+}
+@media (min-width: 900px) {
+  .plan {
+    padding-right: 1.25rem;
+  }
+  .plan span {
+    display: block;
+  }
+}
+@media (hover: hover) {
+  .plan[data-shown]:hover {
+    transform: translateY(-3px);
+  }
 }
 
 /* === Speaking === */
@@ -872,7 +1011,7 @@ html:not(:has(.hf-admin)) .font-accent {
 
 /* === Short laptop screens === */
 @media (min-width: 900px) and (max-height: 740px) {
-  .hero {
+  .hero-hold {
     row-gap: 1rem;
     padding-top: 5.5rem;
   }
@@ -887,6 +1026,13 @@ html:not(:has(.hf-admin)) .font-accent {
 /* === Phones === */
 @media (max-width: 899px) {
   .hero {
+    height: 180svh;
+  }
+  .hero-near {
+    top: 6.5rem;
+    font-size: clamp(2.4rem, 11.5vw, 6rem);
+  }
+  .hero-hold {
     display: flex;
     flex-direction: column;
     gap: 0;
@@ -953,12 +1099,20 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .hero-near {
+    display: none;
+  }
+  .plan,
+  .plan rect {
+    transition: none;
+  }
   .hero h1 span,
   .hero-who,
   .hero-do,
   .menu {
     animation: none;
   }
+  .hero,
   .circle,
   .pair,
   .one {
@@ -987,4 +1141,18 @@ html:not(:has(.hf-admin)) .font-accent {
   align-items: flex-start;
   justify-content: center;
   gap: 2rem;
+}
+.jobs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+}
+.spare-chair {
+  width: clamp(9rem, 22vw, 20rem);
+  height: auto;
+}
+.lost .spare-chair {
+  width: clamp(11rem, 26vw, 24rem);
 }

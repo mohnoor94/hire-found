@@ -4,12 +4,21 @@
 
 Everything Yasmin does is an arrangement of chairs. A talk is rows, a workshop is a ring, an interview is two chairs facing each other. The site is one 3D room that rearranges as you scroll, and one bright chair, yours, stays in it from the first screen to the last.
 
-1. **Take a seat.** Yasmin on stage in her white armchair, with rows in front. Chairs turn to look at the pointer.
-2. **Speaking.** Her TEDx talk, topics, the Malaf podcast and her interviews.
-3. **Now we move the chairs.** The rows become a ring. Training.
-4. **Two chairs. One honest talk.** Hiring, HireFound and the open roles.
-5. **I'm not your usual recruiter.** About her.
-6. **This one's yours.** One chair. Picking a speaker, a workshop or a hire sets out the room for it and writes the WhatsApp message.
+1. **Take a seat.** Yasmin on stage in her white armchair, with rows in front. As you scroll, the camera comes up to her: "I have something to tell you."
+2. **"No one cares about you."** That is what she tells you: her TEDx talk, then topics, the Malaf podcast and her interviews.
+3. **Now we move the chairs.** You've listened, now you try it. The rows become a ring. Training.
+4. **Two chairs. One honest talk.** The room gets small. Hiring, HireFound and the open roles.
+5. **I'm not your usual recruiter.** Same conversation, different chairs. About her.
+6. **This one's yours.** You've seen every room. Picking a speaker, a workshop, a hire or a job sets out the room for it.
+
+Each part should hand over to the next. While you read, the floor plan in the corner keeps your chair and hers in sight and names the next room.
+
+## Motion
+
+- The scene follows the scroll a moment behind, so wheel clicks never show. The camera keeps moving inside every room.
+- Chairs move first, then the words arrive. Words leave before the room does.
+- Any change starts from where the chairs are now. Nothing jumps.
+- A room is already in its own colour when it comes into view.
 
 `تفضّلوا` is what you say in Jordan when you offer someone a seat.
 

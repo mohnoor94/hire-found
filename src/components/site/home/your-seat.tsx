@@ -7,7 +7,7 @@ import { askRoom } from "@/components/site/room/room";
 import type { Room } from "@/components/site/room/layouts";
 import { BookButton } from "./book-button";
 
-const NEEDS: { room: Room; need: string; message: string }[] = [
+const NEEDS: { room: Room; need: string; message?: string }[] = [
   {
     room: "rows",
     need: "A speaker",
@@ -23,6 +23,8 @@ const NEEDS: { room: Room; need: string; message: string }[] = [
     need: "Someone to hire",
     message: "Hi Yasmin! I need to hire someone and I'd like your help.",
   },
+  // A job needs one chair and one person, so the room empties again.
+  { room: "one", need: "A job" },
 ];
 
 /** The last chair is the visitor's. Picking a need sets out the room for it. */
@@ -30,7 +32,8 @@ export function YourSeat() {
   const [picked, setPicked] = useState<(typeof NEEDS)[number] | null>(null);
 
   return (
-    <section id="your-seat" data-act="one" data-tone="dark" className="act one">
+    <section id="your-seat" data-act="one" data-tone="dark" data-chapter="yours" className="act one">
+      <span id="seat" className="act-mark" />
       <div className="act-hold">
         <p className="welcome" lang="ar" dir="rtl">
           تفضّلوا
@@ -39,7 +42,7 @@ export function YourSeat() {
           <span>This one’s</span> <span>yours.</span>
         </h2>
         <fieldset>
-          <legend className="lead">What are you looking for?</legend>
+          <legend className="lead">You’ve seen every room. What do you need?</legend>
           {NEEDS.map((option) => (
             <button
               key={option.room}
@@ -54,12 +57,15 @@ export function YourSeat() {
               {option.need}
             </button>
           ))}
-          <Link className="choice" href="/jobs/">
-            A job
-          </Link>
         </fieldset>
         <div className="actions">
-          <BookButton id="seat-book">Book a call</BookButton>
+          {picked?.room === "one" ? (
+            <Link id="seat-jobs" className="btn" href="/jobs/">
+              See open roles
+            </Link>
+          ) : (
+            <BookButton id="seat-book">Book a call</BookButton>
+          )}
           <a
             id="seat-whatsapp"
             className="link"
@@ -67,7 +73,7 @@ export function YourSeat() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            {picked ? "Send it on WhatsApp" : "WhatsApp me"}
+            {picked?.message ? "Send it on WhatsApp" : "WhatsApp me"}
           </a>
         </div>
       </div>

@@ -8,7 +8,7 @@ import { BookButton } from "@/components/site/home/book-button";
 
 export function SiteFooter() {
   return (
-    <footer id="contact" data-tone="dark" className="site-footer">
+    <footer id="contact" data-tone="dark" className="site-footer sheet-top">
       <p className="footer-name" aria-hidden="true">
         Yasmin Blasi
       </p>
