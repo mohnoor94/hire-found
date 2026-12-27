@@ -69,6 +69,8 @@ export function YourSeat() {
             <BookButton id="seat-book">Book a call</BookButton>
           )}
           <a
+            // Safari keeps the old underline when only the words change.
+            key={picked?.message ? "send" : "ask"}
             id="seat-whatsapp"
             className="link"
             href={whatsApp(picked?.message)}
