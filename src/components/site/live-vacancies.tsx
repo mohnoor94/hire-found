@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { fetchJobs, getCategories, type Job } from "@/lib/jobs";
 import { formatCategoryLabel } from "@/lib/yasmin/labels";
+import { Seats } from "@/components/site/seats";
 import { JobCard } from "@/components/jobs/job-card";
-import { JobsErrorState } from "@/components/jobs/jobs-states";
+import { JobsErrorState, JobsSkeletons } from "@/components/jobs/jobs-states";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { useFocusRevalidate } from "@/hooks/use-focus-revalidate";
 
@@ -138,22 +139,8 @@ export function LiveVacancies() {
 
         <div id="vacancy-grid">
           {jobs === null && (
-            <div
-              className="flex flex-col"
-              aria-busy="true"
-              aria-label="Loading open roles"
-            >
-              {[0, 1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className="mb-3 animate-pulse rounded-xl border border-secondary/25 bg-card/50 p-6 last:mb-0"
-                >
-                  <div className="mb-3 h-4 w-24 rounded-full bg-warm-dark" />
-                  <div className="h-7 w-2/3 rounded-md bg-warm-dark" />
-                  <div className="mt-3 h-4 w-full max-w-md rounded bg-warm-dark" />
-                  <div className="mt-4 h-3 w-40 rounded bg-warm-dark" />
-                </div>
-              ))}
+            <div aria-busy="true" aria-label="Loading open roles">
+              <JobsSkeletons count={4} />
             </div>
           )}
 
@@ -167,6 +154,7 @@ export function LiveVacancies() {
 
           {jobs && !error && filtered.length === 0 && (
             <div className="roles-none">
+              <Seats scene="taken" />
               <p className="lead">
                 {category === "all"
                   ? "New roles show up here as they come in. Check back soon."

@@ -1,6 +1,7 @@
 "use client";
 
 import { whatsApp } from "@/components/site/links";
+import { Seats } from "@/components/site/seats";
 import { LiveVacancies } from "@/components/site/live-vacancies";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { BookButton } from "./book-button";
@@ -8,18 +9,22 @@ import { BookButton } from "./book-button";
 const SERVICES = [
   {
     title: "Recruitment",
+    scene: "recruitment",
     body: "From junior roles to senior management. I search, screen and shortlist, and stay with you through the offer.",
   },
   {
     title: "Executive search",
+    scene: "search",
     body: "Leaders, specialists and the roles that stay open too long.",
   },
   {
     title: "Candidate assessment",
+    scene: "assessment",
     body: "Structured interviews, with behavioural profiling where it helps.",
   },
   {
     title: "Hiring advice",
+    scene: "advice",
     body: "How to run your process, and what the market can realistically give you.",
   },
 ] as const;
@@ -71,8 +76,11 @@ export function Hiring() {
         <ul className="services">
           {SERVICES.map((service) => (
             <li key={service.title} className="reveal-on-scroll">
-              <h3>{service.title}</h3>
-              <p>{service.body}</p>
+              <div>
+                <h3>{service.title}</h3>
+                <p>{service.body}</p>
+              </div>
+              <Seats scene={service.scene} />
             </li>
           ))}
         </ul>

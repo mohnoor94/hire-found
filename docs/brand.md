@@ -15,6 +15,12 @@ In a room that sells something, the headline says what she does, in the same wor
 
 Each part should hand over to the next. While you read, the floor plan in the corner keeps your chair and hers in sight and names the next room.
 
+## Cards
+
+- A card is a flat field of colour with a small scene of chairs that shows what it is about: a place filled in a row, one chair on a stage, two facing chairs, a line in order. No icons.
+- The visitor's citron chair drops into its place last. A job card carries the open chair itself, and when there are no roles every chair is taken.
+- `npm run generate:chair` makes the pictures from the room's own model. Add a scene there and in `seats.tsx`.
+
 ## Motion
 
 - The scene follows the scroll a moment behind, so wheel clicks never show. The camera keeps moving inside every room.

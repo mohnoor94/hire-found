@@ -3,6 +3,7 @@
 import Link from "next/link";
 import type { Job } from "@/lib/jobs";
 import { getRelativeTime, truncateText } from "@/lib/jobs";
+import { withBasePath } from "@/lib/base-path";
 import { formatCategoryLabel, formatEmploymentType } from "@/lib/yasmin/labels";
 
 type JobCardProps = {
@@ -37,6 +38,15 @@ export function JobCard({ job }: JobCardProps) {
           {[formatCategoryLabel(job.category), ...meta].join(" · ")}
         </p>
       </div>
+      <img
+        className="role-seat"
+        src={withBasePath("/assets/yasmin/chair.webp")}
+        alt=""
+        width={732}
+        height={495}
+        loading="lazy"
+        decoding="async"
+      />
     </Link>
   );
 }

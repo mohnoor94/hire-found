@@ -1,12 +1,14 @@
 "use client";
 
 import { withBasePath } from "@/lib/base-path";
+import { Seats } from "@/components/site/seats";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { BookButton } from "./book-button";
 
 const GROUPS = [
   {
     who: "For companies",
+    scene: "workshop",
     learn: [
       "Interview well, and hire well",
       "Say what you mean at work",
@@ -16,6 +18,7 @@ const GROUPS = [
   },
   {
     who: "For universities",
+    scene: "lecture",
     learn: [
       "What employers actually expect",
       "Getting ready for a first job",
@@ -73,6 +76,7 @@ export function Training() {
                     <li key={item}>{item}</li>
                   ))}
                 </ul>
+                <Seats scene={group.scene} />
               </div>
             ))}
           </div>

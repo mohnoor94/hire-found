@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -123,6 +124,20 @@ describe("Homepage", () => {
     }
     await press("#hiring-room-book");
     expect(document.getElementById("booking-modal")?.dataset.state).toBe("open");
+  });
+
+  it("shows a scene of chairs on every service card, and the picture exists", async () => {
+    await show(<Hiring />);
+    const cards = [...container.querySelectorAll(".services li")];
+    expect(cards).toHaveLength(4);
+    for (const card of cards) {
+      const pictures = [...card.querySelectorAll("img")];
+      expect(pictures).toHaveLength(2);
+      for (const picture of pictures) {
+        const file = picture.getAttribute("src")!.replace(/^.*\/assets\//, "public/assets/");
+        expect(existsSync(file)).toBe(true);
+      }
+    }
   });
 
   it("loads the TEDx player only when it is pressed", async () => {
