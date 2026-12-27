@@ -367,7 +367,7 @@ html:not(:has(.hf-admin)) .font-accent {
   grid-template-columns: 1fr clamp(5rem, min(31vw, 14.5svh), 15rem);
   align-items: center;
   gap: 1rem;
-  font-size: clamp(2.3rem, 12vw, 4.5rem);
+  font-size: clamp(1.9rem, 9.5vw, 3.25rem);
   font-weight: 600;
   line-height: 1.05;
   letter-spacing: var(--tight);
