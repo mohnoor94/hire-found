@@ -720,47 +720,123 @@ html:not(:has(.hf-admin)) .font-accent {
 .topics {
   margin-top: clamp(7rem, 13vw, 13rem);
 }
-/* Rows of seats, seen from the stage: the nearest is the largest. */
+/* Rows of seats, seen from the stage: the nearest is the largest. Every line is
+   set at front row size and scaled to its row, so it can move without a reflow. */
 .topics ul {
   --row: calc(100vw - 2 * var(--edge));
+  --step-y: calc(var(--row) * 1.3 / 8.4);
+  position: relative;
+  height: calc(var(--step-y) * 3.195);
   margin-top: 1.75rem;
-  text-align: center;
 }
 .topics li {
-  font-size: calc(var(--row) * var(--share) / var(--ems));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.topics li button {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  color: var(--shade);
+  font-size: calc(var(--row) * 0.985 / var(--ems));
   font-weight: 600;
   line-height: 1;
   letter-spacing: var(--tight);
   white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transform: translate(-50%, calc(var(--step-y) * var(--behind))) scale(calc(var(--share) / 0.985));
+  transform-origin: top;
+  transition:
+    transform 0.8s var(--step),
+    color 0.4s;
 }
-.topics li + li {
-  margin-top: 0.06em;
+/* Reaches into the gaps, so the small rows are easy to tap. */
+.topics li button::after {
+  position: absolute;
+  inset: -0.14em 0;
+  content: "";
 }
-.topics li:nth-child(1) {
+.topics li button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 0.02em;
+}
+/* `--behind` is the sum of the shares of the rows further back. */
+.topics [data-row="1"] {
   --share: 0.62;
-  color: #c0709a;
+  --behind: 0;
+  --shade: #c0709a;
 }
-.topics li:nth-child(2) {
+.topics [data-row="2"] {
   --share: 0.73;
-  color: #a5447a;
+  --behind: 0.62;
+  --shade: #a5447a;
 }
-.topics li:nth-child(3) {
+.topics [data-row="3"] {
   --share: 0.86;
-  color: var(--berry);
+  --behind: 1.35;
+  --shade: var(--berry);
 }
-.topics li:nth-child(4) {
+.topics [data-row="4"] {
   --share: 0.985;
+  --behind: 2.21;
+  --shade: var(--plum);
 }
 @media (min-width: 700px) {
-  .topics li:nth-child(1) {
+  .topics ul {
+    --step-y: calc(var(--row) * 1.06 / 8.4);
+    height: calc(var(--step-y) * 2.685);
+  }
+  .topics [data-row="1"] {
     --share: 0.4;
   }
-  .topics li:nth-child(2) {
+  .topics [data-row="2"] {
     --share: 0.55;
+    --behind: 0.4;
   }
-  .topics li:nth-child(3) {
+  .topics [data-row="3"] {
     --share: 0.75;
+    --behind: 0.95;
   }
+  .topics [data-row="4"] {
+    --behind: 1.7;
+  }
+}
+/* The one you picked leaves its row and stands up at the front. */
+.topics [data-called] button {
+  transition: none;
+}
+.topics [data-called] .word > span {
+  animation: stand-up 0.8s calc(0.16s + var(--w) * 70ms) var(--step) backwards;
+}
+@keyframes stand-up {
+  from {
+    transform: translateY(125%);
+  }
+}
+@media (hover: hover) {
+  .topics ul:not([data-resting]) li button:hover {
+    color: var(--plum);
+  }
+}
+.topics .actions {
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+/* The longest topic still fits between the page's edges on a small phone. */
+@media (max-width: 480px) {
+  .topics .btn {
+    padding-inline: 1rem;
+    font-size: min(1.25rem, 5.2vw);
+  }
+}
+.topics > p {
+  max-width: none;
+  text-wrap: balance;
+  margin-top: clamp(2.25rem, 3.5vw, 3.5rem);
+  text-align: center;
 }
 .topics h3 {
   max-width: none;
@@ -1557,6 +1633,11 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .topics li button,
+  .topics .word > span {
+    animation: none !important;
+    transition: none !important;
+  }
   .word > span,
   .seat-word {
     opacity: 1 !important;
