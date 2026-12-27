@@ -982,9 +982,36 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 
 /* === Open roles === */
-.roles {
+.open-seats {
   padding-top: 0;
   scroll-margin-top: 8rem;
+}
+.open-seats-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem clamp(1.25rem, 3vw, 3rem);
+}
+.open-seats-line img {
+  width: clamp(7.5rem, 13vw, 13rem);
+  height: auto;
+  transform-origin: 40% 90%;
+  transition: transform 0.6s cubic-bezier(0.3, 1.45, 0.5, 1);
+}
+.open-seats-line:focus-visible {
+  outline: 3px solid var(--berry);
+  outline-offset: 0.75rem;
+  border-radius: 1rem;
+}
+@media (hover: hover) {
+  .open-seats-line:hover img {
+    transform: scale(1.12) rotate(-4deg);
+  }
+}
+@media (min-width: 900px) {
+  .open-seats-line .link {
+    margin-left: auto;
+  }
 }
 .roles-none .lead {
   max-width: none;
@@ -1010,14 +1037,6 @@ html:not(:has(.hf-admin)) .font-accent {
   align-items: flex-start;
   gap: 1.5rem;
   padding-block: 2.5rem;
-}
-.roles-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 1.5rem;
-  margin-bottom: 2.5rem;
 }
 .role {
   display: grid;
@@ -1351,6 +1370,7 @@ html:not(:has(.hf-admin)) .font-accent {
   }
   .role h3,
   .role-seat,
+  .open-seats-line img,
   .btn,
   .choice,
   .role,

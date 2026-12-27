@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { whatsApp } from "@/components/site/links";
 import { Seats } from "@/components/site/seats";
-import { LiveVacancies } from "@/components/site/live-vacancies";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { BookButton } from "./book-button";
+import { OpenSeats } from "./open-seats";
 
 const SERVICES = [
   {
@@ -46,9 +47,9 @@ export function Hiring() {
           </p>
           <div className="actions">
             <BookButton id="hiring-room-book">Tell me who you need</BookButton>
-            <a className="link" href="#vacancies">
+            <Link className="link" href="/jobs/">
               Looking for a job?
-            </a>
+            </Link>
           </div>
         </div>
       </section>
@@ -84,7 +85,7 @@ export function Hiring() {
         </ul>
       </section>
 
-      <LiveVacancies />
+      <OpenSeats />
     </>
   );
 }

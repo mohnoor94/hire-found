@@ -4,7 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { SiteNav } from "./site-nav";
 import { SiteFooter } from "./site-footer";
 import { CalDialogProvider, useBookingModal } from "./cal-dialog";
-import { LiveVacancies } from "./live-vacancies";
+import { OpenSeats } from "./home/open-seats";
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
@@ -168,67 +168,35 @@ describe("Phase 3 Site Components Parity", () => {
     });
   });
 
-  describe("LiveVacancies", () => {
-    it("renders jobs and category filters", async () => {
+  describe("OpenSeats", () => {
+    const line = async () => {
       await act(async () => {
-        root.render(<LiveVacancies />);
+        root.render(<OpenSeats />);
       });
+      return container.querySelector<HTMLAnchorElement>("#vacancies a")!;
+    };
 
-      // Filter pills should be rendered when multiple categories exist
-      const pills = container.querySelectorAll(".filter-pill");
-      expect(pills.length).toBeGreaterThanOrEqual(2); // "All", "Hospitality", "Tech"
-
-      // Job titles
-      expect(container.textContent).toContain("Senior Barista");
-      expect(container.textContent).toContain("Frontend Engineer");
+    it("counts every open role and links to their page", async () => {
+      const link = await line();
+      expect(link.textContent).toContain("2 seats open right now.");
+      expect(link.getAttribute("href")).toBe("/jobs/");
+      // The number is the whole list, not the first few.
+      expect(fetchJobsMock.mock.lastCall?.[0]?.limit).toBeUndefined();
     });
 
-    it("does not offer speculative WhatsApp CV outreach when no jobs match or board is empty", async () => {
+    it("says seat for a single role", async () => {
+      fetchJobsMock.mockResolvedValueOnce([{ id: "one" }]);
+      expect((await line()).textContent).toContain("1 seat open right now.");
+    });
+
+    it("still points to the roles page when there are none or they fail to load", async () => {
       fetchJobsMock.mockResolvedValueOnce([]);
-      await act(async () => {
-        root.render(<LiveVacancies />);
-      });
-
-      expect(container.textContent).toContain("Every seat is taken.");
-      expect(container.textContent).not.toContain("Submit CV");
-      const emptyGrid = container.querySelector("#vacancy-grid");
-      expect(emptyGrid?.querySelector('a[href*="wa.me"]')).toBeNull();
-    });
-
-    it("renders board pause state when jobs fetch fails and allows reloading", async () => {
-      fetchJobsMock
-        .mockRejectedValueOnce(new Error("network error"))
-        .mockResolvedValueOnce([
-          {
-            id: "barista-1",
-            title: "Senior Barista",
-            slug: "senior-barista",
-            category: "hospitality",
-            location: "Amman, Jordan",
-            employmentType: "full-time",
-            isActive: true,
-          },
-        ]);
-
-      await act(async () => {
-        root.render(<LiveVacancies />);
-      });
-
-      expect(container.textContent).toContain("The board is taking a breath");
-      expect(container.textContent).toContain(
-        "We are having trouble connecting to live roles right now",
-      );
-
-      const checkAgainBtn = container.querySelector(
-        'button[aria-label="Check again for open roles"]',
-      ) as HTMLButtonElement;
-      expect(checkAgainBtn).not.toBeNull();
-
-      await act(async () => {
-        checkAgainBtn.click();
-      });
-
-      expect(container.textContent).toContain("Senior Barista");
+      expect((await line()).textContent).toContain("Looking for a job?");
+      await act(async () => root.render(null));
+      fetchJobsMock.mockRejectedValueOnce(new Error("network error"));
+      const link = await line();
+      expect(link.textContent).toContain("Looking for a job?");
+      expect(link.getAttribute("href")).toBe("/jobs/");
     });
   });
 
