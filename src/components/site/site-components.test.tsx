@@ -1,11 +1,21 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { SiteNav } from "./site-nav";
 import { SiteFooter } from "./site-footer";
-import { ActionStack } from "./action-stack";
 import { CalDialogProvider, useBookingModal } from "./cal-dialog";
-import { LiveVacancies } from "./live-vacancies";
+import { OpenSeats } from "./home/open-seats";
+
+// jsdom does not measure anything, so there is nothing to watch.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    disconnect() {}
+  },
+);
 
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
@@ -89,247 +99,189 @@ describe("Phase 3 Site Components Parity", () => {
     vi.clearAllMocks();
   });
 
+  const inProvider = (node: React.ReactNode) =>
+    act(async () => {
+      root.render(<CalDialogProvider>{node}</CalDialogProvider>);
+    });
+
   describe("SiteNav", () => {
-    it("renders navigation links and Book a Call CTA", async () => {
-      await act(async () => {
-        root.render(
-          <CalDialogProvider>
-            <SiteNav />
-          </CalDialogProvider>,
-        );
+    it("stays away through small bounces and returns on a real scroll up", async () => {
+      Object.defineProperty(document.documentElement, "scrollHeight", {
+        configurable: true,
+        value: 9000,
       });
+      await inProvider(<SiteNav />);
+      const away = async (y: number) => {
+        await act(async () => {
+          Object.defineProperty(window, "scrollY", { configurable: true, value: y });
+          window.dispatchEvent(new Event("scroll"));
+        });
+        return container.querySelector("#navbar")!.hasAttribute("data-away");
+      };
+      expect(await away(100)).toBe(false);
+      expect(await away(600)).toBe(true);
+      expect(await away(560)).toBe(true);
+      expect(await away(900)).toBe(true);
+      expect(await away(800)).toBe(true);
+      expect(await away(700)).toBe(false);
+      expect(await away(0)).toBe(false);
+      Reflect.deleteProperty(window, "scrollY");
+      Reflect.deleteProperty(document.documentElement, "scrollHeight");
+    });
 
-      const nav = container.querySelector("nav#navbar");
-      expect(nav).not.toBeNull();
+    it("lists what she does, speaking first, then the open roles", async () => {
+      await inProvider(<SiteNav />);
+      const links = [...container.querySelectorAll("nav#navbar li a")].map(
+        (a) => a.getAttribute("href"),
+      );
+      expect(links).toEqual(["#speaking", "#training", "#hiring", "#about", "/jobs/"]);
+    });
 
-      // Check nav links
-      const links = Array.from(container.querySelectorAll("a")).map((a) => ({
-        text: a.textContent?.trim(),
-        href: a.getAttribute("href"),
-      }));
+    it("marks the link for the part of the page the visitor is in", async () => {
+      const marks = [["speaking", -900], ["training", 100], ["hiring", 2000]] as const;
+      const added = marks.map(([id, top]) => {
+        const mark = document.body.appendChild(document.createElement("div"));
+        mark.id = id;
+        mark.getBoundingClientRect = () => ({ top }) as DOMRect;
+        return mark;
+      });
+      await inProvider(<SiteNav />);
+      const here = container.querySelectorAll("#navbar li [aria-current]");
+      expect([...here].map((a) => a.textContent)).toEqual(["Training"]);
+      added.forEach((mark) => mark.remove());
+    });
 
-      expect(links.some((l) => l.href === "#about")).toBe(true);
-      expect(links.some((l) => l.href === "#vacancies")).toBe(true);
-      expect(links.some((l) => l.href === "#services")).toBe(true);
-      expect(links.some((l) => l.href === "#how-it-works")).toBe(true);
-
-      const sectionHrefs = links
-        .map((l) => l.href)
-        .filter((href) => href && href.startsWith("#") && href !== "#hero");
-      expect(sectionHrefs).toEqual([
-        "#about",
-        "#vacancies",
-        "#services",
-        "#how-it-works",
-        "#talks",
-      ]);
-
-      const bookCall = container.querySelector("#nav-book-a-call-desktop");
-      expect(bookCall).not.toBeNull();
-      expect(bookCall?.textContent?.trim()).toBe("Book a Call");
-
+    it("opens a menu on phones with the same links and both ways to reach her", async () => {
+      await inProvider(<SiteNav />);
       const menu = container.querySelector(
         'button[aria-controls="mobile-nav"]',
       ) as HTMLButtonElement;
-      expect(menu).not.toBeNull();
-      await act(async () => {
-        menu.click();
-      });
+      await act(async () => menu.click());
+
       const drawer = document.getElementById("mobile-nav");
-      expect(drawer?.textContent).toContain("Services");
-      expect(drawer?.textContent).toContain("Book a Call");
-    });
-
-    it("renders the refreshed capsule and editorial mobile actions", async () => {
-      await act(async () => {
-        root.render(
-          <CalDialogProvider>
-            <SiteNav />
-          </CalDialogProvider>,
-        );
-      });
-
-      const nav = container.querySelector("nav#navbar");
-      expect(nav?.className).toContain("rounded-[1.75rem]");
+      expect(drawer?.querySelectorAll("li a").length).toBe(5);
+      expect(document.getElementById("nav-book-a-call-mobile")).not.toBeNull();
       expect(
-        container.querySelector('[aria-label="Sections"]'),
-      ).not.toBeNull();
-
-      const menu = container.querySelector(
-        'button[aria-controls="mobile-nav"]',
-      ) as HTMLButtonElement;
-      expect(menu.textContent?.trim()).toBe("");
-      expect(menu.getAttribute("aria-label")).toBe("Open menu");
-      await act(async () => {
-        menu.click();
-      });
-
-      const drawer = document.getElementById("mobile-nav");
-      expect(drawer?.querySelectorAll(".nav-mobile-card").length).toBe(5);
-      expect(drawer?.textContent).toContain("From first call to first day");
-      expect(drawer?.textContent).toContain("Speaking, workshops, and rooms");
-
-      const mobileBook = document.getElementById("nav-book-a-call-mobile");
-      expect(mobileBook?.textContent?.trim()).toBe("Book a Call");
-
-      const whatsApp = document.getElementById("nav-whatsapp-mobile");
-      expect(whatsApp?.getAttribute("href")).toContain("wa.me/962793001043");
-      expect(whatsApp?.getAttribute("target")).toBe("_blank");
+        document.getElementById("nav-whatsapp-mobile")?.getAttribute("href"),
+      ).toContain("wa.me/962793001043");
     });
 
-    it("opens the booking modal from the desktop CTA", async () => {
-      await act(async () => {
-        root.render(
-          <CalDialogProvider>
-            <SiteNav />
-          </CalDialogProvider>,
-        );
-      });
-
-      const bookCall = container.querySelector(
+    it("opens the booking dialog", async () => {
+      await inProvider(<SiteNav />);
+      const book = container.querySelector(
         "#nav-book-a-call-desktop",
       ) as HTMLButtonElement;
-      await act(async () => {
-        bookCall.click();
-      });
-
+      await act(async () => book.click());
       expect(document.getElementById("booking-modal")).not.toBeNull();
+    });
+
+    it("keeps the chair from reverting while focus moves between menu links", async () => {
+      const marks = [["speaking", -900], ["training", 100], ["hiring", 2000]] as const;
+      const added = marks.map(([id, top]) => {
+        const mark = document.body.appendChild(document.createElement("div"));
+        mark.id = id;
+        mark.getBoundingClientRect = () => ({ top }) as DOMRect;
+        return mark;
+      });
+      try {
+        await inProvider(<SiteNav />);
+        const training = container.querySelector<HTMLAnchorElement>(
+          '#navbar li a[data-to="#training"]',
+        )!;
+        const hiring = container.querySelector<HTMLAnchorElement>(
+          '#navbar li a[data-to="#hiring"]',
+        )!;
+        const book = container.querySelector<HTMLButtonElement>(
+          "#nav-book-a-call-desktop",
+        )!;
+
+        // Focus Training while scrolled into Speaking.
+        await act(async () => training.focus());
+        const svgOnTraining = container.querySelector(".nav-chair svg");
+        expect(svgOnTraining).not.toBeNull();
+
+        // Moving focus out of Training toward Hiring must not reset the chair first.
+        await act(async () => {
+          training.dispatchEvent(
+            new FocusEvent("focusout", { bubbles: true, relatedTarget: hiring }),
+          );
+        });
+        expect(container.querySelector(".nav-chair svg")).toBe(svgOnTraining);
+
+        // Moving focus onto Hiring hops the chair to Hiring.
+        await act(async () => hiring.focus());
+        const svgOnHiring = container.querySelector(".nav-chair svg");
+        expect(svgOnHiring).not.toBe(svgOnTraining);
+
+        // Leaving the list resets the chair back to the active scroll section.
+        await act(async () => {
+          hiring.dispatchEvent(
+            new FocusEvent("focusout", { bubbles: true, relatedTarget: book }),
+          );
+        });
+        expect(container.querySelector(".nav-chair svg")).not.toBe(svgOnHiring);
+      } finally {
+        added.forEach((mark) => mark.remove());
+      }
+    });
+
+    it("keeps .nav-chair excluded from pointer-events overrides in site.css", () => {
+      const css = readFileSync(
+        resolve(process.cwd(), "src/app/site.css"),
+        "utf8",
+      );
+      expect(css).not.toMatch(/#navbar\s*>\s*\*\s*\{/);
+      expect(css).toMatch(/#navbar\s*>\s*:not\(\.nav-chair\)\s*\{\s*pointer-events:\s*auto;/);
+      expect(css).toMatch(/\.nav-chair\s*\{[^}]*pointer-events:\s*none;/);
     });
   });
 
   describe("SiteFooter", () => {
-    it("renders WhatsApp link, social handles, and Book a Call button", async () => {
-      await act(async () => {
-        root.render(
-          <CalDialogProvider>
-            <SiteFooter />
-          </CalDialogProvider>,
-        );
-      });
-
-      const footer = container.querySelector("footer#contact");
-      expect(footer).not.toBeNull();
-
-      // WhatsApp link
-      const whatsAppLink = container.querySelector('a[href*="wa.me/962793001043"]');
-      expect(whatsAppLink).not.toBeNull();
-      expect(whatsAppLink?.getAttribute("target")).toBe("_blank");
-
-      // Book a Call button
-      const bookCallBtn = container.querySelector("#footer-book-a-call");
-      expect(bookCallBtn).not.toBeNull();
-
-      // Social links
-      expect(container.querySelector('a[href*="linkedin.com"]')).not.toBeNull();
-      expect(container.querySelector('a[href*="instagram.com"]')).not.toBeNull();
-      expect(container.querySelector('a[href*="mailto:yasmin@hirefound.com"]')).not.toBeNull();
-    });
-
-    it("renders employer consultation helper and job seeker link in footer", async () => {
-      await act(async () => {
-        root.render(
-          <CalDialogProvider>
-            <SiteFooter />
-          </CalDialogProvider>,
-        );
-      });
-
-      const footer = container.querySelector("footer#contact");
-      expect(footer?.textContent).toContain(
-        "Employers: Book a discovery call, or message me directly on WhatsApp.",
-      );
-      expect(footer?.textContent).toContain("Yasmin Blasi");
-      expect(footer?.textContent).toContain("Chat on WhatsApp");
-      expect(footer?.querySelector(".hf-butterfly-drift")).not.toBeNull();
-      expect(footer?.querySelector(".hf-heart-beat")).not.toBeNull();
-      expect(footer?.querySelector(".hf-heart-beat")?.getAttribute("class")).toContain("text-linen/75");
-      expect(footer?.textContent).toContain("Looking for open positions?");
-      expect(footer?.querySelector('a[href="/jobs/"]')).not.toBeNull();
+    it("has every way to reach her", async () => {
+      await inProvider(<SiteFooter />);
+      const footer = container.querySelector("footer#contact")!;
+      for (const href of [
+        "wa.me/962793001043",
+        "linkedin.com",
+        "instagram.com",
+        "mailto:yasmin@hirefound.com",
+        "/jobs/",
+      ]) {
+        expect(footer.querySelector(`a[href*="${href}"]`)).not.toBeNull();
+      }
+      expect(footer.querySelector("#footer-book-a-call")).not.toBeNull();
     });
   });
 
-  describe("LiveVacancies", () => {
-    it("renders jobs and category filters", async () => {
+  describe("OpenSeats", () => {
+    const line = async () => {
       await act(async () => {
-        root.render(<LiveVacancies />);
+        root.render(<OpenSeats />);
       });
+      return container.querySelector<HTMLAnchorElement>("#vacancies a")!;
+    };
 
-      // Filter pills should be rendered when multiple categories exist
-      const pills = container.querySelectorAll(".filter-pill");
-      expect(pills.length).toBeGreaterThanOrEqual(2); // "All", "Hospitality", "Tech"
-
-      // Job titles
-      expect(container.textContent).toContain("Senior Barista");
-      expect(container.textContent).toContain("Frontend Engineer");
+    it("counts every open role and links to their page", async () => {
+      const link = await line();
+      expect(link.textContent).toContain("2 seats open right now.");
+      expect(link.getAttribute("href")).toBe("/jobs/");
+      // The number is the whole list, not the first few.
+      expect(fetchJobsMock.mock.lastCall?.[0]?.limit).toBeUndefined();
     });
 
-    it("does not offer speculative WhatsApp CV outreach when no jobs match or board is empty", async () => {
+    it("says seat for a single role", async () => {
+      fetchJobsMock.mockResolvedValueOnce([{ id: "one" }]);
+      expect((await line()).textContent).toContain("1 seat open right now.");
+    });
+
+    it("still points to the roles page when there are none or they fail to load", async () => {
       fetchJobsMock.mockResolvedValueOnce([]);
-      await act(async () => {
-        root.render(<LiveVacancies />);
-      });
-
-      expect(container.textContent).toContain("Quiet on the board");
-      expect(container.textContent).not.toContain("Submit CV");
-      const emptyGrid = container.querySelector("#vacancy-grid");
-      expect(emptyGrid?.querySelector('a[href*="wa.me"]')).toBeNull();
-    });
-
-    it("renders board pause state when jobs fetch fails and allows reloading", async () => {
-      fetchJobsMock
-        .mockRejectedValueOnce(new Error("network error"))
-        .mockResolvedValueOnce([
-          {
-            id: "barista-1",
-            title: "Senior Barista",
-            slug: "senior-barista",
-            category: "hospitality",
-            location: "Amman, Jordan",
-            employmentType: "full-time",
-            isActive: true,
-          },
-        ]);
-
-      await act(async () => {
-        root.render(<LiveVacancies />);
-      });
-
-      expect(container.textContent).toContain("The board is taking a breath");
-      expect(container.textContent).toContain(
-        "We are having trouble connecting to live roles right now",
-      );
-
-      const checkAgainBtn = container.querySelector(
-        'button[aria-label="Check again for open roles"]',
-      ) as HTMLButtonElement;
-      expect(checkAgainBtn).not.toBeNull();
-
-      await act(async () => {
-        checkAgainBtn.click();
-      });
-
-      expect(container.textContent).toContain("Senior Barista");
-    });
-  });
-
-  describe("ActionStack", () => {
-    it("renders floating action buttons for WhatsApp and booking", async () => {
-      await act(async () => {
-        root.render(
-          <CalDialogProvider>
-            <ActionStack />
-          </CalDialogProvider>,
-        );
-      });
-
-      const stack = container.querySelector("#action-stack");
-      expect(stack).not.toBeNull();
-
-      const fabBook = container.querySelector("#fab-book");
-      const fabWa = container.querySelector("#fab-whatsapp");
-      expect(fabBook).not.toBeNull();
-      expect(fabWa).not.toBeNull();
-      expect(fabWa?.getAttribute("href")).toContain("wa.me/962793001043");
+      expect((await line()).textContent).toContain("Looking for a job?");
+      await act(async () => root.render(null));
+      fetchJobsMock.mockRejectedValueOnce(new Error("network error"));
+      const link = await line();
+      expect(link.textContent).toContain("Looking for a job?");
+      expect(link.getAttribute("href")).toBe("/jobs/");
     });
   });
 
@@ -379,6 +331,47 @@ describe("Phase 3 Site Components Parity", () => {
       expect(document.getElementById("booking-modal")).toBeNull();
       expect(document.activeElement).toBe(trigger);
       interval.mockRestore();
+    });
+
+    it("hands the animation name from the button to the window, and survives a skipped animation", async () => {
+      const named = () =>
+        [...document.querySelectorAll<HTMLElement>("[style]")]
+          .filter((el) => el.style.getPropertyValue("view-transition-name") || el.style.viewTransitionName)
+          .map((el) => el.id);
+      let before: string[] = [];
+      let during: string[] = [];
+      let end = () => {};
+      Object.assign(document, {
+        startViewTransition: (change: () => void) => {
+          before = [...container.querySelectorAll<HTMLElement>("#test-open")]
+            .filter((el) => el.style.viewTransitionName)
+            .map((el) => el.id);
+          change();
+          during = document.getElementById("booking-modal") ? ["booking-modal"] : [];
+          return {
+            ready: Promise.reject(new Error("skipped")),
+            finished: new Promise<void>((resolve) => (end = resolve)),
+          };
+        },
+      });
+      try {
+        await act(async () => {
+          root.render(
+            <CalDialogProvider>
+              <TestTrigger />
+            </CalDialogProvider>,
+          );
+        });
+        const trigger = container.querySelector("#test-open") as HTMLButtonElement;
+        await act(async () => trigger.click());
+        expect(before).toEqual(["test-open"]);
+        expect(during).toEqual(["booking-modal"]);
+        expect(trigger.style.viewTransitionName).toBeFalsy();
+        await act(async () => end());
+        expect(named()).toEqual([]);
+      } finally {
+        delete (document as Partial<Document>).startViewTransition;
+      }
     });
 
     it("displays executive consultation title and does not show job seeker banner", async () => {

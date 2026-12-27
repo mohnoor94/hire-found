@@ -51,14 +51,20 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(
 
     const observer = new IntersectionObserver(
       (entries) => {
+        // Only what arrives together is staggered, so nothing waits for no reason.
+        let place = 0;
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             const target = entry.target as HTMLElement;
-            const index = targets.indexOf(target);
-            const delay = index >= 0 ? Math.min(index * staggerMs, 400) : 0;
+            const delay = Math.min(place++ * staggerMs, 400);
 
             if (delay > 0) {
               target.style.transitionDelay = `${delay}ms`;
+              target.addEventListener(
+                "transitionend",
+                () => target.style.removeProperty("transition-delay"),
+                { once: true },
+              );
             }
 
             requestAnimationFrame(() => {

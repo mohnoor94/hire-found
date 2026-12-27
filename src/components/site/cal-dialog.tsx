@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { flushSync } from "react-dom";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { ArrowUpRightIcon, XIcon } from "lucide-react";
 import { DEFAULTS } from "@/lib/jobs/types";
@@ -17,7 +18,7 @@ import { withBasePath } from "@/lib/base-path";
 import { PhoneDirectLineIllustration } from "@/components/illustrations";
 
 type BookingModalContextValue = {
-  open: (trigger?: HTMLElement | null) => void;
+  open: (trigger?: HTMLElement | null, note?: string) => void;
   close: () => void;
   isOpen: boolean;
 };
@@ -37,7 +38,7 @@ export function useBookingModal() {
 declare global {
   interface Window {
     BookingModal?: {
-      open: (trigger?: HTMLElement | null) => void;
+      open: (trigger?: HTMLElement | null, note?: string) => void;
       close: () => void;
       isOpen: boolean;
     };
@@ -47,11 +48,13 @@ declare global {
 const CAL_BRAND = "7A1E4A";
 const LOAD_TIMEOUT_MS = 12_000;
 
-function calEmbedSrc(calLink: string) {
+/** `note` is already filled in when the visitor reaches the booking form. */
+function calEmbedSrc(calLink: string, note?: string) {
   const url = new URL(calLink);
   url.searchParams.set("embed", "true");
   url.searchParams.set("theme", "light");
   url.searchParams.set("brandColor", CAL_BRAND);
+  if (note) url.searchParams.set("notes", note);
   return url.toString();
 }
 
@@ -63,14 +66,16 @@ export function CalDialog({
   status,
   onFrameLoad,
   vtName,
+  note,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   status: LoadStatus;
   onFrameLoad: () => void;
   vtName?: string | null;
+  note?: string;
 }) {
-  const embedSrc = calEmbedSrc(DEFAULTS.calLink);
+  const embedSrc = calEmbedSrc(DEFAULTS.calLink, note);
   const whatsAppUrl = `https://wa.me/${DEFAULTS.whatsApp}?text=${encodeURIComponent("Hi Yasmin! I found you through your website.")}`;
 
   return (
@@ -218,6 +223,7 @@ export function CalDialogProvider({ children }: { children: ReactNode }) {
   const triggerRef = useRef<HTMLElement | null>(null);
   const loadedRef = useRef(false);
   const [vtName, setVtName] = useState<string | null>(null);
+  const [note, setNote] = useState<string>();
 
   const restoreFocus = useCallback(() => {
     focusBookingReturn(triggerRef.current);
@@ -229,7 +235,8 @@ export function CalDialogProvider({ children }: { children: ReactNode }) {
     queueMicrotask(restoreFocus);
   }, [restoreFocus]);
 
-  const open = useCallback((trigger?: HTMLElement | null) => {
+  const open = useCallback((trigger?: HTMLElement | null, about?: string) => {
+    setNote(about);
     triggerRef.current =
       trigger ??
       (document.activeElement instanceof HTMLElement
@@ -240,22 +247,25 @@ export function CalDialogProvider({ children }: { children: ReactNode }) {
     const reduce =
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches ?? false;
     const supportsVT = typeof document.startViewTransition === "function";
-    const willVt = supportsVT && !reduce && !!triggerRef.current;
-    if (willVt) {
-      // Shared element name for CTA → dialog morph
-      setVtName("booking-cta");
-      try {
-        (triggerRef.current as HTMLElement).style.viewTransitionName =
-          "booking-cta";
-      } catch {
-        // Ignore
-      }
-      document.startViewTransition?.(() => {
+    const button = triggerRef.current;
+    if (!supportsVT || reduce || !button) {
+      setIsOpen(true);
+      return;
+    }
+    // The button turns into the window. Only one element may carry the name at
+    // a time, so the button hands it over, and nobody keeps it afterwards.
+    button.style.viewTransitionName = "booking-cta";
+    const transition = document.startViewTransition(() => {
+      button.style.viewTransitionName = "";
+      // The window has to be on the page before the browser looks for it.
+      flushSync(() => {
+        setVtName("booking-cta");
         setIsOpen(true);
       });
-    } else {
-      setIsOpen(true);
-    }
+    });
+    // A browser may skip the animation, in a hidden tab for example. The window opens anyway.
+    transition.ready.catch(() => {});
+    transition.finished.catch(() => {}).then(() => setVtName(null));
   }, []);
 
   useEffect(() => {
@@ -296,6 +306,7 @@ export function CalDialogProvider({ children }: { children: ReactNode }) {
         status={status}
         onFrameLoad={onFrameLoad}
         vtName={vtName}
+        note={note}
       />
     </BookingModalContext.Provider>
   );

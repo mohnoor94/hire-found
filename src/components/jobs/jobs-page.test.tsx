@@ -120,7 +120,7 @@ describe("Phase 4 Jobs page", () => {
     });
     await flushEffects();
 
-    expect(container.textContent).toContain("Find Your Match");
+    expect(container.textContent).toContain("Find your seat.");
     expect(container.textContent).toContain("Senior Barista");
     expect(container.textContent).toContain("Frontend Engineer");
     expect(container.querySelector('[aria-label="Show all jobs"]')).toBeTruthy();
@@ -173,7 +173,7 @@ describe("Phase 4 Jobs page", () => {
     });
     await flushEffects();
 
-    expect(container.textContent).toContain("Quiet on the board");
+    expect(container.textContent).toContain("Every seat is taken.");
   });
 
   it("shows error state and retries", async () => {
