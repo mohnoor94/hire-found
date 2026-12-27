@@ -16,6 +16,7 @@ Everything Yasmin does is an arrangement of chairs. A talk is rows, a workshop i
 ## Look
 
 - Colours live in `src/app/site.css`: plum, berry, apricot, blush, paper. Citron is kept for the visitor's chair and the main action.
+- White is Yasmin's chair: on stage, at the front when someone asks for a speaker, and across from the visitor.
 - One typeface, Rubik, for English and Arabic.
 - The room is in `src/components/site/room/`: `layouts.ts` places the chairs, `scene.ts` draws them.
 - With reduced motion the room changes without travel. Without WebGL her photo and flat colour stand in.

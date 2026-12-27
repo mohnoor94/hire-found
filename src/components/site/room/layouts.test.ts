@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { between, CHAIRS, ROOMS, seat, YOURS } from "./layouts";
+import { between, CHAIRS, HERS, ROOMS, seat, YOURS } from "./layouts";
 
 const all = Array.from({ length: CHAIRS }, (_, i) => i);
 const inRoom = (room: (typeof ROOMS)[number]) =>
@@ -13,6 +13,10 @@ describe("the room", () => {
   it("keeps the visitor's chair in every room", () => {
     for (const room of ROOMS) expect(inRoom(room)).toContain(YOURS);
     expect(seat("rows", YOURS, true).size).toBe(1);
+  });
+
+  it("sits Yasmin across from the visitor", () => {
+    expect(inRoom("pair").sort()).toEqual([YOURS, HERS].sort());
   });
 
   it("never puts one chair on top of another", () => {
