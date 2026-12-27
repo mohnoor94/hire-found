@@ -67,10 +67,50 @@ export function SiteFooter() {
           </ul>
         </div>
         <p className="footer-small">
-          © 2026 HireFound. Built with love by{" "}
-          <a href="https://bynoor.io" target="_blank" rel="noopener noreferrer">
-            Noor
-          </a>
+          <span>© 2026 HireFound</span>
+          <span className="footer-dot" aria-hidden="true">·</span>
+          <span className="footer-credit">
+            Built with{" "}
+            <span className="sr-only">love</span>
+            <svg
+              className="footer-heart"
+              viewBox="0 0 16 16"
+              width="14"
+              height="14"
+              aria-hidden="true"
+            >
+              <path
+                fill="currentColor"
+                d="M8 14.25 2.4 8.92a3.78 3.78 0 0 1 0-5.45 3.92 3.92 0 0 1 5.47 0L8 3.6l.13-.13a3.92 3.92 0 0 1 5.47 0 3.78 3.78 0 0 1 0 5.45L8 14.25Z"
+              />
+            </svg>{" "}
+            by{" "}
+            <a
+              className="footer-maker"
+              href="https://bynoor.io"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="footer-maker-dot" aria-hidden="true" />
+              <span>Noor</span>
+              <svg
+                className="footer-maker-arrow"
+                viewBox="0 0 16 16"
+                width="13"
+                height="13"
+                aria-hidden="true"
+              >
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4.5 11.5 11.5 4.5M6 4.5h5.5V10"
+                />
+              </svg>
+            </a>
+          </span>
         </p>
       </div>
       <Chair />

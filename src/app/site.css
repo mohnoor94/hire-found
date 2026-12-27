@@ -1392,34 +1392,193 @@ html:not(:has(.hf-admin)) .font-accent {
 
 /* === About === */
 .about {
-  padding-top: 0;
   background: #0b0003;
   color: var(--paper);
 }
-.about-photo {
-  width: calc(100% + 2 * var(--edge));
-  max-width: none;
-  height: clamp(20rem, 92svh, 66vw);
-  margin-inline: calc(-1 * var(--edge));
-  object-fit: cover;
-  object-position: 50% 28%;
-}
-.about-say {
+.about-head {
   display: grid;
-  justify-items: start;
-  gap: 1.5rem;
-  margin-top: clamp(2.5rem, 5vw, 5rem);
+  gap: 1.75rem;
 }
-.about-say .lead {
-  max-width: 40ch;
+.about-story {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.about-story .lead {
+  max-width: 38ch;
+}
+.about-rooms {
+  display: grid;
+  gap: clamp(2rem, 4vw, 3rem);
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+}
+.about-frame {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: clamp(1.25rem, 2.2vw, 2.25rem);
+  background: #19050f;
+}
+.about-frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.04);
+  transition:
+    opacity 0.6s var(--step),
+    transform 0.85s var(--step);
+  pointer-events: none;
+}
+.about-frame img[data-active] {
+  opacity: 1;
+  transform: scale(1);
+}
+.about-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 3.5rem 1.35rem 1.15rem;
+  background: linear-gradient(
+    to top,
+    rgba(11, 0, 3, 0.88) 0%,
+    rgba(11, 0, 3, 0.45) 55%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+.about-caption-title {
+  display: block;
+  font-size: var(--t-small);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--paper);
+}
+.about-caption-note {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.9375rem;
+  color: color-mix(in srgb, var(--paper) 72%, transparent);
+}
+.about-count {
+  flex: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  color: var(--citron);
+}
+.about-chairs {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+.about-chairs-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.about-chairs-head .seats {
+  width: 4.75rem;
+  flex: none;
+}
+.about-chairs-head p {
+  font-size: var(--t-small);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: color-mix(in srgb, var(--paper) 68%, transparent);
+}
+.about-list {
+  border-top: 1px solid color-mix(in srgb, var(--paper) 16%, transparent);
+}
+.about-list button {
+  position: relative;
+  display: grid;
+  width: 100%;
+  grid-template-columns: 2.2rem 1fr;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+  padding: 1.05rem 0 1.05rem 0.9rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--paper) 16%, transparent);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  color: color-mix(in srgb, var(--paper) 60%, transparent);
+  transition:
+    color 0.25s,
+    padding-left 0.35s var(--step);
+}
+.about-list button::before {
+  content: "";
+  position: absolute;
+  top: 0.7rem;
+  bottom: 0.7rem;
+  left: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--citron);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 0.35s var(--step);
+}
+.about-list button[aria-pressed="true"] {
+  color: var(--paper);
+  padding-left: 1.15rem;
+}
+.about-list button[aria-pressed="true"]::before {
+  transform: scaleY(1);
+}
+@media (hover: hover) {
+  .about-list button:hover {
+    color: var(--paper);
+  }
+}
+.about-list button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 0.4rem;
+}
+.about-index {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--paper) 45%, transparent);
+  transition: color 0.25s;
+}
+.about-list button[aria-pressed="true"] .about-index {
+  color: var(--citron);
+}
+.about-room {
+  font-size: clamp(1.25rem, 1.8vw, 1.65rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.about-note {
+  grid-column: 2;
+  font-size: 0.975rem;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--paper) 58%, transparent);
+  transition: color 0.25s;
+}
+.about-list button[aria-pressed="true"] .about-note {
+  color: color-mix(in srgb, var(--paper) 82%, transparent);
 }
 @media (min-width: 900px) {
-  .about-say {
+  .about-head {
     grid-template-columns: 1fr 1fr;
     column-gap: clamp(2rem, 6vw, 7rem);
+    align-items: end;
   }
-  .about-say .big {
-    grid-row: span 3;
+  .about-rooms {
+    grid-template-columns: 1fr 1fr;
+    column-gap: clamp(2rem, 6vw, 7rem);
+    align-items: start;
   }
 }
 
@@ -1532,15 +1691,120 @@ html:not(:has(.hf-admin)) .font-accent {
   border-radius: 0.4rem;
 }
 .footer-small {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.65rem;
   margin-top: clamp(2rem, 3.4vw, 3.5rem);
   padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  font-size: 0.95rem;
+  letter-spacing: -0.015em;
+  color: color-mix(in srgb, var(--plum) 72%, transparent);
 }
-.footer-small a {
+.footer-dot {
+  opacity: 0.45;
+}
+.footer-credit {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.footer-heart {
   display: inline-block;
-  margin-block: -0.4rem;
-  padding-block: 0.4rem;
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  color: var(--berry);
+  flex: none;
+  transform-origin: center;
+  animation: footer-heart-beat 3.2s ease-in-out infinite;
+  transition: transform 0.35s var(--step);
+}
+@keyframes footer-heart-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.18);
+  }
+  24% {
+    transform: scale(1);
+  }
+  36% {
+    transform: scale(1.12);
+  }
+  52% {
+    transform: scale(1);
+  }
+}
+.footer-maker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.15rem;
+  padding: 0.2rem 0.7rem 0.2rem 0.55rem;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--plum) 18%, transparent);
+  background: var(--paper);
+  color: var(--plum);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--plum) 14%, transparent);
+  transition:
+    transform 0.35s var(--step),
+    background-color 0.22s,
+    color 0.22s,
+    border-color 0.22s,
+    box-shadow 0.25s var(--step);
+}
+.footer-maker-dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--citron);
+  border: 1.5px solid var(--plum);
+  flex: none;
+  transition:
+    transform 0.35s var(--step),
+    border-color 0.22s;
+}
+.footer-maker-arrow {
+  flex: none;
+  opacity: 0.72;
+  transition:
+    transform 0.35s var(--step),
+    opacity 0.22s;
+}
+@media (hover: hover) {
+  .footer-maker:hover {
+    background: var(--plum);
+    color: var(--citron);
+    border-color: var(--plum);
+    box-shadow: 0 4px 0 var(--citron);
+    transform: translateY(-2px) rotate(-1.5deg);
+  }
+  .footer-maker:hover .footer-maker-dot {
+    border-color: var(--citron);
+    transform: scale(1.15);
+  }
+  .footer-maker:hover .footer-maker-arrow {
+    opacity: 1;
+    transform: translate(2px, -2px);
+  }
+  .footer-credit:has(.footer-maker:hover) .footer-heart {
+    animation: none;
+    transform: scale(1.24) rotate(-8deg);
+  }
+}
+.footer-maker:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 1px 0 var(--plum);
+  transition-duration: 0.1s;
+}
+.site-footer .footer-maker:focus-visible {
+  outline: 3px solid var(--plum);
+  outline-offset: 3px;
+  border-radius: 999px;
 }
 /* The chair stands on the bottom edge of the page. */
 .chair {
@@ -1805,11 +2069,19 @@ html:not(:has(.hf-admin)) .font-accent {
     transition: none !important;
   }
   .role-loading,
-  .chair.is-visible .chair-seat {
+  .chair.is-visible .chair-seat,
+  .footer-heart {
     animation: none;
   }
   .chair,
-  .chair-seat {
+  .chair-seat,
+  .about-frame img,
+  .about-list button,
+  .about-list button::before,
+  .footer-heart,
+  .footer-maker,
+  .footer-maker-dot,
+  .footer-maker-arrow {
     transform: none !important;
     transition: none;
   }

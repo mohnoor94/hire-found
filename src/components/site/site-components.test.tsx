@@ -251,6 +251,20 @@ describe("Phase 3 Site Components Parity", () => {
       }
       expect(footer.querySelector("#footer-book-a-call")).not.toBeNull();
     });
+
+    it("renders the maker credit link with accessible copy", async () => {
+      await inProvider(<SiteFooter />);
+      const footer = container.querySelector("footer#contact")!;
+      const maker = footer.querySelector<HTMLAnchorElement>("a.footer-maker");
+      expect(maker).not.toBeNull();
+      expect(maker?.getAttribute("href")).toBe("https://bynoor.io");
+      expect(maker?.getAttribute("target")).toBe("_blank");
+      expect(maker?.getAttribute("rel")).toBe("noopener noreferrer");
+      expect(maker?.textContent?.trim()).toBe("Noor");
+      expect(footer.textContent?.replace(/\s+/g, " ")).toContain(
+        "Built with love by Noor",
+      );
+    });
   });
 
   describe("OpenSeats", () => {
