@@ -40,6 +40,7 @@ Words are set out like the chairs.
 - What she talks about stands in rows, seen from the stage. The nearest is the largest. Picking a topic brings it to the front row, and the others step back. `ems` in `topics.tsx` is the measured width of each line, so measure it again when a line changes.
 - "I find the right person." is two lines that face each other, like the two chairs under them.
 - "Anyone can fill a seat." has the chair in place of the word. The picture's alt text says "seat".
+- In the top bar the visitor's citron chair takes the place of an underline: it sits by her name, then under the link for the part of the page they are in. In the phone menu each link has its own chairs beside it.
 - On a phone every line of text starts on the left edge. Centre text only on wide screens, and only where the chairs or rows are symmetrical around it.
 - On wide screens the second column of text starts at the same place in every section: two equal columns.
 - Headlines come up word by word with `<Words>`. Everything else fades in quietly.

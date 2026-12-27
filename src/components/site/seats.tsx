@@ -10,8 +10,9 @@ const SCENES = {
   workshop: [900, 640],
   lecture: [900, 420],
   taken: [1200, 340],
+  hers: [900, 520],
 } as const;
-type Scene = keyof typeof SCENES;
+export type Scene = keyof typeof SCENES;
 
 /**
  * A small scene of chairs that shows what a card is about. The visitor's chair
@@ -33,7 +34,7 @@ export function Seats({ scene, className }: { scene: Scene; className?: string }
   return (
     <div className={cn("seats", className)} aria-hidden="true">
       {picture(scene)}
-      {scene === "taken" ? null : picture(`${scene}-yours`, "seats-yours")}
+      {scene === "taken" || scene === "hers" ? null : picture(`${scene}-yours`, "seats-yours")}
     </div>
   );
 }
