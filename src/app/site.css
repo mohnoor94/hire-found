@@ -401,7 +401,12 @@ html:not(:has(.hf-admin)) .font-accent {
 /* === Acts: the room is empty but for the chairs and a line === */
 .circle,
 .pair {
-  height: 230svh;
+  height: 250svh;
+}
+/* The room holds still while the next section slides over it. */
+.circle + .solid,
+.pair + .solid {
+  margin-top: -100svh;
 }
 .act-hold {
   position: sticky;
@@ -466,6 +471,9 @@ html:not(:has(.hf-admin)) .font-accent {
 [data-flat] .pair {
   background: var(--blush);
 }
+[data-flat] :is(.circle, .pair) + .solid {
+  margin-top: 0;
+}
 [data-flat] .hero {
   height: auto;
 }
@@ -484,7 +492,7 @@ html:not(:has(.hf-admin)) .font-accent {
 /* Menu links land here, once the chairs have found their places. */
 .act-mark {
   position: absolute;
-  top: 48svh;
+  top: 36svh;
 }
 
 /* === Solid sections cover the room === */
@@ -1106,10 +1114,12 @@ html:not(:has(.hf-admin)) .font-accent {
     padding: 6.5rem var(--edge) 0;
     text-align: start;
   }
-  .talk,
+  .talk {
+    height: 200svh;
+  }
   .circle,
   .pair {
-    height: 200svh;
+    height: 245svh;
   }
   .one .act-hold {
     padding-top: 5rem;
@@ -1157,6 +1167,10 @@ html:not(:has(.hf-admin)) .font-accent {
   .one {
     height: auto;
     min-height: 100svh;
+  }
+  .circle + .solid,
+  .pair + .solid {
+    margin-top: 0;
   }
   .room[data-ready] ~ main .act:not(.hero) .act-hold > * {
     transition: none !important;

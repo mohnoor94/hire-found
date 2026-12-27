@@ -94,6 +94,30 @@ describe("Phase 3 Site Components Parity", () => {
     });
 
   describe("SiteNav", () => {
+    it("stays away through small bounces and returns on a real scroll up", async () => {
+      Object.defineProperty(document.documentElement, "scrollHeight", {
+        configurable: true,
+        value: 9000,
+      });
+      await inProvider(<SiteNav />);
+      const away = async (y: number) => {
+        await act(async () => {
+          Object.defineProperty(window, "scrollY", { configurable: true, value: y });
+          window.dispatchEvent(new Event("scroll"));
+        });
+        return container.querySelector("#navbar")!.hasAttribute("data-away");
+      };
+      expect(await away(100)).toBe(false);
+      expect(await away(600)).toBe(true);
+      expect(await away(560)).toBe(true);
+      expect(await away(900)).toBe(true);
+      expect(await away(800)).toBe(true);
+      expect(await away(700)).toBe(false);
+      expect(await away(0)).toBe(false);
+      Reflect.deleteProperty(window, "scrollY");
+      Reflect.deleteProperty(document.documentElement, "scrollHeight");
+    });
+
     it("lists what she does, speaking first, then the open roles", async () => {
       await inProvider(<SiteNav />);
       const links = [...container.querySelectorAll("nav#navbar li a")].map(

@@ -239,7 +239,7 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
       // The talk follows straight on, so without motion it waits for half a screen.
       const line = still && i === 1 ? height * 0.5 : height;
       if (box.top < line) on = i;
-      t += still ? Number(box.top < line) : share(height * 0.7 - box.top, height * 0.95);
+      t += still ? Number(box.top < line) : share(height * (ROOMS[i] === "talk" ? 0.7 : 0.85) - box.top, height * 0.95);
       return still ? 0 : share(-box.top - height * 0.25, spare + height * 0.5);
     });
     return { t, on, stay };
@@ -261,13 +261,9 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
     }
     fresh = false;
     acts.forEach((act, i) => {
-      // The words wait until the chairs have settled, and leave before the room does.
+      // The words come as the chairs find their places. The film has none to wait for.
       if (i === 0) return;
-      // The film needs no chairs to move first, and lifts away like a real screen.
-      const film = ROOMS[i] === "talk";
-      const leaving =
-        !film && i < acts.length - 1 && act.getBoundingClientRect().bottom < height * 0.9;
-      act.toggleAttribute("data-set", calm.t > i - (film ? 0.4 : 0.2) && !leaving);
+      act.toggleAttribute("data-set", page.t > i - (ROOMS[i] === "talk" ? 0.4 : 0.32));
     });
     acts[0].style.setProperty("--lean", calm.stay[0].toFixed(3));
     acts[0].toggleAttribute("data-near", calm.stay[0] > 0.55);
