@@ -448,7 +448,7 @@ html:not(:has(.hf-admin)) .font-accent {
     opacity 0.25s,
     transform 0.25s;
 }
-.room[data-ready] ~ main .act:is([data-set], :focus-within):not(.hero) .act-hold > * {
+.room[data-ready] ~ main .act:is([data-set], [data-playing], :focus-within):not(.hero) .act-hold > * {
   opacity: 1;
   transform: none;
   pointer-events: auto;
@@ -471,6 +471,10 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 [data-flat] .hero-near {
   display: none;
+}
+[data-flat] .talk {
+  height: auto;
+  background: var(--plum);
 }
 [data-flat] .one {
   min-height: 0;
@@ -577,14 +581,40 @@ html:not(:has(.hf-admin)) .font-accent {
 
 /* === Speaking === */
 .talk {
-  display: grid;
-  gap: clamp(1.75rem, 3vw, 3rem);
+  height: 230svh;
+}
+.talk .act-hold {
+  align-items: center;
+  gap: clamp(1.25rem, 3svh, 2rem);
+  padding: clamp(2.5rem, 7svh, 5rem) var(--edge) 0;
+  color: var(--paper);
+  text-align: center;
+}
+.talk h2 {
+  font-size: min(6.4vw, 10.5svh);
+}
+.talk .talk-film {
+  width: min(100%, 94svh);
+}
+/* The screen comes on once the lights are down. */
+.room[data-ready] ~ main .talk .act-hold > .talk-film {
+  transform: scale(0.94);
+}
+.room[data-ready] ~ main .talk[data-set] .act-hold > .talk-film {
+  transform: none;
+  transition-delay: 0.18s;
+}
+.talk[data-playing] .act-hold > h2 {
+  opacity: 0.4 !important;
 }
 .talk-say {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 2rem;
+}
+.talk-say .big {
+  max-width: 22ch;
 }
 .film {
   position: relative;
@@ -627,13 +657,6 @@ html:not(:has(.hf-admin)) .font-accent {
   }
 }
 @media (min-width: 900px) {
-  .talk {
-    grid-template-columns: 2.1fr 1fr;
-    align-items: end;
-  }
-  .talk .huge {
-    grid-column: 1 / -1;
-  }
   .talk-film .film-play {
     bottom: 1.75rem;
     left: 1.75rem;
@@ -1061,6 +1084,11 @@ html:not(:has(.hf-admin)) .font-accent {
   .pair h2 {
     font-size: clamp(2.6rem, 12vw, 6rem);
   }
+  .talk .act-hold {
+    align-items: flex-start;
+    padding-top: 5.5rem;
+    text-align: start;
+  }
   .circle .act-hold,
   .pair .act-hold,
   .one .act-hold {
@@ -1069,6 +1097,7 @@ html:not(:has(.hf-admin)) .font-accent {
     padding: 6.5rem var(--edge) 0;
     text-align: start;
   }
+  .talk,
   .circle,
   .pair {
     height: 200svh;
@@ -1113,6 +1142,7 @@ html:not(:has(.hf-admin)) .font-accent {
     animation: none;
   }
   .hero,
+  .talk,
   .circle,
   .pair,
   .one {

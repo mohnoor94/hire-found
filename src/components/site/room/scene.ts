@@ -14,11 +14,14 @@ type View = {
 };
 
 const PLUM = "#3d0a26";
+/** The room with the lights down. */
+const DARK = "#1c0311";
 const CITRON = "#dcf25a";
 const WHITE = "#f6f1ec";
 
 const WIDE: Record<Room, View> = {
   rows: { from: [0, 3.1, 13.2], at: [0, 1.75, -4], shift: [0, 0.01], ground: PLUM, chair: "#8c2458" },
+  talk: { from: [0, 3.4, 12], at: [0, 2.8, -4], shift: [0, 0], ground: PLUM, chair: "#8c2458" },
   ring: { from: [0, 15.6, 7.6], at: [0, 0, 0.1], shift: [0, -0.03], ground: "#ffb48a", chair: "#ff9a66" },
   pair: { from: [0, 2.2, 6.7], at: [0, 0.9, 0], shift: [0, -0.22], ground: "#f6dbe4", chair: "#ec9dbb" },
   one: { from: [0, 2.1, 6.6], at: [0, 0.6, 0], shift: [0.24, 0], ground: PLUM, chair: "#8c2458" },
@@ -26,6 +29,7 @@ const WIDE: Record<Room, View> = {
 
 const TALL: Record<Room, View> = {
   rows: { ...WIDE.rows, from: [0, 4.2, 17.5], at: [0, 1.4, -4], shift: [0, -0.16] },
+  talk: { ...WIDE.talk, from: [0, 4.2, 12], at: [0, 1.15, -4] },
   ring: { ...WIDE.ring, from: [0, 34, 19.3], shift: [0, -0.15] },
   pair: { ...WIDE.pair, from: [0, 4, 15.8], shift: [0, -0.15] },
   one: { ...WIDE.one, from: [0, 2.8, 10.5], shift: [0, -0.27] },
@@ -100,7 +104,8 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   scene.fog = fog;
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
 
-  scene.add(new THREE.HemisphereLight("#ffffff", "#c98fa8", 2.1));
+  const sky = new THREE.HemisphereLight("#ffffff", "#c98fa8", 2.1);
+  scene.add(sky);
   const sun = new THREE.DirectionalLight("#fff3e6", 2.6);
   sun.position.set(-6, 11, 5);
   sun.castShadow = true;
@@ -109,6 +114,10 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 34 });
   scene.add(sun);
+  // The film is part of the page, so this is only the light it throws.
+  const screen = new THREE.PointLight("#ffd2c2", 0, 0, 2);
+  screen.position.set(0, 4.4, -5.5);
+  scene.add(screen);
 
   const floorPaint = new THREE.ShadowMaterial({ color: "#23000f", opacity: 0.34 });
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), floorPaint);
@@ -171,6 +180,7 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   const dummy = new THREE.Object3D();
   const tint = new THREE.Color();
   const wallNow = new THREE.Color();
+  const night = new THREE.Color(DARK);
   const chairNow = new THREE.Color();
   const herWhite = new THREE.Color(WHITE);
   const citron = new THREE.Color(CITRON);
@@ -189,6 +199,8 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   // The chairs start scattered and find their rows as the page opens.
   const opened = performance.now();
   let asked: Room | null = null;
+  let playing = false;
+  let hush = 0;
   let waiting = 0;
   let across = 0;
   /** Where every chair is now, so any change starts from there without a jump. */
@@ -224,8 +236,10 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
       const box = act.getBoundingClientRect();
       const spare = box.height - height;
       if (i === 0) return spare > 40 ? share(-box.top, spare) : 0;
-      if (box.top < height) on = i;
-      t += still ? Number(box.top < height) : share(height * 0.7 - box.top, height * 0.95);
+      // The talk follows straight on, so without motion it waits for half a screen.
+      const line = still && i === 1 ? height * 0.5 : height;
+      if (box.top < line) on = i;
+      t += still ? Number(box.top < line) : share(height * 0.7 - box.top, height * 0.95);
       return still ? 0 : share(-box.top - height * 0.25, spare + height * 0.5);
     });
     return { t, on, stay };
@@ -249,9 +263,11 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
     acts.forEach((act, i) => {
       // The words wait until the chairs have settled, and leave before the room does.
       if (i === 0) return;
+      // The film needs no chairs to move first, and lifts away like a real screen.
+      const film = ROOMS[i] === "talk";
       const leaving =
-        i < acts.length - 1 && act.getBoundingClientRect().bottom < height * 0.9;
-      act.toggleAttribute("data-set", calm.t > i - 0.2 && !leaving);
+        !film && i < acts.length - 1 && act.getBoundingClientRect().bottom < height * 0.9;
+      act.toggleAttribute("data-set", calm.t > i - (film ? 0.4 : 0.2) && !leaving);
     });
     acts[0].style.setProperty("--lean", calm.stay[0].toFixed(3));
     acts[0].toggleAttribute("data-near", calm.stay[0] > 0.55);
@@ -290,12 +306,13 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   });
 
   /** A room is never quite still: the camera keeps moving while you are in it. */
-  function inside(room: Room, on: number, stay: number[]): Pose {
+  function inside(room: Room, stay: number[]): Pose {
     const at = pose(viewOf(room, room === "one"));
     const time = stay[ROOMS.indexOf(room)];
-    if (room === "rows" && on === 0) {
+    if (room === "rows") {
       return glide(at, pose(width / height < 0.85 ? NEAR.tall : NEAR.wide), ease(time));
     }
+    if (room === "talk") at.eye.lerp(at.aim, time * 0.07);
     if (room === "ring") at.eye.applyAxisAngle(UP, time * 0.55);
     if (room === "pair") at.eye.lerp(at.aim, time * 0.13);
     if (room === "one") at.eye.applyAxisAngle(UP, time * 0.3);
@@ -325,7 +342,7 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
 
     let view = choosing
       ? pose(viewOf(asked!, true))
-      : glide(inside(from, on, stay), inside(to, on, stay), ease(progress));
+      : glide(inside(from, stay), inside(to, stay), ease(progress));
     const mixing = still ? 1 : Math.min(1, (now - turned) / 1500);
     if (mixing < 1 && held) {
       view = glide(
@@ -356,6 +373,14 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
 
     const { ground: wall, chair: fabric } = WIDE[ROOMS[on]];
     wallNow.set(wall);
+    // The lights go down for the talk, and further once the film plays.
+    const dark = on > 1 ? 0 : ease(Math.min(1, t * 1.15));
+    hush += (Number(playing) - hush) * (still ? 1 : 1 - Math.exp(-dt * 2));
+    wallNow.lerp(night, dark);
+    sky.intensity = 2.1 - dark * (1.2 + hush * 0.4);
+    sun.intensity = 2.6 - dark * (2 + hush * 0.4);
+    const flicker = still ? 0 : hush * (Math.sin(now / 310) * 0.1 + Math.sin(now / 127) * 0.05);
+    screen.intensity = dark * (85 + hush * 35) * (1 + flicker);
     fog.color.copy(wallNow);
     fog.near = eye.distanceTo(view.aim) + 4;
     fog.far = fog.near + 17;
@@ -363,8 +388,12 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
     chairNow.set(fabric);
     floorPaint.opacity = 0.42 - 0.2 * (wallNow.r > 0.3 ? 1 : 0);
 
-    // She is on stage for the talk, then the room is about you.
-    stage.visible = on === 0;
+    // She makes way for the film, and the platform stays under it.
+    stage.visible = on <= 1;
+    // The light leaves her first, so she never looks see-through.
+    portrait.material.color.setScalar(1 - ease(t * 2.6) * 0.97);
+    portrait.material.opacity = 1 - ease((t - 0.3) * 6);
+    portrait.visible = portrait.material.opacity > 0.01;
 
     const soften = still ? 1 : 1 - Math.exp(-dt * 4);
     waiting += (Number(asked === "rows") - waiting) * soften;
@@ -373,7 +402,7 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
     hers.rotation.y = still ? 0 : Math.sin(now / 1300) * 0.1;
     // Her chair is white from the moment that room is shown.
     if (choosing) across += (Number(asked === "pair") - across) * soften;
-    else across = Number(on >= 2);
+    else across = Number(on >= ROOMS.indexOf("pair"));
 
     if (mouseIn && !still) {
       ray.setFromCamera(mouse, camera);
@@ -408,7 +437,7 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
       dummy.scale.setScalar(Math.max(0.0001, at.size));
       dummy.updateMatrix();
       chairs.setMatrixAt(i, dummy.matrix);
-      if (i === YOURS) tint.copy(citron);
+      if (i === YOURS) tint.copy(citron).multiplyScalar(1 + dark * 0.7);
       else if (i === HERS) tint.copy(chairNow).lerp(herWhite, across);
       else tint.copy(chairNow).lerp(white, glow[i] * 0.22);
       chairs.setColorAt(i, tint);
@@ -461,6 +490,11 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
     /** Set out the chairs for what the visitor needs. */
     ask(room: Room) {
       release(room);
+      if (still) frame(performance.now());
+    },
+    /** Her film is playing, so the room goes quiet. */
+    hush() {
+      playing = true;
       if (still) frame(performance.now());
     },
     dispose() {

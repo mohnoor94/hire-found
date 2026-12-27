@@ -7,7 +7,7 @@ const inRoom = (room: (typeof ROOMS)[number]) =>
 
 describe("the room", () => {
   it("uses every chair for a talk, a ring for a workshop, two for hiring, then one", () => {
-    expect(ROOMS.map((room) => inRoom(room).length)).toEqual([CHAIRS, 14, 2, 1]);
+    expect(ROOMS.map((room) => inRoom(room).length)).toEqual([CHAIRS, CHAIRS, 14, 2, 1]);
   });
 
   it("keeps the visitor's chair in every room", () => {
@@ -27,6 +27,14 @@ describe("the room", () => {
           expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(1.1);
         }),
       );
+    }
+  });
+
+  it("keeps everyone seated while the lights go down for the talk", () => {
+    for (const chair of all) {
+      const from = seat("rows", chair);
+      const at = between(from, seat("talk", chair), 0.5, chair);
+      expect(at).toMatchObject({ x: from.x, z: from.z, yaw: from.yaw, lift: 0 });
     }
   });
 

@@ -104,7 +104,11 @@ describe("Homepage", () => {
   it("loads the TEDx player only when it is pressed", async () => {
     await show(<Speaking />);
     expect(container.querySelector("iframe")).toBeNull();
+    const film = vi.fn();
+    document.addEventListener("room:film", film);
     await press(".talk-film");
+    document.removeEventListener("room:film", film);
+    expect(film).toHaveBeenCalledOnce();
     expect(container.querySelector("iframe")?.src).toContain("J_LioE5yWlU");
   });
 

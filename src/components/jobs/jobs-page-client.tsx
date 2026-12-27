@@ -143,6 +143,7 @@ export function JobsPageClient() {
                 className="spare-chair"
                 src={withBasePath("/assets/yasmin/chair.webp")}
                 alt=""
+                loading="lazy"
                 width={732}
                 height={495}
               />

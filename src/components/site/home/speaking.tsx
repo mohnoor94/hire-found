@@ -1,7 +1,8 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { NEXT_LIVE, VIDEOS } from "@/components/site/links";
+import { hushRoom } from "@/components/site/room/room";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { BookButton } from "./book-button";
 import { Film } from "./film";
@@ -42,48 +43,69 @@ function NextLive() {
 export function Speaking() {
   const ref = useScrollReveal<HTMLElement>({ staggerMs: 60 });
 
+  const [playing, setPlaying] = useState(false);
+
   return (
-    <section id="speaking" ref={ref} data-tone="light" data-chapter="speaking" className="solid sheet speaking">
-      <div id="talk" className="talk">
-        <h2 className="huge reveal-on-scroll">“No one cares about you.”</h2>
-        <Film
-          video={VIDEOS.tedx}
-          label="Watch, 8 minutes in Arabic"
-          className="talk-film reveal-on-scroll"
-        />
-        <div className="talk-say reveal-on-scroll">
-          <p className="lead">
-            That’s my TEDx talk, and it’s good news. Most of the
-            judging you worry about only happens in your head.
-          </p>
-          <BookButton id="speaking-book">Invite me to speak</BookButton>
+    <>
+      <section
+        data-act="talk"
+        data-tone="dark"
+        data-chapter="speaking"
+        data-playing={playing || undefined}
+        className="act talk"
+      >
+        <span id="speaking" className="act-mark" />
+        <span id="talk" className="act-mark" />
+        <div className="act-hold">
+          <h2>“No one cares about you.”</h2>
+          <Film
+            video={VIDEOS.tedx}
+            label="Watch, 8 minutes in Arabic"
+            className="talk-film"
+            onPlay={() => {
+              setPlaying(true);
+              hushRoom();
+            }}
+          />
         </div>
-      </div>
+      </section>
 
-      <div className="topics">
-        <h3 className="lead reveal-on-scroll">Ask me to talk about</h3>
-        <ul>
-          {TOPICS.map((topic) => (
-            <li key={topic} className="reveal-on-scroll">
-              {topic}
-            </li>
-          ))}
-        </ul>
-      </div>
+      <section ref={ref} data-tone="light" data-chapter="speaking" className="solid sheet speaking">
+        <div className="talk-say">
+          <p className="big reveal-on-scroll">
+            It’s good news. Most of the judging you worry about only happens in
+            your head.
+          </p>
+          <div className="reveal-on-scroll">
+            <BookButton id="speaking-book">Invite me to speak</BookButton>
+          </div>
+        </div>
 
-      <div className="watch">
-        <h3 className="big reveal-on-scroll">Pull up a chair and listen.</h3>
-        <NextLive />
-        <ul>
-          {WATCH.map(({ video, title, where }) => (
-            <li key={video.id} className="reveal-on-scroll">
-              <Film video={video} />
-              <h4>{title}</h4>
-              <p>{where}</p>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
+        <div className="topics">
+          <h3 className="lead reveal-on-scroll">Ask me to talk about</h3>
+          <ul>
+            {TOPICS.map((topic) => (
+              <li key={topic} className="reveal-on-scroll">
+                {topic}
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="watch">
+          <h3 className="big reveal-on-scroll">Pull up a chair and listen.</h3>
+          <NextLive />
+          <ul>
+            {WATCH.map(({ video, title, where }) => (
+              <li key={video.id} className="reveal-on-scroll">
+                <Film video={video} />
+                <h4>{title}</h4>
+                <p>{where}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    </>
   );
 }
