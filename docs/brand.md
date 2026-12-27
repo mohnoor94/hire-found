@@ -10,6 +10,7 @@ Everything Yasmin does is an arrangement of chairs. A talk is rows, a workshop i
 4. **I find the right person.** "Two chairs, one honest talk." The room gets small. Hiring and HireFound, then one line with the number of open roles. The list itself lives on the open roles page, because the homepage is for people who hire her.
 5. **I'm not your usual recruiter.** Same conversation, different chairs. About her.
 6. **This one's yours.** You've seen every room. Picking a speaker, a workshop, a hire or a job sets out the room for it.
+7. **"Comfortable? Let's talk."** The footer stands that chair on the bottom edge of the page, drawn flat, with her name on its back and HireFound on the label.
 
 In a room that sells something, the headline says what she does, in the same words as the first screen. The chairs are the line under it, then one button.
 
@@ -35,7 +36,7 @@ Each part should hand over to the next. Nothing floats over the page: only the b
 
 - Colours live in `src/app/site.css`: plum, berry, apricot, blush, paper. Citron is kept for the visitor's chair and the main action.
 - White is Yasmin's chair: on stage, at the front when someone asks for a speaker, and across from the visitor.
-- One typeface, Rubik, for English and Arabic.
+- One typeface, Rubik, for English and Arabic. The footer's last line and the name on its chair are the one exception: Familjen Grotesk. The font file holds only the letters it needs, so new words there need a new file.
 - The room is in `src/components/site/room/`: `layouts.ts` places the chairs, `scene.ts` draws them.
 - With reduced motion the room changes without travel. Without WebGL her photo and flat colour stand in.
 - The admin (`/yasmin`) keeps its own look.

@@ -32,7 +32,7 @@ export function YourSeat() {
   const [picked, setPicked] = useState<(typeof NEEDS)[number] | null>(null);
 
   return (
-    <section id="your-seat" data-act="one" data-tone="dark" className="act one">
+    <section id="your-seat" data-act="one" data-tone="dark" data-ground="plum" className="act one">
       <span id="seat" className="act-mark" />
       <div className="act-hold">
         <p className="welcome" lang="ar" dir="rtl">

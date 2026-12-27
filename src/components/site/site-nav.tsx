@@ -19,7 +19,7 @@ const BACK = 140;
 
 /** The bar takes its colours from the section under it, and hides on the way down. */
 function useBar(fallback: "dark" | "light") {
-  const [bar, setBar] = useState({ tone: fallback, open: true, away: false });
+  const [bar, setBar] = useState({ tone: fallback, ground: undefined as string | undefined, open: true, away: false });
   useEffect(() => {
     // The furthest point since the bar last came or went.
     let turn = window.scrollY;
@@ -41,15 +41,16 @@ function useBar(fallback: "dark" | "light") {
         },
       );
       const tone = under ? (under.dataset.tone === "dark" ? "dark" : "light") : fallback;
+      const ground = under?.dataset.ground;
       // Her film slides under the bar as it leaves, so the bar is solid there.
       const open =
         !!under &&
         "act" in under.dataset &&
         !(tone === "dark" && under.getBoundingClientRect().bottom < window.innerHeight * 0.92);
       setBar((was) => {
-        return was.tone === tone && was.open === open && was.away === away
+        return was.tone === tone && was.ground === ground && was.open === open && was.away === away
           ? was
-          : { tone, open, away };
+          : { tone, ground, open, away };
       });
     };
     read();
@@ -77,7 +78,7 @@ export function SiteNav() {
     <>
       <nav
         id="navbar"
-        aria-label="Main navigation" data-ink={bar.tone}
+        aria-label="Main navigation" data-ink={bar.tone} data-ground={bar.ground}
         data-open={bar.open || undefined}
         data-away={bar.away || undefined}
       >
