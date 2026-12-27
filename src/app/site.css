@@ -822,24 +822,26 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 .practise-groups {
   display: grid;
-  gap: 1rem;
+  gap: 2.5rem clamp(1.5rem, 3vw, 3rem);
   margin-block: clamp(0.5rem, 1.5vw, 1.25rem);
 }
 .practise-groups > div {
   display: flex;
   flex-direction: column;
-  overflow: hidden;
-  padding: clamp(1.4rem, 1.9vw, 1.9rem);
-  padding-bottom: 0;
-  border-radius: clamp(1.4rem, 2.2vw, 2.2rem);
-  background: var(--blush);
-}
-.practise-groups > div:last-child {
-  background: #ffe3d3;
 }
 .practise-groups .seats {
-  width: 112%;
-  margin: auto -6% -4%;
+  margin-bottom: 1rem;
+}
+@media (min-width: 700px) {
+  /* Different scenes, one floor line. */
+  .practise-groups .seats {
+    display: flex;
+    aspect-ratio: 900 / 640;
+    align-items: flex-end;
+  }
+  .practise-groups .seats .seats-yours {
+    top: auto;
+  }
 }
 .practise-groups h3,
 .services h3 {
@@ -889,30 +891,16 @@ html:not(:has(.hf-admin)) .font-accent {
 .hirefound-say .lead {
   max-width: 40ch;
 }
+/* No boxes: the four stand about on one floor, like corners of a room. */
 .services {
   display: grid;
-  gap: 1rem;
+  gap: clamp(3.5rem, 9vw, 5rem) clamp(1.5rem, 4vw, 4rem);
 }
-.services li {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  overflow: hidden;
-  border-radius: clamp(1.4rem, 2.2vw, 2.2rem);
-  background: var(--blush);
-}
-.services li > div:first-child {
-  position: relative;
-  z-index: 1;
-  padding: clamp(1.5rem, 2.4vw, 2.4rem);
-  padding-bottom: 0;
-}
-.services .seats {
-  margin-top: auto;
+.services h3 {
+  margin-top: 0.25rem;
 }
 .services h3 + p {
-  margin-top: 0.9rem;
+  margin-top: 0.75rem;
 }
 
 /* A small scene of chairs. The visitor's chair arrives last. */
@@ -954,6 +942,7 @@ html:not(:has(.hf-admin)) .font-accent {
 @media (min-width: 640px) {
   .services {
     grid-template-columns: 1fr 1fr;
+    align-items: end;
   }
 }
 @media (min-width: 900px) {
@@ -968,31 +957,28 @@ html:not(:has(.hf-admin)) .font-accent {
   }
   .services {
     grid-template-columns: repeat(12, 1fr);
+    align-items: start;
+    row-gap: 0;
   }
-  .services li {
-    grid-column: span 5;
+  .services li:nth-child(1) {
+    grid-column: 1 / 9;
   }
-  .services li:nth-child(1),
+  .services li:nth-child(2) {
+    grid-column: 9 / 13;
+    margin-top: 15vw;
+  }
+  .services li:nth-child(3) {
+    grid-column: 1 / 6;
+    margin-top: 5vw;
+  }
   .services li:nth-child(4) {
-    grid-column: span 7;
+    grid-column: 6 / 13;
+    margin-top: 9vw;
   }
-  /* The wide ones put the words beside the chairs. */
-  .services li:nth-child(1) > div:first-child,
-  .services li:nth-child(4) > div:first-child {
-    max-width: 30rem;
+  .services h3 {
+    font-size: clamp(2rem, 3.3vw, 3.5rem);
+    letter-spacing: -0.045em;
   }
-  .services li:nth-child(1) .seats,
-  .services li:nth-child(4) .seats {
-    width: 96%;
-    margin-right: -2%;
-  }
-}
-.services li:nth-child(1) {
-  background: var(--berry);
-  color: var(--paper);
-}
-.services li:nth-child(4) {
-  background: var(--apricot);
 }
 
 /* === Open roles === */
@@ -1009,12 +995,9 @@ html:not(:has(.hf-admin)) .font-accent {
   align-items: center;
   justify-content: space-between;
   gap: 1.25rem 3rem;
-  padding: clamp(1.5rem, 3vw, 3rem);
-  border-radius: clamp(1.4rem, 2.2vw, 2.2rem);
-  background: var(--blush);
 }
 .roles-none .seats {
-  max-width: 38rem;
+  max-width: 54rem;
   flex: 1 1 20rem;
 }
 .roles-none > :not(.seats) {
@@ -1039,13 +1022,8 @@ html:not(:has(.hf-admin)) .font-accent {
 .role {
   display: grid;
   gap: 0.5rem 2rem;
-  margin-bottom: 0.75rem;
-  padding: clamp(1.4rem, 2vw, 2rem);
-  border-radius: clamp(1.2rem, 1.8vw, 1.8rem);
-  background: #fbecf1;
-  transition:
-    background-color 0.25s,
-    transform 0.35s var(--step);
+  padding-block: clamp(1.5rem, 2.6vw, 2.6rem);
+  border-radius: 1rem;
 }
 .role-seat {
   width: 5.5rem;
@@ -1070,10 +1048,11 @@ html:not(:has(.hf-admin)) .font-accent {
   }
 }
 .role h3 {
-  font-size: clamp(1.5rem, 2.5vw, 2.4rem);
+  font-size: clamp(2rem, 4.2vw, 4.4rem);
   font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  transition: transform 0.45s var(--step);
 }
 .role p {
   line-height: 1.45;
@@ -1086,8 +1065,8 @@ html:not(:has(.hf-admin)) .font-accent {
   outline-offset: 3px;
 }
 @media (hover: hover) {
-  .role:hover {
-    background: var(--blush);
+  .role:hover h3 {
+    transform: translateX(0.75rem);
   }
   .role:hover .role-seat {
     transform: scale(1.22) rotate(-4deg);
@@ -1095,7 +1074,7 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 @media (min-width: 900px) {
   .role-seat {
-    width: 7rem;
+    width: 10rem;
   }
   .role {
     grid-template-columns: 1.2fr 1fr auto;
@@ -1370,6 +1349,7 @@ html:not(:has(.hf-admin)) .font-accent {
     transform: none !important;
     transition: none;
   }
+  .role h3,
   .role-seat,
   .btn,
   .choice,

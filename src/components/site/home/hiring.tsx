@@ -76,11 +76,9 @@ export function Hiring() {
         <ul className="services">
           {SERVICES.map((service) => (
             <li key={service.title} className="reveal-on-scroll">
-              <div>
-                <h3>{service.title}</h3>
-                <p>{service.body}</p>
-              </div>
               <Seats scene={service.scene} />
+              <h3>{service.title}</h3>
+              <p>{service.body}</p>
             </li>
           ))}
         </ul>
