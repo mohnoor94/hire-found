@@ -49,7 +49,7 @@ export function OpenSeats() {
             ? "Looking for a job?"
             : `${open} ${open === 1 ? "seat" : "seats"} open right now.`}
         </h2>
-        <span className="link">See open roles</span>
+        <span className="btn">See open roles</span>
       </Link>
     </section>
   );

@@ -42,6 +42,11 @@ Words are set out like the chairs.
 - "Anyone can fill a seat." has the chair in place of the word. The picture's alt text says "seat".
 - Headlines come up word by word with `<Words>`. Everything else fades in quietly.
 
+## Buttons
+
+- The main action is large, flat and citron on every background. No edges, shadows or 3D. On hover it turns white on dark sections and plum on light ones. Use `.btn`.
+- A second choice beside it is a bold underlined `.link`. When it has to be a button, add `.btn-quiet`, the same button in blush.
+
 ## Look
 
 - Colours live in `src/app/site.css`: plum, berry, apricot, blush, paper. Citron is kept for the visitor's chair and the main action.
