@@ -1,23 +1,22 @@
 "use client";
 
-import { useState } from "react";
 import type { Video } from "@/components/site/links";
 import { cn } from "@/lib/utils";
 
-/** A YouTube still that becomes the player when pressed. */
+/** A YouTube still that becomes the player when pressed. Only one plays at a time. */
 export function Film({
   video,
   label,
   className,
+  playing,
   onPlay,
 }: {
   video: Video;
   label?: string;
   className?: string;
-  onPlay?: () => void;
+  playing: boolean;
+  onPlay: () => void;
 }) {
-  const [playing, setPlaying] = useState(false);
-
   if (playing) {
     return (
       <div className={cn("film", className)}>
@@ -36,10 +35,7 @@ export function Film({
       type="button"
       className={cn("film", className)}
       aria-label={`Play: ${video.title}`}
-      onClick={() => {
-        setPlaying(true);
-        onPlay?.();
-      }}
+      onClick={onPlay}
     >
       <img
         src={`https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`}
