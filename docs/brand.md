@@ -15,10 +15,11 @@ In a room that sells something, the headline says what she does, in the same wor
 
 Each part should hand over to the next. While you read, the floor plan in the corner keeps your chair and hers in sight and names the next room.
 
-## Cards
+## No boxes
 
-- A card is a flat field of colour with a small scene of chairs that shows what it is about: a place filled in a row, one chair on a stage, two facing chairs, a line in order. No icons.
-- The visitor's citron chair drops into its place last. A job card carries the open chair itself, and when there are no roles every chair is taken.
+- Services, workshops and roles stand on one open floor. Each has a scene of chairs that shows what it is about: a place filled in a row, one chair on a stage, two facing chairs, a line in order. No card backgrounds and no icons.
+- The floor stays calm and the chairs bring the colour, so the citron chair is always the brightest thing on it.
+- The visitor's citron chair drops into its place last. A role carries the open chair itself, and when there are no roles every chair is taken.
 - `npm run generate:chair` makes the pictures from the room's own model. Add a scene there and in `seats.tsx`.
 
 ## Motion

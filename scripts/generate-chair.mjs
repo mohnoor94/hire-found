@@ -140,7 +140,8 @@ try {
       },
     };
     for (const [name, { color, others, yours, stage, from, at, fov, size }] of Object.entries(scenes)) {
-      renderer.setSize(size[0], size[1], false);
+      // Shown large, so they are drawn larger than their size on the page.
+      renderer.setSize(size[0] * 1.5, size[1] * 1.5, false);
       const camera = new THREE.PerspectiveCamera(fov, size[0] / size[1], 0.1, 40);
       camera.position.set(...from);
       camera.lookAt(...at);
