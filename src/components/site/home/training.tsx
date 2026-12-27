@@ -2,6 +2,7 @@
 
 import { withBasePath } from "@/lib/base-path";
 import { Seats } from "@/components/site/seats";
+import { Words } from "@/components/site/words";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { BookButton } from "./book-button";
 
@@ -36,7 +37,7 @@ export function Training() {
         <span id="training" className="act-mark" />
         <div className="act-hold">
           <h2>
-            <span>I train teams.</span>
+            <span><Words>I train teams.</Words></span>
           </h2>
           <p className="lead">
             Now we move the chairs. In my workshops everyone takes part, and
@@ -63,7 +64,7 @@ export function Training() {
           />
         </figure>
         <div className="practise-say">
-          <h2 className="big reveal-on-scroll">You learn it by doing it.</h2>
+          <h2 className="big reveal-on-scroll"><Words>You learn it by doing it.</Words></h2>
           <p className="lead reveal-on-scroll">
             Practical sessions, built around the people in the room.
           </p>

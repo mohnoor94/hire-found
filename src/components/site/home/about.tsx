@@ -1,6 +1,7 @@
 "use client";
 
 import { LINKEDIN } from "@/components/site/links";
+import { Words } from "@/components/site/words";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { withBasePath } from "@/lib/base-path";
 
@@ -19,7 +20,7 @@ export function About() {
         decoding="async"
       />
       <div className="about-say">
-        <h2 className="big reveal-on-scroll">I’m not your usual recruiter.</h2>
+        <h2 className="big reveal-on-scroll"><Words>I’m not your usual recruiter.</Words></h2>
         <p className="lead reveal-on-scroll">
           I came up through corporate HR, then left to build HireFound: fewer
           seats filled, more matches that last, and a direct line to me.

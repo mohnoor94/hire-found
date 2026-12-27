@@ -1,3 +1,4 @@
+import { Words } from "@/components/site/words";
 import { BookButton } from "./book-button";
 
 export function Hero() {
@@ -23,7 +24,8 @@ export function Hero() {
           </a>
         </div>
         <p className="hero-near">
-          <span>I have something</span> <span>to tell you.</span>
+          <span><Words>I have something</Words></span>{" "}
+          <span><Words from={3}>to tell you.</Words></span>
         </p>
       </div>
     </section>

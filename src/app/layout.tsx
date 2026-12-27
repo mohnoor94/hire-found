@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Serif_Display, Inter, Noto_Sans_Arabic, Rubik } from "next/font/google";
+import { DM_Serif_Display, Familjen_Grotesk, Inter, Noto_Sans_Arabic, Rubik } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { withBasePath } from "@/lib/base-path";
 import { CalDialogProvider } from "@/components/site/cal-dialog";
@@ -14,9 +14,14 @@ export const viewport: Viewport = {
   themeColor: "#3d0a26",
 };
 
-/** The public site: one soft, rounded face with its own Arabic. */
+/** The public site: one typeface, with Rubik for its Arabic. */
+const familjen = Familjen_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-familjen",
+  display: "swap",
+});
 const rubik = Rubik({
-  subsets: ["latin", "arabic"],
+  subsets: ["arabic"],
   variable: "--font-rubik",
   display: "swap",
 });
@@ -84,6 +89,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-scroll-behavior="smooth"
       className={cn(
         "scroll-smooth font-sans",
+        familjen.variable,
         rubik.variable,
         inter.variable,
         dmSerif.variable,

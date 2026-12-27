@@ -5,6 +5,7 @@ import { useState } from "react";
 import { whatsApp } from "@/components/site/links";
 import { askRoom } from "@/components/site/room/room";
 import type { Room } from "@/components/site/room/layouts";
+import { Words } from "@/components/site/words";
 import { BookButton } from "./book-button";
 
 const NEEDS: { room: Room; need: string; message?: string }[] = [
@@ -39,7 +40,8 @@ export function YourSeat() {
           تفضّلوا
         </p>
         <h2>
-          <span>This one’s</span> <span>yours.</span>
+          <span><Words>This one’s</Words></span>{" "}
+          <span><Words from={2}>yours.</Words></span>
         </h2>
         <fieldset>
           <legend className="lead">You’ve seen every room. What do you need?</legend>
