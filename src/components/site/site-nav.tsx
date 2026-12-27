@@ -2,24 +2,30 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useBookingModal } from "@/components/site/cal-dialog";
 import { whatsApp } from "@/components/site/links";
+import { Seats, type Scene } from "@/components/site/seats";
 
-const NAV_ITEMS = [
-  { label: "Speaking", hash: "#speaking" },
-  { label: "Training", hash: "#training" },
-  { label: "Hiring", hash: "#hiring" },
-  { label: "About", hash: "#about" },
-] as const;
+const JOBS = "/jobs/";
+/** Each place on the site, with the chairs that stand for it in the menu. */
+const NAV_ITEMS: { label: string; to: string; scene: Scene }[] = [
+  { label: "Speaking", to: "#speaking", scene: "lecture" },
+  { label: "Training", to: "#training", scene: "workshop" },
+  { label: "Hiring", to: "#hiring", scene: "assessment" },
+  { label: "About", to: "#about", scene: "hers" },
+  { label: "Open roles", to: JOBS, scene: "recruitment" },
+];
+/** After her story the page belongs to no link, so the chair goes back to her name. */
+const STOPS = ["#speaking", "#training", "#hiring", "#about", "#your-seat"];
 
 /** How far back up the visitor goes before the bar returns. Less is a trackpad settling. */
 const BACK = 140;
 
 /** The bar takes its colours from the section under it, and hides on the way down. */
 function useBar(fallback: "dark" | "light") {
-  const [bar, setBar] = useState({ tone: fallback, ground: undefined as string | undefined, open: true, away: false });
+  const [bar, setBar] = useState({ tone: fallback, ground: undefined as string | undefined, open: true, away: false, at: "" });
   useEffect(() => {
     // The furthest point since the bar last came or went.
     let turn = window.scrollY;
@@ -47,10 +53,15 @@ function useBar(fallback: "dark" | "light") {
         !!under &&
         "act" in under.dataset &&
         !(tone === "dark" && under.getBoundingClientRect().bottom < window.innerHeight * 0.92);
+      const at =
+        STOPS.findLast((stop) => {
+          const mark = document.querySelector(stop);
+          return !!mark && mark.getBoundingClientRect().top <= window.innerHeight / 2;
+        }) ?? "";
       setBar((was) => {
-        return was.tone === tone && was.ground === ground && was.open === open && was.away === away
+        return was.tone === tone && was.ground === ground && was.open === open && was.away === away && was.at === at
           ? was
-          : { tone, ground, open, away };
+          : { tone, ground, open, away, at };
       });
     };
     read();
@@ -64,6 +75,55 @@ function useBar(fallback: "dark" | "light") {
   return bar;
 }
 
+function Chair() {
+  return (
+    <svg viewBox="0 0 48 38">
+      <rect className="chair-back" x="7" width="34" height="34" rx="11" />
+      <rect className="chair-front" x="9" y="26" width="30" height="10" />
+      <rect className="chair-seat" x="11" y="18" width="26" height="11" rx="4" />
+      <rect className="chair-arm" y="13" width="13" height="25" rx="6.5" />
+      <rect className="chair-arm" x="35" y="13" width="13" height="25" rx="6.5" />
+    </svg>
+  );
+}
+
+/** The visitor's chair. It sits by her name, then under the link for where they are. */
+function NavChair({ under }: { under: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const was = useRef(under);
+  useLayoutEffect(() => {
+    const chair = ref.current!;
+    const bar = chair.parentElement!;
+    const place = () => {
+      const link = [...bar.querySelectorAll<HTMLElement>("li a")].find((a) => a.dataset.to === under);
+      const spot = link?.offsetWidth ? link : bar.querySelector<HTMLElement>(".nav-name")!;
+      const box = spot.getBoundingClientRect();
+      const from = bar.getBoundingClientRect();
+      const middle = box.top - from.top + box.height / 2;
+      const [x, y] =
+        spot === link
+          ? [box.left + box.width / 2 - chair.offsetWidth / 2, middle + 14]
+          : [box.right + 9, middle - chair.offsetHeight / 2 - 1];
+      chair.style.translate = `${x - from.left}px ${y}px`;
+    };
+    // The first time it is simply there; after that it moves.
+    if (was.current !== under) chair.dataset.moved = "";
+    was.current = under;
+    place();
+    // The words change width once the typeface is in.
+    const watch = new ResizeObserver(place);
+    watch.observe(bar);
+    bar.querySelectorAll("a").forEach((a) => watch.observe(a));
+    return () => watch.disconnect();
+  }, [under]);
+  return (
+    <span ref={ref} className="nav-chair" aria-hidden="true">
+      {/* A new key, so it hops each time it moves. */}
+      <Chair key={under} />
+    </span>
+  );
+}
+
 export function SiteNav() {
   const pathname = usePathname() || "/";
   const home = pathname === "/";
@@ -72,7 +132,12 @@ export function SiteNav() {
   const { open } = useBookingModal();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
-  const to = (hash: string) => (home ? hash : `/${hash}`);
+  const [pointed, setPointed] = useState<string>();
+  const at = home ? bar.at : onJobs ? JOBS : "";
+  const link = (to: string) => ({
+    href: home || to === JOBS ? to : `/${to}`,
+    "aria-current": at === to ? (to === JOBS ? ("page" as const) : ("location" as const)) : undefined,
+  });
 
   return (
     <>
@@ -85,18 +150,22 @@ export function SiteNav() {
         <Link href={home ? "#hero" : "/"} className="nav-name">
           Yasmin Blasi
         </Link>
-        <ul>
+        <ul onPointerLeave={() => setPointed(undefined)}>
           {NAV_ITEMS.map((item) => (
-            <li key={item.hash}>
-              <Link href={to(item.hash)}>{item.label}</Link>
+            <li key={item.to}>
+              <Link
+                {...link(item.to)}
+                data-to={item.to}
+                onPointerEnter={() => setPointed(item.to)}
+                onFocus={() => setPointed(item.to)}
+                onBlur={() => setPointed(undefined)}
+              >
+                {item.label}
+              </Link>
             </li>
           ))}
-          <li>
-            <Link href="/jobs/" aria-current={onJobs ? "page" : undefined}>
-              Open roles
-            </Link>
-          </li>
         </ul>
+        <NavChair under={pointed ?? at} />
         <button
           type="button"
           id="nav-book-a-call-desktop"
@@ -126,20 +195,21 @@ export function SiteNav() {
             aria-describedby={undefined}
           >
             <DialogPrimitive.Title className="sr-only">Menu</DialogPrimitive.Title>
-            <DialogPrimitive.Close className="nav-menu">Close</DialogPrimitive.Close>
+            <div className="menu-top">
+              <span className="nav-name" aria-hidden="true">
+                Yasmin Blasi <Chair />
+              </span>
+              <DialogPrimitive.Close className="nav-menu">Close</DialogPrimitive.Close>
+            </div>
             <ul>
               {NAV_ITEMS.map((item) => (
-                <li key={item.hash}>
-                  <Link href={to(item.hash)} onClick={() => setMenuOpen(false)}>
+                <li key={item.to}>
+                  <Link {...link(item.to)} onClick={() => setMenuOpen(false)}>
                     {item.label}
+                    <Seats scene={item.scene} />
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/jobs/" onClick={() => setMenuOpen(false)}>
-                  Open roles
-                </Link>
-              </li>
             </ul>
             <div className="actions">
               <button

@@ -6,6 +6,15 @@ import { SiteFooter } from "./site-footer";
 import { CalDialogProvider, useBookingModal } from "./cal-dialog";
 import { OpenSeats } from "./home/open-seats";
 
+// jsdom does not measure anything, so there is nothing to watch.
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    disconnect() {}
+  },
+);
+
 // Mock next/navigation
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
@@ -124,6 +133,20 @@ describe("Phase 3 Site Components Parity", () => {
         (a) => a.getAttribute("href"),
       );
       expect(links).toEqual(["#speaking", "#training", "#hiring", "#about", "/jobs/"]);
+    });
+
+    it("marks the link for the part of the page the visitor is in", async () => {
+      const marks = [["speaking", -900], ["training", 100], ["hiring", 2000]] as const;
+      const added = marks.map(([id, top]) => {
+        const mark = document.body.appendChild(document.createElement("div"));
+        mark.id = id;
+        mark.getBoundingClientRect = () => ({ top }) as DOMRect;
+        return mark;
+      });
+      await inProvider(<SiteNav />);
+      const here = container.querySelectorAll("#navbar li [aria-current]");
+      expect([...here].map((a) => a.textContent)).toEqual(["Training"]);
+      added.forEach((mark) => mark.remove());
     });
 
     it("opens a menu on phones with the same links and both ways to reach her", async () => {

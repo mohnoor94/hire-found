@@ -130,6 +130,8 @@ try {
       },
       workshop: { color: "#ec9dbb", others: ring(9, 2.05).slice(1), yours: ring(9, 2.05)[0], from: [0, 7.4, 6.4], at: [0, 0, 0.1], fov: 30, size: [900, 640] },
       lecture: { color: "#ff9a66", others: rows.filter((_, i) => i !== 7), yours: rows[7], from: [0, 5.2, 8.2], at: [0, 0, 0.1], fov: 23, size: [900, 420] },
+      // Her own chair, for the menu.
+      hers: { color: WHITE, others: [[0, 0, -0.5]], from: [0, 2.3, 7.6], at: [0, 0.42, 0], fov: 12.5, size: [900, 520] },
       taken: {
         color: "#ec9dbb",
         others: [-2.6, -1.3, 0, 1.3, 2.6].map((x, i) => [x, 0, (i - 2) * -0.12]),
