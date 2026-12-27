@@ -85,6 +85,22 @@ export const ease = (n: number) => {
   return t * t * t * (t * (t * 6 - 15) + 10);
 };
 
+/** How far from the middle a chair has to be before it may come down. */
+const ASIDE = 3.6;
+
+/**
+ * The opening: where a chair is on its way down to its place, at `k` from 0 to 1.
+ * She sits in the middle, so the chairs in front of her come down on either
+ * side and slide in once they are below her.
+ */
+export function arrive(at: Seat, k: number) {
+  const fall = ease(k / 0.72);
+  const slide = ease((k - 0.3) / 0.7);
+  const side = at.x < 0 ? -1 : 1;
+  const out = Math.max(0, ASIDE - Math.abs(at.x));
+  return { x: at.x + side * out * (1 - slide), up: (1 - fall) * 9, landed: fall };
+}
+
 /** Chairs leave one after another, so the room rearranges like a wave. */
 export function between(from: Seat, to: Seat, progress: number, chair: number) {
   const wait = (rank[chair] / CHAIRS) * 0.4;

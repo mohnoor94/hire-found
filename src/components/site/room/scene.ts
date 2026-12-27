@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { armchair, wool } from "./armchair";
-import { between, CHAIRS, ease, HERS, ROOMS, seat, YOURS, type Room, type Seat } from "./layouts";
+import { arrive, between, CHAIRS, ease, HERS, ROOMS, seat, YOURS, type Room, type Seat } from "./layouts";
 
 type View = {
   /** Camera position and what it looks at. */
@@ -394,9 +394,9 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
       looking[i] += (turn - looking[i]) * (1 - Math.exp(-dt * 7));
       glow[i] += (near - glow[i]) * (1 - Math.exp(-dt * 8));
 
-      const landed = THREE.MathUtils.smootherstep((intro - ((i * 37) % CHAIRS) / CHAIRS * 0.45) / 0.55, 0, 1);
+      const { x, up, landed } = arrive(at, (intro - (((i * 37) % CHAIRS) / CHAIRS) * 0.45) / 0.55);
       const breathe = i === YOURS && !still ? Math.sin(now / 900) * 0.12 : 0;
-      dummy.position.set(at.x, at.lift + (1 - landed) * 9 + glow[i] * 0.1, at.z);
+      dummy.position.set(x, at.lift + up + glow[i] * 0.1, at.z);
       dummy.rotation.set((1 - landed) * 0.8, at.yaw + looking[i] + breathe + (1 - landed) * 4, 0);
       dummy.scale.setScalar(Math.max(0.0001, at.size));
       dummy.updateMatrix();

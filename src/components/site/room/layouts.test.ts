@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { between, CHAIRS, HERS, ROOMS, seat, YOURS } from "./layouts";
+import { arrive, between, CHAIRS, HERS, ROOMS, seat, YOURS } from "./layouts";
 
 const all = Array.from({ length: CHAIRS }, (_, i) => i);
 const inRoom = (room: (typeof ROOMS)[number]) =>
@@ -47,6 +47,25 @@ describe("the room", () => {
       expect(end.x).toBeCloseTo(to.x);
       expect(end.z).toBeCloseTo(to.z);
       expect(end.lift).toBeCloseTo(0);
+    }
+  });
+
+  it("keeps every chair clear of her face as the page opens", () => {
+    // The camera on a wide and on a tall screen, and her face on the stage.
+    const face = { z: -3.7, half: 0.75, low: 2.9 };
+    for (const eye of [{ y: 3.1, z: 13.2 }, { y: 4.2, z: 17.5 }]) {
+      for (let chair = 0; chair < CHAIRS; chair++) {
+        const at = seat("rows", chair);
+        for (let k = 0; k <= 1; k += 0.01) {
+          const { x, up } = arrive(at, k);
+          // The chair's nearest edge and top, carried on to where she sits.
+          const reach = (eye.z - face.z) / (eye.z - at.z);
+          const edge = (Math.abs(x) - 0.75) * reach;
+          const top = eye.y + (up + 1.05 - eye.y) * reach;
+          expect(edge > face.half || top < face.low, `chair ${chair} at ${k}`).toBe(true);
+        }
+        expect(arrive(at, 1)).toEqual({ x: at.x, up: 0, landed: 1 });
+      }
     }
   });
 });
