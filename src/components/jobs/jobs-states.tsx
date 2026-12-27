@@ -1,9 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { VacanciesEmptyIllustration } from "@/components/jobs/vacancies-empty-illustration";
 import {
-  LoupeSearchEmptyIllustration,
   FolderArchivedJobIllustration,
   BoardPauseIllustration,
 } from "@/components/illustrations";
@@ -22,18 +20,15 @@ export function JobsEmptyState({ message }: JobsEmptyStateProps) {
     message.toLowerCase().includes("match");
 
   return (
-    <div className="flex flex-col items-start py-10">
-      {isSearchFilter ? (
-        <LoupeSearchEmptyIllustration width={140} height={122} />
-      ) : (
-        <VacanciesEmptyIllustration />
-      )}
-      <p className="mt-6 mb-2 text-lg font-semibold text-text-main">{message}</p>
-      <p className="max-w-[65ch] text-sm leading-relaxed text-muted">
-        {isSearchFilter
-          ? "Try a different search term or clear filters to see all live openings."
-          : "New openings show up here as they come in. Check back soon."}
-      </p>
+    <div className="roles-none">
+      <div>
+        <p className="lead">{message}</p>
+        <p className="mt-2 text-muted">
+          {isSearchFilter
+            ? "Try a different search term or clear filters to see all live openings."
+            : "New openings show up here as they come in. Check back soon."}
+        </p>
+      </div>
     </div>
   );
 }

@@ -12,10 +12,11 @@ HireFound is the boutique executive search and recruitment practice of Yasmin Bl
 - Founder-led: every engagement is with Yasmin directly. 10+ years in HR and recruitment.
 - Positioning: matchmaking, not seat-filling. Fit and story over keywords.
 - Proof on the page: TEDx speaker, panel and summit photography, live vacancies, and the booking calendar.
-- One conversion door: the booking dialog (Let's Talk). Secondary path: Explore open roles.
+- One conversion door: the booking dialog (Book a call). WhatsApp and open roles are the side doors.
+- Speaking comes first, then training, then hiring.
 
 ## Brand commitments
-- Warm linen ground, burgundy primary, gold secondary. DM Serif display with Inter body.
+- Look, idea and voice are in `docs/brand.md`.
 - Voice is plain, warm, and first-person. Short lines. No hype, no agency-speak.
 - Yasmin's photography is a trust asset and should lead where possible.
 

@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 vi.mock("next/font/google", () => ({
+  Rubik: () => ({ variable: "--font-rubik" }),
   Inter: () => ({ variable: "--font-inter" }),
   DM_Serif_Display: () => ({ variable: "--font-dm-serif" }),
   Noto_Sans_Arabic: () => ({ variable: "--font-noto-arabic" }),

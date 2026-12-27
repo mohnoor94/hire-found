@@ -1,15 +1,12 @@
-import { SiteNav } from "@/components/site/site-nav";
+import { About } from "@/components/site/home/about";
+import { Hero } from "@/components/site/home/hero";
+import { Hiring } from "@/components/site/home/hiring";
+import { Speaking } from "@/components/site/home/speaking";
+import { Training } from "@/components/site/home/training";
+import { YourSeat } from "@/components/site/home/your-seat";
+import { Room } from "@/components/site/room/room";
 import { SiteFooter } from "@/components/site/site-footer";
-import { ActionStack } from "@/components/site/action-stack";
-import { LiveVacancies } from "@/components/site/live-vacancies";
-import { Hero } from "@/components/site/sections/Hero";
-import { About } from "@/components/site/sections/About";
-import { Services } from "@/components/site/sections/Services";
-import { HowItWorks } from "@/components/site/sections/HowItWorks";
-import { InTheRoom } from "@/components/site/sections/InTheRoom";
-import { Trust } from "@/components/site/sections/Trust";
-import { WaveWarmToDark } from "@/components/site/sections/WaveWarmToDark";
-import { AmbientBackdrop } from "@/components/site/ambient-backdrop";
+import { SiteNav } from "@/components/site/site-nav";
 
 export default function HomePage() {
   return (
@@ -17,20 +14,17 @@ export default function HomePage() {
       <a href="#hero" className="skip-link">
         Skip to content
       </a>
-      <AmbientBackdrop />
       <SiteNav />
-      <main className="page-transition-enter relative z-10">
+      <Room />
+      <main>
         <Hero />
+        <Speaking />
+        <Training />
+        <Hiring />
         <About />
-        <LiveVacancies />
-        <Services />
-        <HowItWorks />
-        <InTheRoom />
-        <Trust />
+        <YourSeat />
       </main>
-      <WaveWarmToDark from="warm" />
       <SiteFooter />
-      <ActionStack />
     </>
   );
 }
