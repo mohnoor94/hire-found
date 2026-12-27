@@ -23,7 +23,7 @@ try {
   await page.goto(site, { waitUntil: "load" });
   await page.waitForSelector(".room[data-ready]");
   await page.addStyleTag({
-    content: "#navbar ul, #navbar .btn, .hero-do, .plan, nextjs-portal { visibility: hidden !important }",
+    content: "#navbar ul, #navbar .btn, .hero-do, .act .actions, .plan, nextjs-portal { visibility: hidden !important }",
   });
   for (const { file, at } of CARDS) {
     await page.$eval(at, (el) => {

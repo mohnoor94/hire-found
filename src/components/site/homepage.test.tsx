@@ -104,6 +104,27 @@ describe("Homepage", () => {
     }
   });
 
+  it("says what each room offers, with a way to act on it", async () => {
+    await show(
+      <>
+        <Training />
+        <Hiring />
+      </>,
+    );
+    for (const [room, offer, book, next] of [
+      [".circle", "I train teams.", "#training-room-book", "#topics"],
+      [".pair", "I find the right person.", "#hiring-room-book", "#vacancies"],
+    ]) {
+      const act = container.querySelector(room)!;
+      expect(act.querySelector("h2")?.textContent).toBe(offer);
+      expect(act.querySelector(book)).not.toBeNull();
+      expect(act.querySelector(".actions a")?.getAttribute("href")).toBe(next);
+      expect(container.querySelector(next)).not.toBeNull();
+    }
+    await press("#hiring-room-book");
+    expect(document.getElementById("booking-modal")?.dataset.state).toBe("open");
+  });
+
   it("loads the TEDx player only when it is pressed", async () => {
     await show(<Speaking />);
     expect(container.querySelector("iframe")).toBeNull();

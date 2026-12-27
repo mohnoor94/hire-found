@@ -33,13 +33,22 @@ export function Training() {
         <span id="training" className="act-mark" />
         <div className="act-hold">
           <h2>
-            <span>Now we move</span> <span>the chairs.</span>
+            <span>I train teams.</span>
           </h2>
-          <p className="lead">You’ve listened. Now you try it. Nobody hides in the back row.</p>
+          <p className="lead">
+            Now we move the chairs. In my workshops everyone takes part, and
+            nobody hides in the back row.
+          </p>
+          <div className="actions">
+            <BookButton id="training-room-book">Plan a workshop</BookButton>
+            <a className="link" href="#topics">
+              See the topics
+            </a>
+          </div>
         </div>
       </section>
 
-      <section ref={ref} data-tone="light" data-chapter="training" className="solid sheet practise">
+      <section id="topics" ref={ref} data-tone="light" data-chapter="training" className="solid sheet practise">
         <figure className="practise-photo reveal-on-scroll">
           <img
             src={withBasePath("/assets/yasmin/blazer.webp")}

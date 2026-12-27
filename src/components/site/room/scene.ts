@@ -29,8 +29,8 @@ const WIDE: Record<Room, View> = {
 const TALL: Record<Room, View> = {
   rows: { ...WIDE.rows, from: [0, 4.2, 17.5], at: [0, 1.4, -4], shift: [0, -0.16] },
   talk: { ...WIDE.talk, from: [0, 4.2, 12], at: [0, 1.15, -4] },
-  ring: { ...WIDE.ring, from: [0, 34, 19.3], shift: [0, -0.15] },
-  pair: { ...WIDE.pair, from: [0, 4, 15.8], shift: [0, -0.15] },
+  ring: { ...WIDE.ring, from: [0, 34, 19.3], shift: [0, -0.21] },
+  pair: { ...WIDE.pair, from: [0, 4, 15.8], shift: [0, -0.2] },
   one: { ...WIDE.one, from: [0, 2.8, 10.5], shift: [0, -0.27] },
 };
 
