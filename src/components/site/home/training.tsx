@@ -71,8 +71,10 @@ export function Training() {
           <div className="practise-groups">
             {GROUPS.map((group) => (
               <div key={group.who} className="reveal-on-scroll">
-                <Seats scene={group.scene} />
-                <h3>{group.who}</h3>
+                <div className="practise-who">
+                  <Seats scene={group.scene} />
+                  <h3>{group.who}</h3>
+                </div>
                 <ul>
                   {group.learn.map((item) => (
                     <li key={item}>{item}</li>
