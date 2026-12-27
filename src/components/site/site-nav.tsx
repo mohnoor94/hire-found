@@ -14,32 +14,43 @@ const NAV_ITEMS = [
   { label: "About", hash: "#about" },
 ] as const;
 
+/** How far back up the visitor goes before the bar returns. Less is a trackpad settling. */
+const BACK = 140;
+
 /** The bar takes its colours from the section under it, and hides on the way down. */
 function useBar(fallback: "dark" | "light") {
   const [bar, setBar] = useState({ tone: fallback, open: true, away: false });
   useEffect(() => {
-    let last = window.scrollY;
+    // The furthest point since the bar last came or went.
+    let turn = window.scrollY;
+    let away = false;
     const read = () => {
-      const y = window.scrollY;
-      const under = [...document.querySelectorAll<HTMLElement>("[data-tone]")].find(
+      // Safari reports positions past both ends while the page bounces.
+      const end = document.documentElement.scrollHeight - window.innerHeight;
+      const y = Math.min(Math.max(window.scrollY, 0), Math.max(end, 0));
+      turn = away ? Math.max(turn, y) : Math.min(turn, y);
+      if (away ? turn - y > BACK || y < 80 : y - turn > 12 && y > 240) {
+        away = !away;
+        turn = y;
+      }
+      // The last one, because a section can lie over the room before it.
+      const under = [...document.querySelectorAll<HTMLElement>("[data-tone]")].reverse().find(
         (section) => {
           const box = section.getBoundingClientRect();
           return box.top <= 36 && box.bottom > 36;
         },
       );
       const tone = under ? (under.dataset.tone === "dark" ? "dark" : "light") : fallback;
-      const open = under ? "act" in under.dataset : false;
-      // The words of a room scroll under the bar as it leaves.
-      const leaving =
-        open && under!.getBoundingClientRect().bottom < window.innerHeight * 0.92;
-      const moved = Math.abs(y - last) > 6;
+      // Her film slides under the bar as it leaves, so the bar is solid there.
+      const open =
+        !!under &&
+        "act" in under.dataset &&
+        !(tone === "dark" && under.getBoundingClientRect().bottom < window.innerHeight * 0.92);
       setBar((was) => {
-        const away = leaving || (moved ? y > last && y > 240 : was.away);
         return was.tone === tone && was.open === open && was.away === away
           ? was
           : { tone, open, away };
       });
-      if (moved) last = y;
     };
     read();
     window.addEventListener("scroll", read, { passive: true });

@@ -57,7 +57,7 @@ export function FloorPlan() {
   useEffect(() => {
     const read = () => {
       const middle = window.innerHeight * 0.55;
-      const here = [...document.querySelectorAll<HTMLElement>("[data-chapter]")].find((part) => {
+      const here = [...document.querySelectorAll<HTMLElement>("[data-chapter]")].reverse().find((part) => {
         const box = part.getBoundingClientRect();
         return box.top <= middle && box.bottom > middle;
       });
