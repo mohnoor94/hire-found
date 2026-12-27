@@ -137,7 +137,7 @@ html:not(:has(.hf-admin)) .font-accent {
   align-items: center;
   gap: 0.75rem 1.75rem;
 }
-:is(.btn, .link, .choice, .film, .live, .nav-menu, #navbar a, .menu a):focus-visible {
+:is(.btn, .link, .choice, .film, .nav-menu, #navbar a, .menu a):focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }
@@ -708,31 +708,40 @@ html:not(:has(.hf-admin)) .font-accent {
   .watch ul {
     grid-template-columns: repeat(6, 1fr);
   }
-  .watch li {
-    grid-column: span 2;
-  }
+  .watch li,
   .watch li:nth-child(-n + 2) {
     grid-column: span 3;
   }
 }
-.live {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.4rem 2rem;
-  margin-top: clamp(2rem, 4vw, 3.5rem);
-  padding: 1.4rem 1.6rem;
-  border-radius: 1.4rem;
-  background: var(--citron);
-  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
-  transition: transform 0.35s var(--step);
+@media (min-width: 1100px) {
+  /* Her own podcast is larger, then the rest in one row. */
+  .watch ul {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .watch li {
+    grid-column: span 1;
+  }
+  .watch li:nth-child(-n + 2) {
+    grid-column: span 2;
+  }
+  .watch li:nth-child(n + 3) h4 {
+    font-size: 1.25rem;
+  }
 }
-.live strong {
-  font-weight: 500;
+.watch li p a {
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 0.25em;
 }
-.live:hover {
-  transform: translateY(-3px);
+.watch li p a:is(:hover, :focus-visible) {
+  color: var(--plum);
+}
+.watch-more {
+  max-width: none;
+  margin-top: clamp(3rem, 5vw, 5rem);
+}
+.watch-more .link {
+  font-size: inherit;
 }
 
 /* === Training === */
