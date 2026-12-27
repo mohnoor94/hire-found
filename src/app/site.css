@@ -44,6 +44,10 @@ html:not(:has(.hf-admin)) body {
   background: var(--paper);
   color: var(--plum);
 }
+/* Safari paints the strip behind the clock with the page's own colour. */
+html:not(:has(.hf-admin)) body:has(.room) {
+  background: var(--plum);
+}
 html:not(:has(.hf-admin)) .font-accent {
   font-weight: 500;
   letter-spacing: -0.035em;
@@ -226,8 +230,14 @@ html:not(:has(.hf-admin)) .font-accent {
   background: transparent;
   pointer-events: none;
 }
-#navbar[data-away]:not(:focus-within) {
+/* Safari colours the strip behind the clock from this bar, even once it is out
+   of sight, so it gives up its colour as soon as it has gone. */
+#navbar[data-ink][data-away]:not(:focus-within) {
+  background: transparent;
   transform: translateY(-100%);
+  transition:
+    transform 0.45s var(--step),
+    background-color 0s 0.45s;
 }
 #navbar > * {
   pointer-events: auto;

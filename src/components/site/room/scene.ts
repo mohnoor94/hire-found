@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { armchair, wool } from "./armchair";
 import { arrive, between, CHAIRS, ease, HERS, ROOMS, seat, YOURS, type Room, type Seat } from "./layouts";
+import { comparesDepth } from "./shadows";
 
 type View = {
   /** Camera position and what it looks at. */
@@ -62,7 +63,7 @@ export type RoomOptions = {
 export function createRoom({ canvas, ground, acts, photo, still, onReady }: RoomOptions) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.type = comparesDepth() ? THREE.PCFShadowMap : THREE.BasicShadowMap;
 
   const scene = new THREE.Scene();
   const fog = new THREE.Fog(PLUM);
@@ -138,9 +139,35 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
     texture.anisotropy = 8;
     portrait.material.map = texture;
     portrait.material.needsUpdate = true;
-    loaded = true;
-    if (still) frame(performance.now());
+    const show = () => {
+      loaded = true;
+      if (still) frame(performance.now());
+    };
+    // Safari can hand over a photo it has not decoded yet.
+    (texture.image as HTMLImageElement).decode().then(show, show);
   });
+
+  /**
+   * Safari has been seen to open the room without her in it. So look for her
+   * face in the picture just drawn, and send the photo again if it is not there.
+   */
+  let found = false;
+  let looks = 0;
+  const face = new THREE.Vector3();
+  const dot = new Uint8Array(4);
+  function findHer() {
+    face.set(-0.03, 0.28, 0);
+    portrait.localToWorld(face).project(camera);
+    const gl = renderer.getContext();
+    gl.readPixels(
+      ((face.x + 1) / 2) * gl.drawingBufferWidth,
+      ((face.y + 1) / 2) * gl.drawingBufferHeight,
+      1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot,
+    );
+    looks++;
+    found = dot[3] > 200 || looks > 8;
+    if (!found && portrait.material.map) portrait.material.map.needsUpdate = true;
+  }
 
   const dummy = new THREE.Object3D();
   const tint = new THREE.Color();
@@ -410,7 +437,13 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
     if (chairs.instanceColor) chairs.instanceColor.needsUpdate = true;
 
     renderer.render(scene, camera);
-    if (!ready && loaded) {
+    // Once the visitor has scrolled on, she is not in the picture to be found.
+    const here = t < 0.05 && calm.stay[0] < 0.05;
+    if (loaded && here && !found) {
+      findHer();
+      if (!found && still) requestAnimationFrame(frame);
+    }
+    if (!ready && loaded && (found || !here)) {
       ready = true;
       onReady();
     }
