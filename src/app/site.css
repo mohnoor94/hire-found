@@ -164,7 +164,13 @@ html:not(:has(.hf-admin)) .font-accent {
   background: #0b0003;
   color: var(--paper);
 }
-#navbar[data-open] {
+#navbar[data-ink][data-ground="plum"] {
+  background: var(--plum);
+}
+#navbar[data-ink][data-ground="blush"] {
+  background: var(--blush);
+}
+#navbar[data-ink][data-open] {
   background: transparent;
   pointer-events: none;
 }
@@ -1126,31 +1132,145 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 
 /* === Footer === */
-.site-footer {
-  overflow: hidden;
-  padding: 2rem var(--edge) calc(2.5rem + env(safe-area-inset-bottom));
-  background: var(--berry);
-  color: var(--paper);
+/* Familjen Grotesk, cut down to the letters of the last line and her name. */
+@font-face {
+  font-family: "Familjen Footer";
+  src: url("./fonts/familjen-footer.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
 }
-.footer-name {
-  font-size: 17vw;
-  font-weight: 500;
-  line-height: 1.02;
-  letter-spacing: -0.065em;
-  text-align: center;
+.site-footer {
+  display: grid;
+  overflow: hidden;
+  gap: 2.5rem;
+  padding: clamp(3rem, 5vw, 5rem) var(--edge) 0;
+  background: var(--blush);
+  color: var(--plum);
+}
+.footer-line,
+.chair text {
+  font-family: "Familjen Footer", var(--font-rubik), sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+}
+.footer-line {
+  font-size: clamp(3.4rem, 8.2vw, 8.75rem);
+  line-height: 0.9;
+}
+.footer-line span {
+  display: block;
   white-space: nowrap;
 }
-.footer-row {
+.footer-ways {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2rem 3rem;
-  margin-top: 3rem;
+  align-items: center;
+  gap: 1rem 2rem;
+  margin-top: clamp(1.75rem, 2.8vw, 2.75rem);
 }
-.footer-logo {
-  width: auto;
-  height: 3rem;
+.footer-ways .btn {
+  background: var(--plum);
+  color: var(--paper);
+}
+.footer-ways ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.6rem;
+}
+.site-footer li a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 0.2s;
+}
+.site-footer li a:is(:hover, :focus-visible) {
+  text-decoration-color: currentColor;
+}
+.site-footer :is(li, .footer-small) a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 0.4rem;
+}
+.footer-small {
+  margin-top: clamp(2rem, 3.4vw, 3.5rem);
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+.footer-small a {
+  display: inline-block;
+  margin-block: -0.4rem;
+  padding-block: 0.4rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+/* The chair stands on the bottom edge of the page. */
+.chair {
+  width: min(62vw, 17rem);
+  align-self: end;
+  justify-self: center;
+  transition: transform 0.9s var(--step);
+}
+.chair:not(.is-visible) {
+  transform: translateY(35%);
+}
+.chair text {
+  fill: var(--plum);
+  font-size: 48px;
+  text-anchor: middle;
+}
+.chair-back {
+  fill: var(--citron);
+}
+.chair-arm {
+  fill: #c3d93a;
+}
+.chair-front {
+  fill: #a9bf26;
+}
+.chair-seat {
+  fill: #ecfc8f;
+  transform-origin: 50% 100%;
+  transform-box: fill-box;
+  transition: transform 0.6s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.chair-label rect {
+  fill: var(--plum);
+}
+.chair-label image {
   filter: brightness(0) invert(1);
+}
+/* The seat gives, as if someone sat down. */
+.chair.is-visible .chair-seat {
+  animation: sit 0.9s 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+@keyframes sit {
+  30% {
+    transform: scale(1.02, 0.78);
+  }
+  62% {
+    transform: scale(0.99, 1.06);
+  }
+}
+@media (hover: hover) {
+  .chair:hover .chair-seat {
+    transform: scale(1.02, 0.8);
+  }
+}
+@media (min-width: 700px) {
+  .site-footer {
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    column-gap: 3rem;
+  }
+  .chair {
+    width: clamp(12rem, 25vw, 27rem);
+    margin-inline-end: 3vw;
+  }
 }
 
 /* === Short laptop screens === */
@@ -1295,8 +1415,14 @@ html:not(:has(.hf-admin)) .font-accent {
   .room[data-ready] ~ main .act:not(.hero) .act-hold > * {
     transition: none !important;
   }
-  .role-loading {
+  .role-loading,
+  .chair.is-visible .chair-seat {
     animation: none;
+  }
+  .chair,
+  .chair-seat {
+    transform: none !important;
+    transition: none;
   }
   .seats .seats-yours {
     opacity: 1 !important;

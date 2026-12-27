@@ -312,6 +312,9 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
         ease(mixing),
       );
     }
+    // At the very end the room scrolls away with its words, under the footer.
+    const left = height - acts[acts.length - 1].getBoundingClientRect().bottom;
+    if (left > 0) view.shift.y += left / height;
     current = view;
     eye.copy(view.eye);
 
