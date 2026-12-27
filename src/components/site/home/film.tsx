@@ -9,10 +9,12 @@ export function Film({
   video,
   label,
   className,
+  onPlay,
 }: {
   video: Video;
   label?: string;
   className?: string;
+  onPlay?: () => void;
 }) {
   const [playing, setPlaying] = useState(false);
 
@@ -34,7 +36,10 @@ export function Film({
       type="button"
       className={cn("film", className)}
       aria-label={`Play: ${video.title}`}
-      onClick={() => setPlaying(true)}
+      onClick={() => {
+        setPlaying(true);
+        onPlay?.();
+      }}
     >
       <img
         src={`https://i.ytimg.com/vi/${video.id}/maxresdefault.jpg`}

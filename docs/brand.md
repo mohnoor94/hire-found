@@ -5,7 +5,7 @@
 Everything Yasmin does is an arrangement of chairs. A talk is rows, a workshop is a ring, an interview is two chairs facing each other. The site is one 3D room that rearranges as you scroll, and one bright chair, yours, stays in it from the first screen to the last.
 
 1. **Take a seat.** Yasmin on stage in her white armchair, with rows in front. As you scroll, the camera comes up to her: "I have something to tell you."
-2. **"No one cares about you."** That is what she tells you: her TEDx talk, then topics, the Malaf podcast and her interviews.
+2. **"No one cares about you."** The lights go down, and you watch her TEDx talk from your chair. They dim further when it plays. Then topics, the Malaf podcast and her interviews.
 3. **Now we move the chairs.** You've listened, now you try it. The rows become a ring. Training.
 4. **Two chairs. One honest talk.** The room gets small. Hiring, HireFound and the open roles.
 5. **I'm not your usual recruiter.** Same conversation, different chairs. About her.

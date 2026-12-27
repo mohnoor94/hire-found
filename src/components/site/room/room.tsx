@@ -7,6 +7,13 @@ import type { RoomScene } from "./scene";
 
 const ASK = "room:ask";
 
+const FILM = "room:film";
+
+/** Turn the lights down further while her film plays. */
+export function hushRoom() {
+  document.dispatchEvent(new Event(FILM));
+}
+
 /** Set out the chairs for what the visitor picked. */
 export function askRoom(room: RoomName) {
   document.dispatchEvent(new CustomEvent<RoomName>(ASK, { detail: room }));
@@ -25,7 +32,9 @@ export function Room() {
     let gone = false;
     const onAsk = (event: Event) =>
       scene?.ask((event as CustomEvent<RoomName>).detail);
+    const onFilm = () => scene?.hush();
     document.addEventListener(ASK, onAsk);
+    document.addEventListener(FILM, onFilm);
 
     import("./scene")
       .then(({ createRoom }) => {
@@ -48,6 +57,7 @@ export function Room() {
       gone = true;
       document.documentElement.removeAttribute("data-flat");
       document.removeEventListener(ASK, onAsk);
+      document.removeEventListener(FILM, onFilm);
       scene?.dispose();
     };
   }, []);

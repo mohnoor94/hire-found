@@ -2,7 +2,7 @@
  * Everything Yasmin does is an arrangement of chairs: rows for a talk, a ring
  * for a workshop, two for an interview. Pure maths, so it can be tested.
  */
-export const ROOMS = ["rows", "ring", "pair", "one"] as const;
+export const ROOMS = ["rows", "talk", "ring", "pair", "one"] as const;
 export type Room = (typeof ROOMS)[number];
 
 const ROWS = 6;
@@ -63,6 +63,8 @@ export function seat(room: Room, chair: number, small = false): Seat {
     const aside = Math.abs((chair % COLS) - (COLS - 1) / 2) > 2;
     return small && aside ? away(chair) : rows(chair);
   }
+  // Nobody moves for the talk. The lights do.
+  if (room === "talk") return rows(chair);
   if (room === "ring" && place < RING) {
     const angle = (place / RING) * Math.PI * 2 + Math.PI / 2;
     const x = Math.cos(angle) * RING_RADIUS;
@@ -95,6 +97,7 @@ export function between(from: Seat, to: Seat, progress: number, chair: number) {
     z: mix(from.z, to.z),
     yaw: from.yaw + turn * t,
     size: mix(from.size, to.size),
-    lift: Math.sin(t * Math.PI) * 0.5,
+    // Only a chair that is going somewhere leaves the floor.
+    lift: from.x === to.x && from.z === to.z ? 0 : Math.sin(t * Math.PI) * 0.5,
   };
 }
