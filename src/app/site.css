@@ -1314,9 +1314,170 @@ html:not(:has(.hf-admin)) .font-accent {
   padding-block: clamp(2rem, 4vw, 3.5rem);
   border-top: 1px solid color-mix(in srgb, var(--plum) 14%, transparent);
 }
-.roles-none .seats {
-  max-width: 50rem;
+.roles-none .seats,
+.roles-none .taken-seats-wrap {
+  max-width: 44rem;
   flex: 1 1 20rem;
+}
+
+/* Interactive "Every seat is taken." chair row */
+.taken-seats-wrap {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.75rem;
+  touch-action: pan-y;
+}
+.taken-seats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(0.45rem, 1.4vw, 1rem);
+  align-items: end;
+}
+.taken-chair {
+  --tk-back: var(--blush);
+  --tk-arm: #e6bfd0;
+  --tk-front: #cf9fb4;
+  --tk-cushion: #fff0f5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 0.75rem;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  transform-origin: 50% 92%;
+  transition: transform 0.38s var(--step);
+}
+.taken-chair[data-taken-tone="apricot"] {
+  --tk-back: var(--apricot);
+  --tk-arm: #ea9869;
+  --tk-front: #d47f50;
+  --tk-cushion: #ffd0b5;
+}
+.taken-chair[data-taken-tone="berry"] {
+  --tk-back: #a83a70;
+  --tk-arm: #8c2458;
+  --tk-front: #6e1843;
+  --tk-cushion: #f4cbe0;
+}
+.taken-chair[data-taken-tone="paper"] {
+  --tk-back: #f5ebf0;
+  --tk-arm: #dfd0d7;
+  --tk-front: #c7b4bd;
+  --tk-cushion: #ffffff;
+}
+.taken-chair[data-surprise][data-active] {
+  --tk-back: var(--citron);
+  --tk-arm: #c3d93a;
+  --tk-front: #a9bf26;
+  --tk-cushion: #ecfc8f;
+}
+.taken-chair svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.taken-body {
+  transform-origin: 50% 92%;
+  animation: taken-idle 4.2s ease-in-out infinite;
+  animation-delay: calc(var(--t-i, 0) * -0.65s);
+}
+.taken-back {
+  fill: var(--tk-back);
+  transition: fill 0.22s ease;
+}
+.taken-arm {
+  fill: var(--tk-arm);
+  transition: fill 0.22s ease;
+}
+.taken-front {
+  fill: var(--tk-front);
+  transition: fill 0.22s ease;
+}
+.taken-cushion {
+  fill: var(--tk-cushion);
+  transform-origin: 50% 100%;
+  transform-box: fill-box;
+  transition:
+    fill 0.22s ease,
+    transform 0.5s cubic-bezier(0.3, 1.85, 0.5, 1);
+}
+.taken-shadow {
+  fill: color-mix(in srgb, var(--plum) 12%, transparent);
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+  transition: transform 0.35s var(--step), opacity 0.35s ease;
+}
+.taken-chair[data-nudge="left"] {
+  transform: translateX(-4px) rotate(-3deg);
+}
+.taken-chair[data-nudge="right"] {
+  transform: translateX(4px) rotate(3deg);
+}
+.taken-chair[data-active] {
+  transform: translateY(-0.55rem);
+  z-index: 2;
+}
+.taken-chair[data-active] .taken-body {
+  animation: taken-wiggle 0.55s var(--step);
+}
+.taken-chair[data-active] .taken-cushion {
+  transform: scale(1.06, 0.76);
+}
+.taken-chair[data-active] .taken-shadow {
+  transform: scale(0.78, 0.85);
+  opacity: 0.55;
+}
+.taken-chair:focus-visible {
+  outline: 3px solid var(--berry);
+  outline-offset: 4px;
+}
+.taken-word {
+  display: inline-block;
+  border-radius: 0.22em;
+  transition:
+    transform 0.38s cubic-bezier(0.3, 1.6, 0.5, 1),
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+.taken-word[data-hop] {
+  color: var(--berry);
+  transform: translateY(-0.18em) rotate(-2deg);
+}
+.taken-word[data-wink] {
+  background: var(--citron);
+  color: var(--plum);
+  padding-inline: 0.14em;
+  margin-inline: -0.14em;
+  transform: translateY(0.08em) scale(1.06, 0.94);
+}
+@keyframes taken-idle {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-2.5px) rotate(0.6deg);
+  }
+}
+@keyframes taken-wiggle {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(-6deg) scale(1.05, 0.94);
+  }
+  55% {
+    transform: rotate(5deg) scale(0.98, 1.04);
+  }
+  80% {
+    transform: rotate(-2deg) scale(1.02, 0.98);
+  }
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
 }
 .roles-none-copy {
   max-width: 34rem;
@@ -3459,6 +3620,11 @@ html:not(:has(.hf-admin)) .font-accent {
     transform: none !important;
     transition: none;
   }
+  .taken-chair,
+  .taken-body,
+  .taken-cushion,
+  .taken-shadow,
+  .taken-word,
   .seat-chair,
   .seat-back,
   .seat-arm,

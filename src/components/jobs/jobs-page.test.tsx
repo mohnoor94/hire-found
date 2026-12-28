@@ -281,7 +281,29 @@ describe("Phase 4 Jobs page", () => {
 
     expect(container.textContent).toContain("Every seat is taken.");
     expect(container.textContent).toContain("Follow me on LinkedIn");
-    expect(container.textContent).toContain("Send a quick note on WhatsApp");
+    expect(container.textContent).not.toContain("Send a quick note on WhatsApp");
+    const takenChairs = Array.from(
+      container.querySelectorAll<HTMLButtonElement>(".taken-chair"),
+    );
+    expect(takenChairs.length).toBe(5);
+    expect(container.querySelector(".taken-tag")).toBeNull();
+    expect(container.querySelector(".taken-hint")).toBeNull();
+
+    await act(async () => {
+      takenChairs[0]!.click();
+    });
+    expect(takenChairs[0]!.hasAttribute("data-active")).toBe(true);
+    expect(container.querySelector(".taken-word[data-hop]")?.textContent).toBe(
+      "Every",
+    );
+
+    await act(async () => {
+      takenChairs[4]!.click();
+    });
+    expect(takenChairs[4]!.hasAttribute("data-active")).toBe(true);
+    expect(container.querySelector(".taken-word[data-wink]")?.textContent).toBe(
+      "seat",
+    );
   });
 
   it("shows error state and retries", async () => {

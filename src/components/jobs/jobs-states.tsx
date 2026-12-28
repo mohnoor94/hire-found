@@ -1,9 +1,13 @@
 "use client";
 
+import { Fragment, useState } from "react";
 import Link from "next/link";
-import { LINKEDIN, whatsApp } from "@/components/site/links";
+import { LINKEDIN } from "@/components/site/links";
 import { Seats } from "@/components/site/seats";
+import { TakenSeats } from "@/components/jobs/taken-seats";
 import { withBasePath } from "@/lib/base-path";
+
+const TAKEN_WORDS = ["Every", "seat", "is", "taken."] as const;
 
 type JobsEmptyStateProps = {
   message: string;
@@ -15,12 +19,35 @@ export function JobsEmptyState({
   onClearFilters,
 }: JobsEmptyStateProps) {
   const isFiltered = Boolean(onClearFilters);
+  const [activeSeat, setActiveSeat] = useState<number | null>(null);
+  const animateHeadline = !isFiltered && message === "Every seat is taken.";
 
   return (
     <div className="roles-none">
-      <Seats scene="taken" />
+      {isFiltered ? (
+        <Seats scene="taken" />
+      ) : (
+        <TakenSeats onActiveChange={setActiveSeat} />
+      )}
       <div className="roles-none-copy">
-        <p className="lead">{message}</p>
+        {animateHeadline ? (
+          <p className="lead taken-headline">
+            {TAKEN_WORDS.map((word, idx) => (
+              <Fragment key={word}>
+                {idx > 0 ? " " : null}
+                <span
+                  className="taken-word"
+                  data-hop={activeSeat === idx ? "" : undefined}
+                  data-wink={activeSeat === 4 && idx === 1 ? "" : undefined}
+                >
+                  {word}
+                </span>
+              </Fragment>
+            ))}
+          </p>
+        ) : (
+          <p className="lead">{message}</p>
+        )}
         <p className="mt-2 text-muted">
           {isFiltered
             ? "Try a different search term or clear your filters to see every open seat."
@@ -32,26 +59,14 @@ export function JobsEmptyState({
               Clear filters
             </button>
           ) : (
-            <>
-              <a
-                className="link"
-                href={LINKEDIN}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Follow me on LinkedIn
-              </a>
-              <a
-                className="link"
-                href={whatsApp(
-                  "Hi Yasmin! I checked the open roles board and wanted to introduce myself for future roles.",
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Send a quick note on WhatsApp
-              </a>
-            </>
+            <a
+              className="link"
+              href={LINKEDIN}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Follow me on LinkedIn
+            </a>
           )}
         </div>
       </div>
