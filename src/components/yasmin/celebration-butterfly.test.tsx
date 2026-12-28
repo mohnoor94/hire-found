@@ -31,13 +31,16 @@ describe("CelebrationButterfly", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("renders butterflies and sparkles when show is true", async () => {
+  it("renders brand-palette chairs and sparks when show is true", async () => {
     await act(async () => {
       root.render(<CelebrationButterfly show={true} />);
     });
     const rootEl = container.querySelector(".celebration-butterflies-root");
     expect(rootEl).toBeTruthy();
     expect(container.querySelectorAll("svg").length).toBeGreaterThan(0);
+    expect(container.innerHTML).toContain("#dcf25a");
+    expect(container.innerHTML).not.toContain("#C4B5FD");
+    expect(container.innerHTML).not.toContain("linearGradient");
   });
 
   it("fires onComplete after timer expires", async () => {
@@ -51,7 +54,7 @@ describe("CelebrationButterfly", () => {
     expect(onComplete).not.toHaveBeenCalled();
 
     await act(async () => {
-      vi.advanceTimersByTime(2600);
+      vi.advanceTimersByTime(2300);
     });
 
     expect(onComplete).toHaveBeenCalled();

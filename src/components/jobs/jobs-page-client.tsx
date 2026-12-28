@@ -1,14 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Search, X } from "lucide-react";
 import {
-  DEMO_JOBS,
   fetchJobs,
   getCategories,
-  isDemoMode,
   type Job,
 } from "@/lib/jobs";
 import { useFocusRevalidate } from "@/hooks/use-focus-revalidate";
@@ -47,11 +44,10 @@ function matchesQuery(job: Job, query: string) {
 export function JobsPageClient() {
   const searchParams = useSearchParams();
   const slug = searchParams.get("id");
-  const demoMode = isDemoMode(searchParams);
 
-  const [liveJobs, setLiveJobs] = useState<Job[]>([]);
-  const [liveLoading, setLiveLoading] = useState(true);
-  const [liveError, setLiveError] = useState(false);
+  const [allJobs, setAllJobs] = useState<Job[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
   const [isRetrying, setIsRetrying] = useState(false);
   const [activeCategory, setActiveCategory] = useState("all");
@@ -59,10 +55,6 @@ export function JobsPageClient() {
   const [activeType, setActiveType] = useState("all");
   const [query, setQuery] = useState("");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-
-  const allJobs = demoMode ? DEMO_JOBS : liveJobs;
-  const loading = demoMode ? false : liveLoading;
-  const error = demoMode ? false : liveError;
 
   const isMountedRef = useRef(true);
   const allJobsRef = useRef(allJobs);
@@ -72,7 +64,6 @@ export function JobsPageClient() {
   }, [allJobs]);
 
   useEffect(() => {
-    if (demoMode) return;
     isMountedRef.current = true;
     let cancelled = false;
 
@@ -80,15 +71,15 @@ export function JobsPageClient() {
       try {
         const jobs = await fetchJobs({ bypassCache: retryKey > 0 });
         if (cancelled || !isMountedRef.current) return;
-        setLiveJobs(jobs);
-        setLiveError(false);
+        setAllJobs(jobs);
+        setError(false);
       } catch {
         if (cancelled || !isMountedRef.current) return;
-        setLiveJobs([]);
-        setLiveError(true);
+        setAllJobs([]);
+        setError(true);
       } finally {
         if (!cancelled && isMountedRef.current) {
-          setLiveLoading(false);
+          setLoading(false);
           setIsRetrying(false);
         }
       }
@@ -97,23 +88,22 @@ export function JobsPageClient() {
     return () => {
       cancelled = true;
     };
-  }, [demoMode, retryKey]);
+  }, [retryKey]);
 
   function handleRetry() {
     setIsRetrying(true);
-    setLiveError(false);
+    setError(false);
     recordRun();
     setRetryKey((key) => key + 1);
   }
 
   const { recordRun } = useFocusRevalidate(
     async () => {
-      if (demoMode) return;
       try {
         const jobs = await fetchJobs({ bypassCache: true });
         if (!isMountedRef.current) return;
-        setLiveJobs(jobs);
-        setLiveError(false);
+        setAllJobs(jobs);
+        setError(false);
       } catch {
         // Keep existing open roles rendered if tab focus background fetch fails.
         if (!isMountedRef.current) return;
@@ -122,7 +112,7 @@ export function JobsPageClient() {
         }
       }
     },
-    { cooldownMs: 60_000, enabled: !demoMode },
+    { cooldownMs: 60_000 },
   );
 
   // Sync SiteNav's data-ink/data-ground with the top plum or paper section on view switches.
@@ -133,12 +123,10 @@ export function JobsPageClient() {
       window.dispatchEvent(new Event("scroll"));
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [slug, loading, demoMode]);
+  }, [slug, loading]);
 
   const roleHref = (roleSlug: string) =>
-    demoMode
-      ? `/jobs/?id=${encodeURIComponent(roleSlug)}&demo=1`
-      : `/jobs/?id=${encodeURIComponent(roleSlug)}`;
+    `/jobs/?id=${encodeURIComponent(roleSlug)}`;
 
   const detailJob = slug
     ? loading
@@ -260,7 +248,6 @@ export function JobsPageClient() {
           <JobDetail
             job={detailJob}
             otherJobs={otherJobs}
-            demoMode={demoMode}
           />
         </div>
       );
@@ -289,7 +276,7 @@ export function JobsPageClient() {
             ) : null}
 
             {!loading && !error && detailJob === null ? (
-              <JobsNotFoundState backHref={demoMode ? "/jobs/?demo=1" : "/jobs/"} />
+              <JobsNotFoundState backHref="/jobs/" />
             ) : null}
           </div>
         </section>
@@ -317,12 +304,6 @@ export function JobsPageClient() {
                     <span className="jobs-count-dot" aria-hidden="true" />
                     {seatPillLabel}
                   </p>
-                ) : null}
-                {demoMode ? (
-                  <div className="jobs-demo-pill" role="status">
-                    <span>Preview mode: showing {DEMO_JOBS.length} sample open seats.</span>
-                    <Link href="/jobs/">Exit preview</Link>
-                  </div>
                 ) : null}
               </div>
 

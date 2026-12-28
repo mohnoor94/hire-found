@@ -9,6 +9,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   healthcare: "Healthcare",
   education: "Education",
   finance: "Finance",
+  hr: "HR",
   marketing: "Marketing",
   engineering: "Engineering",
   design: "Design",
@@ -46,13 +47,13 @@ export const ADMIN_CATEGORY_COLORS: Record<
   { bg: string; text: string }
 > = {
   hospitality: {
-    bg: "bg-butterfly-lavender/10",
-    text: "text-butterfly-lavender-dark",
+    bg: "bg-[#f6dbe4]",
+    text: "text-[#3d0a26]",
   },
-  tech: { bg: "bg-blue-50", text: "text-blue-700" },
-  fnb: { bg: "bg-amber-50", text: "text-amber-700" },
-  aviation: { bg: "bg-indigo-50", text: "text-indigo-700" },
-  other: { bg: "bg-gray-100", text: "text-gray-600" },
+  tech: { bg: "bg-[#f6dbe4]", text: "text-[#3d0a26]" },
+  fnb: { bg: "bg-[#ffb48a]/35", text: "text-[#3d0a26]" },
+  aviation: { bg: "bg-[#f6dbe4]", text: "text-[#8c2458]" },
+  other: { bg: "bg-[#f7eef2]", text: "text-[#6d4359]" },
 };
 
 export function adminCategoryColors(category: string | undefined) {

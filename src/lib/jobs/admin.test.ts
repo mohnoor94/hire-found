@@ -134,6 +134,30 @@ describe("admin job ops", () => {
     expect(payload.createdAt).toBe("SERVER_TS");
   });
 
+  it("createJob persists isActive: false when saving a draft", async () => {
+    vi.mocked(getDocs).mockResolvedValueOnce(makeSnapshot([]) as never);
+    vi.mocked(addDoc).mockResolvedValue({ id: "draft-id" } as never);
+
+    await createJob(
+      {
+        title: "Draft Role",
+        slug: "draft-role",
+        category: "tech",
+        location: "Amman, Jordan",
+        employmentType: "full-time",
+        isActive: false,
+      },
+      { db: mockDb },
+    );
+
+    const payload = vi.mocked(addDoc).mock.calls[0]![1] as Record<
+      string,
+      unknown
+    >;
+    expect(payload.isActive).toBe(false);
+    expect(payload.createdAt).toBe("SERVER_TS");
+  });
+
   it("updateJob writes updatedAt", async () => {
     vi.mocked(updateDoc).mockResolvedValue(undefined);
     await updateJob(

@@ -8,6 +8,8 @@ import { YasminOracleNote } from "./yasmin-oracle-note";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
+const EMOJI_PATTERN = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+
 describe("GreetingCard & YasminOracleNote", () => {
   let container: HTMLDivElement;
   let root: Root;
@@ -26,7 +28,7 @@ describe("GreetingCard & YasminOracleNote", () => {
     container.remove();
   });
 
-  it("renders personal greeting card with fallback avatar and serene oracle note", async () => {
+  it("renders Yasmin greeting with Arabic line, zero emojis, and zero em dashes", async () => {
     const user = {
       uid: "u-yasmin",
       displayName: "Yasmin Blasi",
@@ -39,57 +41,42 @@ describe("GreetingCard & YasminOracleNote", () => {
     });
 
     expect(container.textContent).toContain("Yasmin");
-    expect(container.textContent).toContain("💌");
-    expect(container.textContent).not.toContain("A Note for Yasmin");
-    expect(container.textContent).not.toContain("Daily Spark");
-
-    // Ensure buttons and executive footer are absent as requested
-    expect(container.textContent).not.toContain("Spark ✨");
-    expect(container.textContent).not.toContain("Draw another");
-    expect(container.textContent).not.toContain(
-      "Crafted with love · HireFound Executive Practice",
-    );
-
-    // Check no em dashes are rendered
+    expect(container.querySelector('[lang="ar"]')?.textContent).toContain("ياسمين");
+    expect(container.textContent).not.toMatch(EMOJI_PATTERN);
     expect(container.textContent).not.toContain("—");
     expect(container.textContent).not.toContain("&mdash;");
   });
 
-  it("renders user photo when photoURL is provided", async () => {
+  it("always greets Yasmin regardless of Google account metadata", async () => {
     const user = {
-      uid: "u-yasmin",
-      displayName: "Yasmin Blasi",
-      email: "yasmin@hirefound.com",
-      photoURL: "https://example.com/yasmin.jpg",
+      uid: "u-someone-else",
+      displayName: "Noor Test",
+      email: "other@example.com",
+      photoURL: "https://example.com/other.jpg",
     };
 
     await act(async () => {
       root.render(<GreetingCard user={user as unknown as User} />);
     });
 
-    const img = container.querySelector("img");
-    expect(img).toBeTruthy();
-    expect(img?.getAttribute("src")).toBe("https://example.com/yasmin.jpg");
+    expect(container.textContent).toContain("Yasmin");
+    expect(container.textContent).not.toContain("Noor");
   });
 
-  it("renders custom initial affirmation in YasminOracleNote cleanly with inline 💌", async () => {
+  it("renders custom initial affirmation cleanly without emojis", async () => {
     await act(async () => {
       root.render(
-        <YasminOracleNote initialAffirmation="Initial affirmation for Yasmin 🌸" />,
+        <YasminOracleNote initialAffirmation="Two chairs and one honest talk." />,
       );
     });
 
-    expect(container.textContent).toContain("💌");
-    expect(container.textContent).toContain("Initial affirmation for Yasmin 🌸");
-    expect(container.textContent).not.toContain("A Note for Yasmin");
-    expect(container.textContent).not.toContain("Daily Spark");
-    expect(container.textContent).not.toContain("Draw another");
-    expect(container.textContent).not.toContain(
-      "Crafted with love · HireFound Executive Practice",
-    );
+    expect(container.textContent).toContain("Two chairs and one honest talk.");
+    expect(container.textContent).toContain("Next note");
+    expect(container.textContent).not.toMatch(EMOJI_PATTERN);
+    expect(container.textContent).not.toContain("—");
   });
 
-  it("renders active jobs count in editorial masthead pulse badge", async () => {
+  it("renders live active seat count and draft summary", async () => {
     const user = {
       uid: "u-yasmin",
       displayName: "Yasmin Blasi",
@@ -98,19 +85,25 @@ describe("GreetingCard & YasminOracleNote", () => {
     };
 
     await act(async () => {
-      root.render(<GreetingCard user={user as unknown as User} activeJobsCount={3} />);
+      root.render(
+        <GreetingCard
+          user={user as unknown as User}
+          activeJobsCount={3}
+          totalJobsCount={4}
+        />,
+      );
     });
 
-    expect(container.textContent).toContain("3 roles active · In flow");
-    expect(container.textContent).toContain("Yasmin's Studio");
+    expect(container.textContent).toContain("3 seats open on /jobs");
+    expect(container.textContent).toContain("1 waiting backstage");
     expect(container.textContent).not.toContain("—");
   });
 
-  it("allows refreshing affirmation via refresh button in YasminOracleNote", async () => {
+  it("allows refreshing the craft note via the button in YasminOracleNote", async () => {
     vi.useFakeTimers();
     await act(async () => {
       root.render(
-        <YasminOracleNote initialAffirmation="Initial affirmation for Yasmin 🌸" />,
+        <YasminOracleNote initialAffirmation="Initial note for Yasmin." />,
       );
     });
 
@@ -127,9 +120,9 @@ describe("GreetingCard & YasminOracleNote", () => {
       vi.advanceTimersByTime(200);
     });
 
-    expect(container.textContent).toContain("💌");
-    expect(container.textContent).not.toContain("A Note for Yasmin");
+    expect(container.textContent).toContain("Next note");
     expect(container.textContent).not.toContain("—");
+    expect(container.textContent).not.toMatch(EMOJI_PATTERN);
     vi.useRealTimers();
   });
 });

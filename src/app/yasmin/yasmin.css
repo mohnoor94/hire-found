@@ -1,236 +1,699 @@
-/* Yasmin Space - Yasmin's Studio Styles & Motion Design */
+/* Yasmin's Space - Flat "Take a seat." Director's Room */
 
-/* Butterfly pulse: gentle breathing scale and opacity animation */
-@keyframes butterfly-pulse {
-  0%, 100% {
-    transform: scale(1);
-    opacity: 0.94;
-  }
-  50% {
-    transform: scale(1.05);
-    opacity: 1;
+.hf-admin,
+body:has(.hf-admin) {
+  --ys-plum: #3d0a26;
+  --ys-plum-soft: #4d1031;
+  --ys-plum-line: rgba(255, 250, 251, 0.14);
+  --ys-berry: #8c2458;
+  --ys-apricot: #ffb48a;
+  --ys-blush: #f6dbe4;
+  --ys-citron: #dcf25a;
+  --ys-paper: #fffafb;
+  --ys-surface: #ffffff;
+  --ys-draft: #f7eef2;
+  --ys-line: #ead8e0;
+  --ys-control: #cfb5c2;
+  --ys-muted: #6d4359;
+  --ys-muted-blush: #583045;
+  --ys-danger: #b4233c;
+  --ys-step: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Override shared Tailwind & shadcn theme tokens inside /yasmin and its portals */
+  --font-sans: var(--font-familjen), var(--font-rubik), system-ui, sans-serif;
+  --font-accent: var(--font-familjen), var(--font-rubik), system-ui, sans-serif;
+  --font-heading: var(--font-familjen), var(--font-rubik), system-ui, sans-serif;
+  --font-dm-serif: var(--font-familjen);
+  --font-inter: var(--font-familjen);
+  --font-noto-arabic: var(--font-rubik);
+
+  --background: #fffafb;
+  --foreground: #3d0a26;
+  --card: #ffffff;
+  --card-foreground: #3d0a26;
+  --popover: #fffafb;
+  --popover-foreground: #3d0a26;
+  --primary: #3d0a26;
+  --primary-foreground: #fffafb;
+  --secondary: #f6dbe4;
+  --secondary-foreground: #3d0a26;
+  --accent: #f6dbe4;
+  --accent-foreground: #3d0a26;
+  --muted: #6d4359;
+  --muted-foreground: #6d4359;
+  --border: #ead8e0;
+  --input: #cfb5c2;
+  --ring: #3d0a26;
+  --destructive: #b4233c;
+
+  --hf-warm: #fffafb;
+  --hf-warm-dark: #f6dbe4;
+  --hf-text-main: #3d0a26;
+  --hf-primary-light: #8c2458;
+  --hf-primary-dark: #2a0619;
+
+  font-family: var(--font-familjen), var(--font-rubik), system-ui, sans-serif;
+}
+
+.hf-admin [lang="ar"],
+.hf-admin [dir="rtl"],
+body:has(.hf-admin) [lang="ar"],
+body:has(.hf-admin) [dir="rtl"] {
+  font-family: var(--font-rubik), var(--font-familjen), system-ui, sans-serif;
+  letter-spacing: 0;
+}
+
+.hf-admin ::selection {
+  background: var(--ys-citron);
+  color: var(--ys-plum);
+}
+
+/* Override global hirefound.css button scale so studio buttons keep crisp press rules */
+.hf-admin .ys-no-scale:active {
+  transform: none !important;
+}
+
+/* === Top Navigation Bar (flat, opaque) === */
+.ys-nav {
+  background-color: var(--ys-plum);
+  border-bottom: 1px solid var(--ys-plum-line);
+  color: var(--ys-paper);
+}
+
+/* === Primary Surfaces === */
+.ys-stage {
+  background-color: var(--ys-plum);
+  color: var(--ys-paper);
+}
+
+.ys-sheet {
+  position: relative;
+  z-index: 2;
+  background-color: var(--ys-paper);
+  color: var(--ys-plum);
+  border-top-left-radius: clamp(1.75rem, 3vw, 3rem);
+  border-top-right-radius: clamp(1.75rem, 3vw, 3rem);
+}
+
+/* === Brand Buttons === */
+.ys-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 9999px;
+  background-color: var(--ys-citron);
+  color: var(--ys-plum);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ys-step);
+}
+.ys-btn:hover {
+  background-color: var(--ys-paper);
+  color: var(--ys-plum);
+}
+.ys-btn:active {
+  transform: scale(0.97);
+}
+.ys-btn:focus-visible {
+  outline: 2px solid var(--ys-citron);
+  outline-offset: 3px;
+}
+.ys-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ys-btn-on-light:hover {
+  background-color: var(--ys-plum);
+  color: var(--ys-paper);
+}
+.ys-btn-on-light:focus-visible {
+  outline-color: var(--ys-plum);
+}
+
+.ys-btn-plum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 9999px;
+  background-color: var(--ys-plum);
+  color: var(--ys-paper);
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ys-step);
+}
+.ys-btn-plum:hover {
+  background-color: var(--ys-berry);
+}
+.ys-btn-plum:active {
+  transform: scale(0.97);
+}
+.ys-btn-plum:focus-visible {
+  outline: 2px solid var(--ys-plum);
+  outline-offset: 2px;
+}
+.ys-btn-plum:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ys-btn-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 9999px;
+  border: 1px solid var(--ys-control);
+  background-color: var(--ys-surface);
+  color: var(--ys-plum);
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    transform 160ms var(--ys-step);
+}
+.ys-btn-quiet:hover {
+  background-color: var(--ys-blush);
+  border-color: var(--ys-plum);
+}
+.ys-btn-quiet:active {
+  transform: scale(0.97);
+}
+.ys-btn-quiet:focus-visible {
+  outline: 2px solid var(--ys-plum);
+  outline-offset: 2px;
+}
+.ys-btn-quiet:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ys-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-decoration: underline;
+  text-decoration-color: var(--ys-citron);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+  cursor: pointer;
+  transition:
+    text-decoration-thickness 160ms ease,
+    text-underline-offset 160ms ease;
+}
+.ys-link:hover {
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.22em;
+}
+.ys-link:focus-visible {
+  outline: 2px solid var(--ys-citron);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.ys-link-on-light {
+  text-decoration-color: var(--ys-berry);
+  color: var(--ys-plum);
+}
+.ys-link-on-light:focus-visible {
+  outline-color: var(--ys-plum);
+}
+
+/* === Note Card (flat tonal, zero tilt, zero emoji) === */
+.ys-note {
+  background-color: var(--ys-plum-soft);
+  color: var(--ys-paper);
+  border: 1px solid var(--ys-plum-line);
+  border-radius: 1rem;
+}
+
+/* === Interactive 3D Director's Room === */
+.ys-room-stage {
+  position: relative;
+  width: 100%;
+  min-height: 20rem;
+  height: 22rem;
+  border-radius: 1.5rem;
+  background-color: #31071e;
+  overflow: hidden;
+  border: 1px solid var(--ys-plum-line);
+}
+
+@media (min-width: 640px) {
+  .ys-room-stage {
+    height: 25rem;
   }
 }
 
-.butterfly-pulse {
-  animation: butterfly-pulse 3.6s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-/* Sparkle twinkle: subtle rotation and scale for spark buttons */
-@keyframes sparkle-twinkle {
-  0%, 100% {
-    transform: scale(1) rotate(0deg);
-    opacity: 0.85;
-  }
-  50% {
-    transform: scale(1.12) rotate(15deg);
-    opacity: 1;
+@media (min-width: 1024px) {
+  .ys-room-stage {
+    height: 28rem;
   }
 }
 
-.sparkle-twinkle {
-  animation: sparkle-twinkle 2.8s ease-in-out infinite;
-  will-change: transform, opacity;
+.ys-room-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
-/* Particle float: gentle floating upward */
-@keyframes particle-float {
+/* Floating tooltip on hovered 3D chair (shadow allowed on floating overlays) */
+.ys-room-tip {
+  pointer-events: none;
+  position: absolute;
+  z-index: 10;
+  max-width: 15rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background-color: var(--ys-paper);
+  color: var(--ys-plum);
+  transform: translate(-50%, calc(-100% - 14px));
+  box-shadow: 0 10px 28px rgba(18, 2, 11, 0.32);
+  border: 1px solid var(--ys-line);
+}
+
+.ys-formation-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background-color: var(--ys-plum-soft);
+  border: 1px solid var(--ys-plum-line);
+}
+
+.ys-formation-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  border-radius: 9999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ys-blush);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.ys-formation-btn:hover {
+  color: var(--ys-paper);
+}
+.ys-formation-btn[aria-pressed="true"] {
+  background-color: var(--ys-citron);
+  color: var(--ys-plum);
+}
+.ys-formation-btn:focus-visible {
+  outline: 2px solid var(--ys-citron);
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  .ys-formation-btn {
+    min-height: 2.75rem;
+    padding: 0 0.85rem;
+  }
+}
+
+/* === 4-cell Divided Room Summary Strip === */
+.ys-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-bottom: 1px solid var(--ys-line);
+}
+
+@media (min-width: 768px) {
+  .ys-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ys-strip-cell {
+  padding: 1.25rem 0;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .ys-strip-cell:nth-child(even) {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--ys-line);
+  }
+  .ys-strip-cell:nth-child(odd) {
+    padding-right: 1rem;
+  }
+  .ys-strip-cell:nth-child(n + 3) {
+    border-top: 1px solid var(--ys-line);
+  }
+}
+
+@media (min-width: 768px) {
+  .ys-strip-cell {
+    padding: 1.35rem 1.5rem;
+  }
+  .ys-strip-cell:first-child {
+    padding-left: 0;
+  }
+  .ys-strip-cell:last-child {
+    padding-right: 0;
+  }
+  .ys-strip-cell + .ys-strip-cell {
+    border-left: 1px solid var(--ys-line);
+  }
+}
+
+/* === Editorial Underline Search === */
+.ys-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-bottom: 1.5px solid var(--ys-control);
+  transition: border-color 140ms ease;
+}
+.ys-search-wrap:focus-within {
+  border-bottom-color: var(--ys-plum);
+}
+
+/* === Seat Cards: 3 Semantic Flat Surface States === */
+.ys-seat-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 1.25rem;
+  padding: 1.35rem;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+@media (min-width: 640px) {
+  .ys-seat-card {
+    padding: 1.5rem;
+  }
+}
+
+.ys-seat-card[data-state="spotlight"] {
+  background-color: var(--ys-plum);
+  color: var(--ys-paper);
+  border: 1px solid var(--ys-plum);
+}
+
+.ys-seat-card[data-state="live"] {
+  background-color: var(--ys-surface);
+  color: var(--ys-plum);
+  border: 1px solid var(--ys-line);
+}
+@media (hover: hover) and (pointer: fine) {
+  .ys-seat-card[data-state="live"]:hover {
+    background-color: #fdf5f8;
+    border-color: var(--ys-control);
+  }
+}
+
+.ys-seat-card[data-state="draft"] {
+  background-color: var(--ys-draft);
+  color: var(--ys-muted);
+  border: 1px dashed #c9a8b8;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ys-seat-card[data-state="draft"]:hover {
+    border-color: var(--ys-berry);
+  }
+}
+
+.ys-seat-card[data-highlighted="true"][data-state="live"] {
+  border-color: var(--ys-berry);
+  background-color: #fdf5f8;
+}
+.ys-seat-card[data-highlighted="true"][data-state="draft"] {
+  border-color: var(--ys-plum);
+}
+
+/* Flat chair emblem (SVG uses current palette variables) */
+.ys-mini-chair {
+  display: block;
+  flex: none;
+}
+.ys-mini-chair-back {
+  fill: var(--chair-back, var(--ys-citron));
+}
+.ys-mini-chair-front {
+  fill: var(--chair-front, #a8bf2f);
+}
+.ys-mini-chair-seat {
+  fill: var(--chair-seat, #e9f985);
+}
+.ys-mini-chair-arm {
+  fill: var(--chair-arm, #c4db40);
+}
+
+/* === Auth Door Stage === */
+.ys-auth-stage {
+  min-height: 100dvh;
+  background-color: var(--ys-plum);
+  color: var(--ys-paper);
+}
+
+.ys-auth-stage-visual {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  max-width: 28rem;
+  border-bottom: 1.5px solid var(--ys-plum-line);
+  overflow: hidden;
+}
+
+.ys-auth-disc {
+  position: absolute;
+  left: 50%;
+  bottom: -24%;
+  width: 92%;
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background-color: var(--ys-apricot);
+}
+
+/* === Seat Live Preview (Job Editor) === */
+.ys-preview-canvas {
+  font-family: var(--font-familjen), var(--font-rubik), system-ui, sans-serif;
+}
+
+.ys-preview-poster {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 16.5rem;
+  justify-content: space-between;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.ys-preview-poster[data-tone="featured"] {
+  background-color: var(--ys-plum);
+  color: var(--ys-paper);
+}
+.ys-preview-poster[data-tone="blush"] {
+  background-color: var(--ys-blush);
+  color: var(--ys-plum);
+}
+.ys-preview-poster[data-tone="apricot"] {
+  background-color: var(--ys-apricot);
+  color: var(--ys-plum);
+}
+
+.ys-preview-poster-kicker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.ys-preview-poster-badge {
+  border-radius: 9999px;
+  padding: 0.15rem 0.55rem;
+  background-color: var(--ys-plum);
+  color: var(--ys-paper);
+  font-size: 0.6875rem;
+  font-weight: 600;
+}
+.ys-preview-poster[data-tone="featured"] .ys-preview-poster-badge {
+  background-color: var(--ys-citron);
+  color: var(--ys-plum);
+}
+
+.ys-preview-poster-lang {
+  border-radius: 9999px;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background-color: color-mix(in srgb, currentColor 12%, transparent);
+}
+
+.ys-preview-poster-chair {
+  --chair-back: var(--ys-berry);
+  --chair-seat: #a83a70;
+  --chair-front: var(--ys-plum);
+  --chair-arm: #6e1a44;
+}
+.ys-preview-poster[data-tone="featured"] .ys-preview-poster-chair {
+  --chair-back: var(--ys-citron);
+  --chair-seat: #eaf985;
+  --chair-front: #a0b42c;
+  --chair-arm: #c4db40;
+}
+
+.ys-preview-room {
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background-color: var(--ys-plum);
+  color: var(--ys-paper);
+  border: 1px solid var(--ys-line);
+}
+
+.ys-preview-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.ys-preview-cta[data-primary="true"] {
+  background-color: var(--ys-citron);
+  color: var(--ys-plum);
+}
+.ys-preview-cta[data-primary="false"] {
+  background-color: rgba(255, 250, 251, 0.14);
+  color: var(--ys-paper);
+}
+
+/* === Brand Seat-Arrival Celebration (Citron / Apricot / Blush / Berry) === */
+@keyframes ys-celebrate-rise-a {
   0% {
-    transform: translateY(0px) scale(0.85);
-    opacity: 0;
-  }
-  25% {
-    opacity: 0.85;
-  }
-  75% {
-    opacity: 0.7;
-  }
-  100% {
-    transform: translateY(-20px) scale(1.1);
-    opacity: 0;
-  }
-}
-
-.particle-float {
-  animation: particle-float 2.4s cubic-bezier(0.23, 1, 0.32, 1) infinite;
-  will-change: transform, opacity;
-}
-
-/* Wing flutter for celebratory butterflies */
-@keyframes celebration-wing-flutter-left-kf {
-  0%, 100% {
-    transform: perspective(220px) rotateY(0deg) skewY(0deg);
-  }
-  50% {
-    transform: perspective(220px) rotateY(64deg) skewY(-6deg);
-  }
-}
-
-@keyframes celebration-wing-flutter-right-kf {
-  0%, 100% {
-    transform: perspective(220px) rotateY(0deg) skewY(0deg);
-  }
-  50% {
-    transform: perspective(220px) rotateY(-64deg) skewY(6deg);
-  }
-}
-
-.celebration-wing-flutter-left {
-  animation: celebration-wing-flutter-left-kf 0.24s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-.celebration-wing-flutter-right {
-  animation: celebration-wing-flutter-right-kf 0.24s ease-in-out infinite alternate;
-  will-change: transform;
-}
-
-/* Flight paths drifting upward and dissolving gracefully */
-@keyframes celebration-flight-1-kf {
-  0% {
-    transform: translate(0, 40px) scale(0.65) rotate(-10deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-    transform: translate(-20px, -70px) scale(0.9) rotate(-14deg);
-  }
-  45% {
-    transform: translate(-50px, -220px) scale(1.05) rotate(-8deg);
-  }
-  75% {
-    opacity: 0.95;
-    transform: translate(-30px, -380px) scale(1.02) rotate(-16deg);
-  }
-  100% {
-    transform: translate(-65px, -520px) scale(1.1) rotate(-18deg);
-    opacity: 0;
-  }
-}
-
-@keyframes celebration-flight-2-kf {
-  0% {
-    transform: translate(0, 40px) scale(0.7) rotate(8deg);
-    opacity: 0;
-  }
-  15% {
-    opacity: 1;
-    transform: translate(25px, -80px) scale(0.95) rotate(12deg);
-  }
-  50% {
-    transform: translate(55px, -240px) scale(1.08) rotate(6deg);
-  }
-  75% {
-    opacity: 0.95;
-    transform: translate(30px, -400px) scale(1.06) rotate(14deg);
-  }
-  100% {
-    transform: translate(70px, -540px) scale(1.15) rotate(10deg);
-    opacity: 0;
-  }
-}
-
-@keyframes celebration-flight-3-kf {
-  0% {
-    transform: translate(0, 40px) scale(0.6) rotate(14deg);
-    opacity: 0;
-  }
-  18% {
-    opacity: 1;
-    transform: translate(25px, -65px) scale(0.85) rotate(18deg);
-  }
-  45% {
-    transform: translate(50px, -200px) scale(1.02) rotate(10deg);
-  }
-  75% {
-    opacity: 0.9;
-    transform: translate(35px, -360px) scale(1) rotate(16deg);
-  }
-  100% {
-    transform: translate(75px, -490px) scale(1.06) rotate(20deg);
-    opacity: 0;
-  }
-}
-
-@keyframes celebration-flight-4-kf {
-  0% {
-    transform: translate(0, 40px) scale(0.65) rotate(-6deg);
+    transform: translate(0, 36px) scale(0.7) rotate(-8deg);
     opacity: 0;
   }
   16% {
     opacity: 1;
-    transform: translate(-15px, -75px) scale(0.9) rotate(-10deg);
+    transform: translate(-18px, -70px) scale(1) rotate(-10deg);
   }
-  50% {
-    transform: translate(-40px, -230px) scale(1.06) rotate(-4deg);
-  }
-  75% {
-    opacity: 0.95;
-    transform: translate(-15px, -390px) scale(1.04) rotate(-12deg);
+  70% {
+    opacity: 0.9;
+    transform: translate(-38px, -290px) scale(1.04) rotate(6deg);
   }
   100% {
-    transform: translate(-50px, -530px) scale(1.12) rotate(-8deg);
+    transform: translate(-56px, -430px) scale(0.95) rotate(-4deg);
     opacity: 0;
   }
 }
 
-.celebration-fly-1 {
-  animation: celebration-flight-1-kf 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  will-change: transform, opacity;
-}
-
-.celebration-fly-2 {
-  animation: celebration-flight-2-kf 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  will-change: transform, opacity;
-}
-
-.celebration-fly-3 {
-  animation: celebration-flight-3-kf 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  will-change: transform, opacity;
-}
-
-.celebration-fly-4 {
-  animation: celebration-flight-4-kf 2.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-  will-change: transform, opacity;
-}
-
-/* Sparkle burst keyframes */
-@keyframes celebration-sparkle-burst-kf {
+@keyframes ys-celebrate-rise-b {
   0% {
-    transform: scale(0.95) rotate(0deg);
+    transform: translate(0, 36px) scale(0.7) rotate(8deg);
     opacity: 0;
   }
-  25% {
-    transform: scale(1) rotate(45deg);
-    opacity: 0.95;
+  18% {
+    opacity: 1;
+    transform: translate(22px, -85px) scale(1.02) rotate(10deg);
   }
-  65% {
-    transform: scale(0.9) rotate(90deg);
-    opacity: 0.8;
+  72% {
+    opacity: 0.9;
+    transform: translate(44px, -310px) scale(1.05) rotate(-6deg);
   }
   100% {
-    transform: scale(0.95) rotate(135deg);
+    transform: translate(62px, -450px) scale(0.96) rotate(4deg);
     opacity: 0;
   }
 }
 
-.celebration-sparkle-item {
-  animation-name: celebration-sparkle-burst-kf;
+@keyframes ys-celebrate-spark {
+  0% {
+    transform: scale(0.6) rotate(0deg);
+    opacity: 0;
+  }
+  28% {
+    transform: scale(1) rotate(45deg);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(0.9) rotate(90deg);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(0.5) rotate(135deg);
+    opacity: 0;
+  }
+}
+
+.ys-celebrate-rise-a {
+  animation: ys-celebrate-rise-a 2.2s var(--ys-step) forwards;
+}
+.ys-celebrate-rise-b {
+  animation: ys-celebrate-rise-b 2.2s var(--ys-step) forwards;
+}
+.ys-celebrate-spark {
+  animation-name: ys-celebrate-spark;
   animation-timing-function: ease-in-out;
   animation-fill-mode: forwards;
-  will-change: transform, opacity;
 }
 
-/* Accessibility: prefers-reduced-motion safely turns off transforms and loops */
 @media (prefers-reduced-motion: reduce) {
   .celebration-butterflies-root {
     display: none !important;
   }
-  .butterfly-pulse,
-  .sparkle-twinkle,
-  .particle-float {
-    animation: none !important;
+  .ys-btn,
+  .ys-btn-plum,
+  .ys-btn-quiet,
+  .ys-link,
+  .ys-seat-card,
+  .ys-formation-btn {
     transition: none !important;
     transform: none !important;
   }

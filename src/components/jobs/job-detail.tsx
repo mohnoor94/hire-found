@@ -21,7 +21,6 @@ import { MiniChair } from "@/components/jobs/job-card";
 type JobDetailProps = {
   job: Job;
   otherJobs?: Job[];
-  demoMode?: boolean;
 };
 
 type DescLang = "en" | "ar" | "both";
@@ -37,17 +36,14 @@ declare global {
 export function JobDetail({
   job,
   otherJobs = [],
-  demoMode = false,
 }: JobDetailProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const { open: openBooking } = useBookingModal();
   const [copied, setCopied] = useState(false);
   const [descLang, setDescLang] = useState<DescLang>("en");
-  const backHref = demoMode ? "/jobs/?demo=1" : "/jobs/";
+  const backHref = "/jobs/";
   const roleHref = (slug: string) =>
-    demoMode
-      ? `/jobs/?id=${encodeURIComponent(slug)}&demo=1`
-      : `/jobs/?id=${encodeURIComponent(slug)}`;
+    `/jobs/?id=${encodeURIComponent(slug)}`;
 
   const [jobUrl, setJobUrl] = useState(
     withBasePath(`/jobs/?id=${job.slug || ""}`),
@@ -236,15 +232,6 @@ export function JobDetail({
               <ArrowLeft className="size-4" aria-hidden="true" />
               <span>All jobs</span>
             </Link>
-
-            {demoMode ? (
-              <div className="jobs-demo-pill" role="status">
-                <span>Previewing sample seat</span>
-                <Link href={`/jobs/?id=${encodeURIComponent(job.slug)}`}>
-                  Exit preview
-                </Link>
-              </div>
-            ) : null}
           </div>
 
           <div className="job-stage-grid">

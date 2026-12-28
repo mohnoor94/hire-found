@@ -38,6 +38,7 @@ export {
 } from "./validation";
 export {
   filterJobs,
+  type ChannelFilter,
   type FilterableJob,
   type JobFilters,
 } from "./filters";
@@ -61,4 +62,3 @@ export {
   resolveApplyChannels,
   type ResolvedApplyChannels,
 } from "./display";
-export { DEMO_JOBS, isDemoMode } from "./demo-jobs";

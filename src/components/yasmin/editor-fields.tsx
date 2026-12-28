@@ -4,19 +4,19 @@ import { formatCategoryLabel, formatOptionLabel } from "@/lib/yasmin/labels";
 import { cn } from "@/lib/utils";
 
 export const editorControlClass =
-  "h-12 w-full scroll-mb-32 rounded-full border border-primary/25 bg-card px-5 text-base text-text-main placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-warm-dark disabled:text-muted";
+  "h-11 w-full scroll-mb-32 rounded-xl border border-[#cfb5c2] bg-white px-4 text-[15px] text-[#3d0a26] placeholder:text-[#6d4359] transition-colors hover:border-[#3d0a26]/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26] disabled:cursor-not-allowed disabled:bg-[#f7eef2] disabled:text-[#6d4359]";
 
 export const editorTextareaClass =
-  "min-h-36 w-full max-w-full min-w-0 scroll-mb-32 resize-y overflow-x-hidden break-words rounded-2xl border border-primary/25 bg-card px-5 py-3 text-base text-text-main placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+  "min-h-32 w-full max-w-full min-w-0 scroll-mb-32 resize-y overflow-x-hidden break-words rounded-xl border border-[#cfb5c2] bg-white px-4 py-3 text-[15px] text-[#3d0a26] placeholder:text-[#6d4359] transition-colors hover:border-[#3d0a26]/55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26]";
 
 export const editorPrimaryButton =
-  "inline-flex min-h-11 touch-manipulation items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground select-none active:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60";
+  "ys-btn ys-btn-on-light min-h-11 px-5 text-sm";
 
 export const editorQuietButton =
-  "inline-flex min-h-11 touch-manipulation items-center justify-center rounded-full border border-primary/25 bg-card px-5 text-sm font-semibold text-primary select-none active:bg-warm-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60";
+  "ys-btn-quiet";
 
 export const editorTextButton =
-  "inline-flex min-h-11 touch-manipulation items-center px-3 text-sm font-semibold text-primary select-none active:bg-warm-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60";
+  "inline-flex min-h-10 touch-manipulation items-center rounded-full px-3 text-sm font-semibold text-[#8c2458] select-none transition-colors hover:bg-[#f6dbe4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26] disabled:opacity-55";
 
 export function describedBy(
   id: string,
@@ -54,7 +54,7 @@ export function EditorField({
         <label
           id={`${id}-label`}
           htmlFor={id}
-          className="text-sm font-semibold text-text-main"
+          className="text-sm font-semibold text-[#3d0a26]"
         >
           {label}
           {required ? (
@@ -68,12 +68,12 @@ export function EditorField({
       </div>
       {children}
       {hint ? (
-        <p id={`${id}-hint`} className="text-sm text-muted tabular-nums">
+        <p id={`${id}-hint`} className="text-xs leading-relaxed text-[#6d4359] tabular-nums">
           {hint}
         </p>
       ) : null}
       {error ? (
-        <p id={`${id}-error`} className="text-sm text-destructive">
+        <p id={`${id}-error`} className="text-xs font-medium text-[#b4233c]">
           {error}
         </p>
       ) : null}
@@ -90,7 +90,7 @@ export function EditorTextInput({
     <input
       className={cn(
         editorControlClass,
-        invalid && "border-destructive",
+        invalid && "border-[#b4233c]",
         className,
       )}
       aria-invalid={invalid || undefined}
@@ -108,7 +108,7 @@ export function EditorTextArea({
     <textarea
       className={cn(
         editorTextareaClass,
-        invalid && "border-destructive",
+        invalid && "border-[#b4233c]",
         className,
       )}
       aria-invalid={invalid || undefined}
@@ -128,7 +128,7 @@ export function EditorSelect({
       className={cn(
         editorControlClass,
         "cursor-pointer",
-        invalid && "border-destructive",
+        invalid && "border-[#b4233c]",
         className,
       )}
       aria-invalid={invalid || undefined}

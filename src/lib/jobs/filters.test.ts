@@ -188,4 +188,68 @@ describe("filterJobs", () => {
       expect(filterJobs(sampleJobs)).toHaveLength(5);
     });
   });
+
+  describe("Arabic search, location, and channel filters", () => {
+    const richJobs = [
+      {
+        id: "a",
+        title: "Executive Chef",
+        titleAr: "شيف تنفيذي",
+        location: "Amman, Jordan",
+        category: "fnb",
+        isActive: true,
+        allowWhatsApp: false,
+        allowEmail: true,
+        allowBooking: true,
+      },
+      {
+        id: "b",
+        title: "Brand Lead",
+        titleAr: "قائد العلامة التجارية",
+        location: "Amman, Jordan",
+        category: "marketing",
+        isActive: true,
+        allowWhatsApp: false,
+        allowEmail: true,
+        allowBooking: false,
+      },
+      {
+        id: "c",
+        title: "Frontend Engineer",
+        location: "Remote",
+        category: "tech",
+        isActive: true,
+        allowWhatsApp: true,
+        allowEmail: true,
+        tallyFormId: "xyz123",
+      },
+    ];
+
+    it("matches Arabic titles in search", () => {
+      const result = filterJobs(richJobs, { searchText: "شيف" });
+      expect(result).toHaveLength(1);
+      expect(result[0]?.id).toBe("a");
+    });
+
+    it("filters by exact trimmed location", () => {
+      const result = filterJobs(richJobs, { location: "Amman, Jordan" });
+      expect(result).toHaveLength(2);
+      expect(result.map((j) => j.id)).toEqual(["a", "b"]);
+    });
+
+    it("filters by apply channel options", () => {
+      expect(
+        filterJobs(richJobs, { channel: "booking" }).map((j) => j.id),
+      ).toEqual(["a"]);
+      expect(
+        filterJobs(richJobs, { channel: "email-only" }).map((j) => j.id),
+      ).toEqual(["b"]);
+      expect(
+        filterJobs(richJobs, { channel: "whatsapp" }).map((j) => j.id),
+      ).toEqual(["c"]);
+      expect(
+        filterJobs(richJobs, { channel: "tally" }).map((j) => j.id),
+      ).toEqual(["c"]);
+    });
+  });
 });

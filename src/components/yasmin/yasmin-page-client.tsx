@@ -15,15 +15,17 @@ import {
   shouldSuppressShortcut,
   type ShortcutViewState,
 } from "@/lib/jobs/shortcuts";
+import { randomSlugSuffix, slugFromTitle } from "@/lib/jobs/slug";
 import { getCelebrationToast } from "@/lib/yasmin/greeting";
 import { withBasePath } from "@/lib/base-path";
 import { useAdminAuth } from "@/hooks/use-admin-auth";
 import { AuthViews } from "./auth-views";
 import { YasminDashboard } from "./dashboard";
+import { ChairEmblem } from "./dashboard-job-card";
 import { JobEditor, type JobEditorHandle } from "./job-editor";
 import { DeleteJobDialog } from "./delete-job-dialog";
 import { CelebrationButterfly } from "./celebration-butterfly";
-import { ExternalLink, Sparkles } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 
 type ViewMode = "dashboard" | "create" | "edit";
 
@@ -34,15 +36,18 @@ export function YasminPageClient() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [editingJob, setEditingJob] = useState<Job | null>(null);
+  const [duplicateSource, setDuplicateSource] = useState<Partial<Job> | null>(
+    null,
+  );
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Job | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [celebrating, setCelebrating] = useState(false);
+  const [celebrateNonce, setCelebrateNonce] = useState(0);
   const loadedRef = useRef(false);
   const editorRef = useRef<JobEditorHandle>(null);
   const prevAuthStatus = useRef(auth.status);
-
   const refreshInFlight = useRef(false);
 
   const isEditorOpen = view !== "dashboard";
@@ -69,11 +74,11 @@ export function YasminPageClient() {
     const prev = prevAuthStatus.current;
     prevAuthStatus.current = auth.status;
 
-    // Drop in-memory admin data when leaving an authenticated session.
     if (prev === "authenticated" && auth.status !== "authenticated") {
       loadedRef.current = false;
       setJobs([]);
       setEditingJob(null);
+      setDuplicateSource(null);
       setDeleteTarget(null);
       setView("dashboard");
       setError(false);
@@ -96,6 +101,7 @@ export function YasminPageClient() {
       const viewState: ShortcutViewState = { isEditorOpen, isModalOpen };
       if (shouldSuppressShortcut(event, viewState)) return;
       setEditingJob(null);
+      setDuplicateSource(null);
       setView("create");
     }
 
@@ -106,17 +112,34 @@ export function YasminPageClient() {
 
   const handleNewJob = useCallback(() => {
     setEditingJob(null);
+    setDuplicateSource(null);
     setView("create");
   }, []);
 
   const handleEdit = useCallback((job: Job) => {
+    setDuplicateSource(null);
     setEditingJob(job);
     setView("edit");
+  }, []);
+
+  const handleDuplicate = useCallback((job: Job) => {
+    const rest: Partial<Job> = { ...job };
+    delete rest.id;
+    delete rest.createdAt;
+    delete rest.updatedAt;
+    setEditingJob(null);
+    setDuplicateSource({
+      ...rest,
+      slug: slugFromTitle(job.title || "seat", randomSlugSuffix()),
+      isActive: false,
+    });
+    setView("create");
   }, []);
 
   const handleCancelEditor = useCallback(() => {
     setView("dashboard");
     setEditingJob(null);
+    setDuplicateSource(null);
   }, []);
 
   const leaveEditor = useCallback(
@@ -136,7 +159,7 @@ export function YasminPageClient() {
       try {
         if (jobId) {
           await updateJob(jobId, formData);
-          toast.success("Listing saved.");
+          toast.success("Seat saved.");
           setJobs((prev) =>
             prev.map((j) =>
               j.id === jobId
@@ -144,25 +167,36 @@ export function YasminPageClient() {
                     ...j,
                     ...formData,
                     slug: String(formData.slug || j.slug),
+                    isActive:
+                      typeof formData.isActive === "boolean"
+                        ? formData.isActive
+                        : j.isActive,
                   } as Job)
                 : j,
             ),
           );
           setView("dashboard");
           setEditingJob(null);
+          setDuplicateSource(null);
         } else {
           await createJob(formData);
-          setCelebrating(true);
-          toast.success(getCelebrationToast("create"));
+          if (formData.isActive === false) {
+            toast.success("Saved quietly backstage as a draft.");
+          } else {
+            setCelebrating(true);
+            setCelebrateNonce((n) => n + 1);
+            toast.success(getCelebrationToast("create"));
+          }
           setView("dashboard");
+          setDuplicateSource(null);
           await refreshJobs();
         }
       } catch (err) {
         console.error("Failed to save job:", err);
         toast.error(
           jobId
-            ? "Couldn't save this listing. Try again."
-            : "Couldn't publish this listing. Try again.",
+            ? "Could not save this listing. Try again."
+            : "Could not publish this listing. Try again.",
         );
       } finally {
         setSaving(false);
@@ -181,9 +215,10 @@ export function YasminPageClient() {
       );
       if (next) {
         setCelebrating(true);
+        setCelebrateNonce((n) => n + 1);
         toast.success(getCelebrationToast("activate"));
       } else {
-        toast.info("Listing is now quiet (inactive).");
+        toast.info("Moved backstage.");
       }
     } catch (err) {
       console.error("Failed to toggle job active status:", err);
@@ -199,7 +234,7 @@ export function YasminPageClient() {
     try {
       await deleteJob(deleteTarget.id);
       setJobs((prev) => prev.filter((j) => j.id !== deleteTarget.id));
-      toast.success("Job post deleted successfully.");
+      toast.success("Seat deleted.");
       setDeleteTarget(null);
     } catch (err) {
       console.error("Failed to delete job:", err);
@@ -213,9 +248,7 @@ export function YasminPageClient() {
   if (auth.status !== "authenticated" || !auth.user) {
     return (
       <AuthViews
-        status={
-          auth.status === "authenticated" ? "loading" : auth.status
-        }
+        status={auth.status === "authenticated" ? "loading" : auth.status}
         signInError={auth.signInError}
         signingIn={auth.signingIn}
         onSignIn={() => void auth.signInWithGoogle()}
@@ -224,54 +257,58 @@ export function YasminPageClient() {
     );
   }
 
+  const openCount = jobs.filter((j) => j.isActive !== false).length;
+
   return (
     <>
-      {/* Celebratory Butterfly Flight on Create/Activate */}
       <CelebrationButterfly
         show={celebrating}
         onComplete={() => setCelebrating(false)}
       />
 
-      {/* Atelier Navigation */}
       <nav
-        className="nav-glass fixed top-0 right-0 left-0 z-50 border-b border-[#D4A574]/20 backdrop-blur-md pt-[env(safe-area-inset-top)]"
+        className="ys-nav fixed top-0 right-0 left-0 z-50 pt-[env(safe-area-inset-top)]"
         aria-label="Admin navigation"
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                if (view === "dashboard") return;
-                leaveEditor(handleCancelEditor);
-              }}
-              disabled={view !== "dashboard" && saving}
-              className="flex items-center gap-2 font-accent text-xl font-normal text-[#7A1E4A] touch-manipulation select-none transition-transform duration-150 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
-            >
-              <span>Yasmin&apos;s Space</span>
-            </button>
-            <span className="hidden items-center gap-1 rounded-full border border-[#D4A574]/30 bg-[#FCF9F5] px-2.5 py-0.5 text-[11px] font-medium text-[#7A1E4A] sm:inline-flex">
-              <Sparkles className="size-3 text-amber-500" aria-hidden="true" />
-              <span>Yasmin&apos;s Studio</span>
-            </span>
-          </div>
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => {
+              if (view === "dashboard") return;
+              leaveEditor(handleCancelEditor);
+            }}
+            disabled={view !== "dashboard" && saving}
+            className="inline-flex min-h-11 shrink-0 items-center gap-2.5 text-lg font-semibold tracking-[-0.03em] whitespace-nowrap text-[#fffafb] touch-manipulation select-none transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dcf25a] disabled:opacity-60"
+          >
+            <ChairEmblem size={22} />
+            <span>Yasmin&apos;s Space</span>
+          </button>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3">
+            <a
+              href={withBasePath("/jobs/")}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-[#f6dbe4] transition-colors hover:bg-[#4d1031] hover:text-[#fffafb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dcf25a] sm:inline-flex"
+            >
+              {openCount > 0 ? `${openCount} open on /jobs` : "Room quiet"}
+            </a>
+
             <a
               href={withBasePath("/")}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-[#5E534C] transition-colors hover:bg-[#F3EBE3] hover:text-[#7A1E4A] sm:inline-flex"
+              className="hidden min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-[#f6dbe4] transition-colors hover:bg-[#4d1031] hover:text-[#fffafb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dcf25a] md:inline-flex"
             >
-              <ExternalLink className="size-3" aria-hidden="true" />
-              <span>Live Site</span>
+              <span>Live site</span>
+              <ExternalLink className="size-3.5" aria-hidden="true" />
             </a>
 
             <button
               type="button"
               onClick={() => leaveEditor(() => void auth.signOut())}
               disabled={view !== "dashboard" && saving}
-              className="inline-flex min-h-9 touch-manipulation items-center rounded-full border border-[#D4A574]/30 bg-white/80 px-3.5 text-xs font-semibold text-[#7A1E4A] shadow-2xs select-none transition-all duration-150 ease-out hover:border-[#D4A574] hover:bg-[#FCF9F5] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60"
+              className="inline-flex min-h-10 touch-manipulation items-center rounded-full border border-[#fffafb]/25 px-4 text-sm font-medium text-[#fffafb] select-none transition-colors hover:border-[#fffafb]/60 hover:bg-[#4d1031] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dcf25a] disabled:opacity-60"
               aria-label="Sign out"
             >
               Sign Out
@@ -280,16 +317,18 @@ export function YasminPageClient() {
         </div>
       </nav>
 
-      <div className="pt-[calc(4.5rem+env(safe-area-inset-top,0px))]">
+      <div>
         {view === "dashboard" ? (
           <YasminDashboard
             user={auth.user}
             jobs={jobs}
             loading={loading}
             error={error}
+            celebrateNonce={celebrateNonce}
             onRefresh={() => void refreshJobs()}
             onNewJob={handleNewJob}
             onEdit={handleEdit}
+            onDuplicate={handleDuplicate}
             onDelete={setDeleteTarget}
             onToggleActive={(job) => void handleToggleActive(job)}
             togglingId={togglingId}
@@ -297,8 +336,15 @@ export function YasminPageClient() {
         ) : (
           <JobEditor
             ref={editorRef}
-            key={view === "edit" ? editingJob?.id ?? "edit" : "create"}
+            key={
+              view === "edit"
+                ? (editingJob?.id ?? "edit")
+                : duplicateSource?.slug
+                  ? `dup-${duplicateSource.slug}`
+                  : "create"
+            }
             job={view === "edit" ? editingJob : null}
+            initialDraft={view === "create" ? duplicateSource : null}
             saving={saving}
             onSave={handleSave}
             onCancel={handleCancelEditor}

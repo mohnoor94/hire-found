@@ -5,19 +5,19 @@ import { withBasePath } from "@/lib/base-path";
 import "./yasmin.css";
 
 export const metadata: Metadata = {
-  title: "Yasmin's Space - Yasmin's Studio",
-  description: "HireFound studio for Yasmin Blasi to curate and manage opportunities.",
+  title: "Yasmin's Space - HireFound",
+  description: "HireFound studio for Yasmin Blasi to arrange open roles and invitations.",
   robots: { index: false, follow: false },
   icons: {
-    icon: withBasePath("/assets/butterfly-favicon.svg"),
+    icon: withBasePath("/assets/hirefound-signature.svg"),
   },
 };
 
 export default function YasminPage() {
   return (
-    <div className="hf-admin min-h-dvh font-sans text-text-main antialiased bg-[#FCF9F5]">
+    <div className="hf-admin min-h-dvh bg-[#3d0a26] font-sans text-[#3d0a26] antialiased">
       <YasminPageClient />
-      <Toaster position="top-right" richColors closeButton />
+      <Toaster position="top-right" closeButton />
     </div>
   );
 }

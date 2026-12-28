@@ -1551,30 +1551,6 @@ html:not(:has(.hf-admin)) .font-accent {
   background: var(--citron);
   flex: none;
 }
-.jobs-demo-pill {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 0.85rem;
-  padding: 0.34rem 0.9rem;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--berry) 70%, transparent);
-  color: var(--paper);
-  font-size: 0.86rem;
-  font-weight: 500;
-}
-.jobs-demo-pill a {
-  color: var(--citron);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
-  text-decoration-thickness: 2px;
-}
-.jobs-demo-pill a:focus-visible {
-  outline: 2px solid var(--citron);
-  outline-offset: 3px;
-  border-radius: 0.25rem;
-}
 .jobs-hero-title {
   color: var(--paper);
   font-size: clamp(2.85rem, 6.8vw, 6rem);

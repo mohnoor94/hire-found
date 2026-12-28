@@ -229,6 +229,99 @@ describe("JobEditor", () => {
       "Enable at least one way to apply",
     );
   });
+
+  it("supports quick location chips, live preview tabs, bilingual editor mounting, and Save as draft", () => {
+    const onSave = vi.fn();
+
+    act(() => {
+      root.render(
+        <JobEditor job={null} saving={false} onSave={onSave} onCancel={vi.fn()} />,
+      );
+    });
+
+    act(() => {
+      setNativeValue(
+        container.querySelector("#field-title") as HTMLInputElement,
+        "Head of People",
+      );
+    });
+
+    const catGroup = container.querySelector('[aria-label="Quick categories"]')!;
+    const techChip = Array.from(catGroup.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Tech",
+    )!;
+    const locGroup = container.querySelector('[aria-label="Quick locations"]')!;
+    const ammanChip = Array.from(locGroup.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Amman, Jordan",
+    )!;
+
+    act(() => {
+      techChip.click();
+      ammanChip.click();
+    });
+
+    expect((container.querySelector("#field-location") as HTMLInputElement).value).toBe(
+      "Amman, Jordan",
+    );
+    expect(container.querySelector(".ys-preview-poster")?.textContent).toContain(
+      "Head of People",
+    );
+    expect(container.querySelector(".ys-preview-poster")?.textContent).toContain(
+      "Amman, Jordan",
+    );
+
+    const previewGroup = container.querySelector('[aria-label="Preview view"]')!;
+    const roomBtn = Array.from(previewGroup.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Interview Room",
+    )!;
+    act(() => {
+      roomBtn.click();
+    });
+    expect(container.querySelector(".ys-preview-room")?.textContent).toContain(
+      "Apply on WhatsApp",
+    );
+
+    // Switch to Arabic description tab and confirm English textarea stays mounted
+    const descLangGroup = container.querySelector(
+      '[aria-label="Description editor language"]',
+    )!;
+    const arTab = Array.from(descLangGroup.querySelectorAll("button")).find(
+      (b) => b.textContent?.includes("العربية"),
+    )!;
+    act(() => {
+      arTab.click();
+    });
+    expect(
+      container.querySelector('textarea[aria-label="Full description"]'),
+    ).toBeTruthy();
+    expect(
+      container.querySelector('textarea[aria-label="Full description (Arabic)"]'),
+    ).toBeTruthy();
+
+    const select = container.querySelector(
+      "#field-employmentType",
+    ) as HTMLSelectElement;
+    act(() => {
+      const setter = Object.getOwnPropertyDescriptor(
+        window.HTMLSelectElement.prototype,
+        "value",
+      )?.set;
+      setter?.call(select, "full-time");
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    act(() => {
+      (container.querySelector("#editor-draft-btn") as HTMLButtonElement).click();
+    });
+
+    expect(onSave).toHaveBeenCalledOnce();
+    expect(onSave.mock.calls[0]![0]).toMatchObject({
+      title: "Head of People",
+      category: "tech",
+      location: "Amman, Jordan",
+      isActive: false,
+    });
+  });
 });
 
 function setNativeValue(input: HTMLInputElement, value: string) {

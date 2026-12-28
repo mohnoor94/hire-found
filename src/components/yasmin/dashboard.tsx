@@ -3,40 +3,48 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { User } from "firebase/auth";
 import type { Job } from "@/lib/jobs/types";
-import { filterJobs } from "@/lib/jobs/filters";
+import { filterJobs, type ChannelFilter } from "@/lib/jobs/filters";
 import { formatCategoryLabel } from "@/lib/yasmin/labels";
+import { withBasePath } from "@/lib/base-path";
 import { GreetingCard } from "./greeting-card";
-import { QuickLinks } from "./quick-links";
+import { StudioRoom3D, type RoomFormation } from "./studio-room-3d";
+import { RoomOverview } from "./room-overview";
 import { DashboardJobCard } from "./dashboard-job-card";
 import {
-  Plus,
+  ArrowUpRight,
+  Calendar,
+  FileText,
+  Globe,
   RefreshCw,
   Search,
+  SlidersHorizontal,
+  Users,
+  X,
 } from "lucide-react";
 
 const DEBOUNCE_MS = 300;
 const SKELETON_COUNT = 3;
 
-const primaryButton =
-  "inline-flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-full bg-[#7A1E4A] px-5 text-sm font-semibold text-[#FCF9F5] shadow-[0_4px_14px_rgba(122,30,74,0.2)] select-none transition-all duration-150 ease-out hover:bg-[#5E1639] hover:shadow-[0_6px_20px_rgba(122,30,74,0.28)] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60";
+const selectClass =
+  "h-10 w-full cursor-pointer rounded-full border border-[#cfb5c2] bg-white px-3.5 text-xs font-semibold text-[#3d0a26] transition-colors hover:border-[#3d0a26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26]";
 
-const quietButton =
-  "inline-flex min-h-11 touch-manipulation items-center justify-center rounded-full border border-[#D4A574]/40 bg-white/90 px-5 text-sm font-semibold text-[#7A1E4A] shadow-xs select-none transition-all duration-150 ease-out hover:border-[#D4A574] hover:bg-[#FCF9F5] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
-
-const textButton =
-  "inline-flex min-h-10 touch-manipulation items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-[#7A1E4A] select-none transition-all duration-150 ease-out hover:bg-[#F3EBE3] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-60";
-
-const fieldClass =
-  "h-11 w-full rounded-full border border-[#D4A574]/30 bg-white/95 px-4 text-sm text-[#2D2926] shadow-2xs placeholder:text-[#5E534C]/60 transition-all duration-150 ease-out focus:border-[#7A1E4A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7A1E4A]";
+const DOCK_LINKS = [
+  { href: withBasePath("/jobs/"), label: "Open roles board", icon: Users },
+  { href: withBasePath("/"), label: "Live website", icon: Globe },
+  { href: "https://app.cal.com", label: "Cal.com calendar", icon: Calendar },
+  { href: "https://tally.so/forms/create", label: "Tally forms", icon: FileText },
+];
 
 type DashboardProps = {
   user: User;
   jobs: Job[];
   loading: boolean;
   error: boolean;
+  celebrateNonce?: number;
   onRefresh: () => void;
   onNewJob: () => void;
   onEdit: (job: Job) => void;
+  onDuplicate: (job: Job) => void;
   onDelete: (job: Job) => void;
   onToggleActive: (job: Job) => void;
   togglingId: string | null;
@@ -49,17 +57,24 @@ export function YasminDashboard({
   jobs,
   loading,
   error,
+  celebrateNonce = 0,
   onRefresh,
   onNewJob,
   onEdit,
+  onDuplicate,
   onDelete,
   onToggleActive,
   togglingId,
 }: DashboardProps) {
+  const [formation, setFormation] = useState<RoomFormation>("arc");
+  const [hoveredJobId, setHoveredJobId] = useState<string | null>(null);
   const [searchText, setSearchText] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [category, setCategory] = useState("all");
+  const [location, setLocation] = useState("all");
+  const [channel, setChannel] = useState<ChannelFilter>("all");
   const [status, setStatus] = useState<StatusFilter>("all");
+  const [refineOpen, setRefineOpen] = useState(false);
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -76,267 +91,415 @@ export function YasminDashboard({
     return [...new Set(jobs.map((j) => j.category).filter(Boolean))].sort() as string[];
   }, [jobs]);
 
+  const locations = useMemo(() => {
+    return [
+      ...new Set(jobs.map((j) => j.location?.trim()).filter(Boolean)),
+    ].sort() as string[];
+  }, [jobs]);
+
   const filtered = useMemo(
     () =>
       filterJobs(jobs, {
         searchText: debouncedSearch,
         category,
+        location,
+        channel,
         status,
       }),
-    [jobs, debouncedSearch, category, status],
+    [jobs, debouncedSearch, category, location, channel, status],
   );
 
-  const activeCount = jobs.filter((job) => job.isActive !== false).length;
+  const activeJobs = jobs.filter((job) => job.isActive !== false);
+  const activeCount = activeJobs.length;
   const inactiveCount = jobs.length - activeCount;
+  const leadActiveId = activeJobs.length > 0 ? activeJobs[0]!.id : null;
   const showSkeleton = loading && jobs.length === 0 && !error;
+  const hasFacetFilters =
+    category !== "all" || location !== "all" || channel !== "all";
+  const hasFilters =
+    Boolean(searchText.trim()) || hasFacetFilters || status !== "all";
+  const showRefineBar = refineOpen || hasFacetFilters;
 
   const listLabel = loading
     ? jobs.length === 0
-      ? "Gathering listings..."
-      : "Refreshing listings..."
+      ? "Gathering seats..."
+      : "Refreshing..."
     : error && jobs.length === 0
-      ? "Unable to load jobs"
+      ? "Could not load"
       : jobs.length === filtered.length
-        ? `${jobs.length} ${jobs.length === 1 ? "opportunity" : "opportunities"}`
-        : `Showing ${filtered.length} of ${jobs.length}`;
+        ? `${jobs.length} ${jobs.length === 1 ? "seat" : "seats"}`
+        : `${filtered.length} of ${jobs.length}`;
 
   function clearFilters() {
     setSearchText("");
     setDebouncedSearch("");
     setCategory("all");
+    setLocation("all");
+    setChannel("all");
     setStatus("all");
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-4 pb-[max(3rem,env(safe-area-inset-bottom))] sm:px-6 sm:pt-6">
-      {/* Centerpiece Greeting Masthead */}
-      <GreetingCard
-        key={user.uid}
-        user={user}
-        activeJobsCount={activeCount}
-        totalJobsCount={jobs.length}
-      />
+    <div>
+      {/* Act 1: The Interactive 3D Director's Room */}
+      <section
+        aria-label="Director's room"
+        className="ys-stage pt-[calc(5.25rem+env(safe-area-inset-top,0px))] pb-14 sm:pb-16"
+      >
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10">
+          <div className="lg:col-span-5">
+            <GreetingCard
+              key={user.uid}
+              user={user}
+              activeJobsCount={activeCount}
+              totalJobsCount={jobs.length}
+              onNewJob={onNewJob}
+            />
+          </div>
 
-      {/* Quick Access */}
-      <QuickLinks />
+          <div className="lg:col-span-7">
+            <StudioRoom3D
+              jobs={jobs}
+              loading={loading}
+              formation={formation}
+              onFormationChange={setFormation}
+              highlightedJobId={hoveredJobId}
+              onHoverJob={setHoveredJobId}
+              onSelectJob={onEdit}
+              celebrateNonce={celebrateNonce}
+            />
+          </div>
+        </div>
+      </section>
 
-      {/* Action Header & Curation Desk */}
-      <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      {/* Act 2: Warm Paper Studio Desk */}
+      <section
+        aria-label="Your seats desk"
+        className="ys-sheet -mt-6 pb-[max(3.5rem,env(safe-area-inset-bottom))]"
+      >
+        <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 sm:pt-8">
+          <RoomOverview
+            jobs={jobs}
+            loading={loading}
+            onNewJob={onNewJob}
+            onEdit={onEdit}
+          />
+
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-accent text-2xl tracking-tight text-[#7A1E4A] sm:text-3xl">
-                  Curated Opportunities
+              <div className="flex flex-wrap items-baseline gap-3">
+                <h2 className="text-2xl font-semibold tracking-[-0.03em] text-[#3d0a26] sm:text-3xl">
+                  Your seats
                 </h2>
-            <span className="rounded-full bg-[#7A1E4A]/10 px-2 py-0.5 text-xs font-medium text-[#7A1E4A]">
-              {listLabel}
-            </span>
-          </div>
-          <p className="mt-1 font-serif text-xs italic text-[#5E534C] sm:text-sm">
-            Manage, publish, and shape live roles for exceptional leaders.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={onRefresh}
-            disabled={loading}
-            className={textButton}
-            title="Refresh listings"
-          >
-            <RefreshCw
-              className={`size-3.5 ${loading ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            <span>Refresh</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onNewJob}
-            title="Press N to create new job"
-            className={primaryButton}
-            aria-label="Create new job post"
-            aria-keyshortcuts="N"
-          >
-            <Plus className="size-4" aria-hidden="true" />
-            <span>New job</span>
-            <kbd
-              className="rounded border border-white/30 bg-white/10 px-1.5 py-0.5 font-sans text-[10px] leading-none font-medium text-white/90"
-              aria-hidden="true"
-            >
-              N
-            </kbd>
-          </button>
-        </div>
-      </div>
-
-      {/* Filter and Search Bar */}
-      <div className="mt-6 rounded-2xl border border-[#D4A574]/25 bg-white/80 p-4 shadow-xs backdrop-blur-xs">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          {/* Status Pills */}
-          <div
-            className="flex flex-wrap items-center gap-1.5"
-            role="group"
-            aria-label="Filter by status"
-          >
-            <StatusFilterPill
-              count={jobs.length}
-              label="All"
-              pressed={status === "all"}
-              onClick={() => setStatus("all")}
-            />
-            <StatusFilterPill
-              count={activeCount}
-              label="Active"
-              pressed={status === "active"}
-              onClick={() => setStatus("active")}
-            />
-            <StatusFilterPill
-              count={inactiveCount}
-              label="Inactive"
-              pressed={status === "inactive"}
-              onClick={() => setStatus("inactive")}
-            />
-          </div>
-
-          {/* Search & Category Inputs */}
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <div className="relative min-w-[220px] sm:w-64">
-              <Search
-                className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[#5E534C]/50"
-                aria-hidden="true"
-              />
-              <input
-                id="listing-search"
-                type="search"
-                value={searchText}
-                onChange={(event) => setSearchText(event.target.value)}
-                placeholder="Title, company, or location..."
-                autoComplete="off"
-                enterKeyHint="search"
-                className={`${fieldClass} pl-9`}
-              />
-            </div>
-
-            <div className="sm:w-48">
-              <select
-                id="listing-category"
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                className={`${fieldClass} cursor-pointer`}
-              >
-                <option value="all">All categories</option>
-                {categories.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {formatCategoryLabel(cat)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Error alert if refresh failed */}
-      {error && jobs.length > 0 ? (
-        <div
-          role="alert"
-          className="mt-4 flex flex-col items-start gap-3 rounded-xl border border-rose-200 bg-rose-50/80 p-4 sm:flex-row sm:items-center sm:justify-between"
-        >
-          <p className="text-xs text-rose-900 sm:text-sm">
-            Couldn&apos;t refresh listings right now. Showing the last copy that loaded.
-          </p>
-          <button type="button" onClick={onRefresh} className={quietButton}>
-            Retry
-          </button>
-        </div>
-      ) : null}
-
-      {/* Job list container */}
-      <div className="mt-4" aria-busy={loading}>
-        {showSkeleton ? (
-          <div aria-hidden="true" className="space-y-3">
-            {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
-              <div
-                key={index}
-                className="animate-pulse rounded-2xl border border-[#D4A574]/20 bg-white/70 p-6"
-              >
-                <div className="h-6 w-2/5 rounded-md bg-[#F3EBE3]" />
-                <div className="mt-3 h-3 w-1/3 rounded-md bg-[#F3EBE3]" />
-                <div className="mt-4 h-4 w-1/4 rounded-md bg-[#F3EBE3]/70" />
+                <span className="text-sm font-medium text-[#6d4359] tabular-nums">
+                  {listLabel}
+                </span>
               </div>
-            ))}
-          </div>
-        ) : null}
+              <p className="mt-1 text-sm text-[#6d4359]">
+                Hover a card to lift its chair in the room above, or toggle live to move it onstage.
+              </p>
+            </div>
 
-        {!showSkeleton && error && jobs.length === 0 ? (
-          <div
-            className="rounded-3xl border border-[#D4A574]/30 bg-white/80 p-10 text-center shadow-xs"
-            role="alert"
-          >
-            <h3 className="font-accent text-2xl text-[#7A1E4A]">
-              Couldn&apos;t load listings
-            </h3>
-            <p className="mx-auto mt-2 max-w-[42ch] text-sm leading-relaxed text-[#5E534C]">
-              Check the connection and try again.
-            </p>
             <button
               type="button"
               onClick={onRefresh}
-              className={`${primaryButton} mt-6`}
+              disabled={loading}
+              className="ys-btn-quiet self-start sm:self-auto"
+              title="Refresh seats"
             >
-              Retry
+              <RefreshCw
+                className={`size-3.5 ${loading ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              <span>Refresh</span>
             </button>
           </div>
-        ) : null}
 
-        {!showSkeleton && !error && filtered.length === 0 ? (
-          <div className="rounded-3xl border border-[#D4A574]/30 bg-white/80 p-10 text-center shadow-xs">
-            <span className="text-3xl" aria-hidden="true">
-              ✨
-            </span>
-            <h3 className="mt-3 font-accent text-2xl text-[#7A1E4A]">
-              {jobs.length === 0 ? "No listings yet" : "No listings match"}
-            </h3>
-            <p className="mx-auto mt-2 max-w-[42ch] text-sm leading-relaxed text-[#5E534C]">
-              {jobs.length === 0
-                ? "Your canvas is waiting, Yasmin. Ready to open a new door for someone? Press N to begin."
-                : "Try another keyword, or clear your search filters."}
-            </p>
-            {jobs.length === 0 ? (
-              <button
-                type="button"
-                onClick={onNewJob}
-                className={`${primaryButton} mt-6`}
+          {/* Minimalist Filter Rail */}
+          <div className="mt-6 space-y-4 border-y border-[#ead8e0] py-4">
+            <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+              <div
+                className="flex flex-wrap items-center gap-1.5"
+                role="group"
+                aria-label="Filter by status"
               >
-                New job
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={clearFilters}
-                className={`${quietButton} mt-6`}
-              >
-                Clear filters
-              </button>
-            )}
+                <StatusFilterPill
+                  count={jobs.length}
+                  label="All"
+                  statusKey="all"
+                  pressed={status === "all"}
+                  onClick={() => setStatus("all")}
+                />
+                <StatusFilterPill
+                  count={activeCount}
+                  label="In the room"
+                  statusKey="active"
+                  pressed={status === "active"}
+                  onClick={() => setStatus("active")}
+                />
+                <StatusFilterPill
+                  count={inactiveCount}
+                  label="Backstage"
+                  statusKey="inactive"
+                  pressed={status === "inactive"}
+                  onClick={() => setStatus("inactive")}
+                />
+              </div>
+
+              <div className="flex items-center gap-3">
+                <div className="ys-search-wrap flex-1 md:w-60">
+                  <Search
+                    className="pointer-events-none size-4 shrink-0 text-[#6d4359]"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="listing-search"
+                    type="search"
+                    value={searchText}
+                    onChange={(event) => setSearchText(event.target.value)}
+                    placeholder="Find a seat..."
+                    autoComplete="off"
+                    enterKeyHint="search"
+                    className="h-10 w-full bg-transparent px-2.5 text-sm font-medium text-[#3d0a26] placeholder:text-[#6d4359] focus:outline-none"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  aria-expanded={showRefineBar}
+                  onClick={() => setRefineOpen((prev) => !prev)}
+                  className={`inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26] ${
+                    showRefineBar
+                      ? "border-[#3d0a26] bg-[#3d0a26] text-[#dcf25a]"
+                      : "border-[#cfb5c2] bg-white text-[#3d0a26] hover:border-[#3d0a26] hover:bg-[#f6dbe4]"
+                  }`}
+                >
+                  <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+                  <span>Refine</span>
+                </button>
+              </div>
+            </div>
+
+            {showRefineBar ? (
+              <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+                <div className="sm:w-44">
+                  <select
+                    id="listing-category"
+                    aria-label="Filter by category"
+                    value={category}
+                    onChange={(event) => setCategory(event.target.value)}
+                    className={selectClass}
+                  >
+                    <option value="all">All categories</option>
+                    {categories.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {formatCategoryLabel(cat)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {locations.length > 1 ? (
+                  <div className="sm:w-44">
+                    <select
+                      id="listing-location"
+                      aria-label="Filter by location"
+                      value={location}
+                      onChange={(event) => setLocation(event.target.value)}
+                      className={selectClass}
+                    >
+                      <option value="all">All locations</option>
+                      {locations.map((loc) => (
+                        <option key={loc} value={loc}>
+                          {loc}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : null}
+
+                <div className="sm:w-48">
+                  <select
+                    id="listing-channel"
+                    aria-label="Filter by apply channel"
+                    value={channel}
+                    onChange={(event) =>
+                      setChannel(event.target.value as ChannelFilter)
+                    }
+                    className={selectClass}
+                  >
+                    <option value="all">All doors</option>
+                    <option value="booking">Intro call (Cal.com)</option>
+                    <option value="whatsapp">WhatsApp open</option>
+                    <option value="email-only">Email only</option>
+                    <option value="tally">Tally form</option>
+                  </select>
+                </div>
+
+                {hasFilters ? (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="inline-flex min-h-9 items-center gap-1 self-start rounded-full px-3 text-xs font-semibold text-[#8c2458] transition-colors hover:bg-[#f6dbe4] sm:ms-auto sm:self-center"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                    <span>Clear filters</span>
+                  </button>
+                ) : null}
+              </div>
+            ) : hasFilters ? (
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="inline-flex min-h-9 items-center gap-1 rounded-full px-3 text-xs font-semibold text-[#8c2458] transition-colors hover:bg-[#f6dbe4]"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                  <span>Clear filters</span>
+                </button>
+              </div>
+            ) : null}
           </div>
-        ) : null}
 
-        {!showSkeleton && !(error && jobs.length === 0) && filtered.length > 0
-          ? filtered.map((job) => (
-              <DashboardJobCard
-                key={job.id}
-                job={job}
-                onEdit={onEdit}
-                onDelete={onDelete}
-                onToggleActive={onToggleActive}
-                togglingId={togglingId}
-              />
-            ))
-          : null}
-      </div>
+          {error && jobs.length > 0 ? (
+            <div
+              role="alert"
+              className="mt-5 flex flex-col items-start gap-3 rounded-2xl border border-[#b4233c]/25 bg-[#fdf0f2] p-4 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <p className="text-sm text-[#3d0a26]">
+                Could not refresh your seats right now. Showing the last copy that loaded.
+              </p>
+              <button type="button" onClick={onRefresh} className="ys-btn-quiet">
+                Retry
+              </button>
+            </div>
+          ) : null}
+
+          <div className="mt-7" aria-busy={loading}>
+            {showSkeleton ? (
+              <div aria-hidden="true" className="grid gap-4 md:grid-cols-2">
+                {Array.from({ length: SKELETON_COUNT }).map((_, index) => (
+                  <div
+                    key={index}
+                    className={`rounded-2xl border border-[#ead8e0] bg-[#f7eef2] p-6 ${
+                      index === 0 ? "md:col-span-2" : ""
+                    }`}
+                  >
+                    <div className="h-5 w-2/5 rounded bg-[#ead8e0]" />
+                    <div className="mt-3 h-3.5 w-1/3 rounded bg-[#ead8e0]" />
+                    <div className="mt-6 h-4 w-1/4 rounded bg-[#ead8e0]" />
+                  </div>
+                ))}
+              </div>
+            ) : null}
+
+            {!showSkeleton && error && jobs.length === 0 ? (
+              <div
+                className="rounded-2xl border border-[#ead8e0] bg-white p-10 text-center"
+                role="alert"
+              >
+                <h3 className="text-2xl font-semibold tracking-[-0.02em] text-[#3d0a26]">
+                  Could not load your seats
+                </h3>
+                <p className="mx-auto mt-2 max-w-[42ch] text-sm leading-relaxed text-[#6d4359]">
+                  Check your connection and try again.
+                </p>
+                <button
+                  type="button"
+                  onClick={onRefresh}
+                  className="ys-btn-plum mt-6"
+                >
+                  Retry
+                </button>
+              </div>
+            ) : null}
+
+            {!showSkeleton && !error && filtered.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-[#cfb5c2] bg-[#f7eef2]/60 p-10 text-center">
+                <h3 className="text-2xl font-semibold tracking-[-0.02em] text-[#3d0a26]">
+                  {jobs.length === 0 ? "Nothing on the desk yet" : "No seats match that"}
+                </h3>
+                <p className="mx-auto mt-2 max-w-[42ch] text-sm leading-relaxed text-[#6d4359]">
+                  {jobs.length === 0
+                    ? "Put out a new chair whenever the next role is ready."
+                    : "Try another word, or clear the filters to see every seat."}
+                </p>
+                {jobs.length === 0 ? (
+                  <button
+                    type="button"
+                    onClick={onNewJob}
+                    className="ys-btn ys-btn-on-light mt-6"
+                  >
+                    Put out a new chair
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="ys-btn-quiet mt-6"
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </div>
+            ) : null}
+
+            {!showSkeleton && !(error && jobs.length === 0) && filtered.length > 0 ? (
+              <div className="grid gap-4 md:grid-cols-2">
+                {(() => {
+                  const hasLead = activeCount > 1 && filtered.some((j) => j.id === leadActiveId);
+                  const nonLeadCount = hasLead ? filtered.length - 1 : filtered.length;
+                  const lastId = filtered[filtered.length - 1]?.id;
+                  return filtered.map((job, idx) => {
+                    const isLeadSeat = activeCount > 1 && job.id === leadActiveId;
+                    const spanFull = !isLeadSeat && nonLeadCount % 2 === 1 && job.id === lastId;
+                    return (
+                      <DashboardJobCard
+                        key={job.id}
+                        job={job}
+                        index={idx}
+                        isLeadSeat={isLeadSeat}
+                        spanFull={spanFull}
+                        highlighted={hoveredJobId === job.id}
+                        onHighlight={setHoveredJobId}
+                        onEdit={onEdit}
+                        onDuplicate={onDuplicate}
+                        onDelete={onDelete}
+                        onToggleActive={onToggleActive}
+                        togglingId={togglingId}
+                      />
+                    );
+                  });
+                })()}
+              </div>
+            ) : null}
+          </div>
+
+          <nav
+            id="quick-links"
+            aria-label="Quick Actions"
+            className="mt-12 flex flex-wrap items-center justify-center gap-x-7 gap-y-3 border-t border-[#ead8e0] pt-7"
+          >
+            {DOCK_LINKS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-[#6d4359] transition-colors hover:text-[#3d0a26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26]"
+                >
+                  <Icon className="size-4 text-[#8c2458]" aria-hidden="true" />
+                  <span>{item.label}</span>
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              );
+            })}
+          </nav>
+        </div>
+      </section>
     </div>
   );
 }
@@ -344,11 +507,13 @@ export function YasminDashboard({
 function StatusFilterPill({
   count,
   label,
+  statusKey,
   pressed,
   onClick,
 }: {
   count: number;
   label: string;
+  statusKey: StatusFilter;
   pressed: boolean;
   onClick: () => void;
 }) {
@@ -356,20 +521,18 @@ function StatusFilterPill({
     <button
       type="button"
       aria-pressed={pressed}
-      data-status={label.toLowerCase()}
+      data-status={statusKey}
       onClick={onClick}
-      className={`inline-flex touch-manipulation items-center rounded-full px-3.5 py-1 text-xs font-semibold select-none transition-all duration-150 ease-out active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+      className={`inline-flex min-h-10 touch-manipulation items-center rounded-full px-4 text-xs font-semibold select-none transition-colors active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26] ${
         pressed
-          ? "bg-[#7A1E4A] text-white shadow-xs"
-          : "border border-[#D4A574]/30 bg-[#FCF9F5] text-[#5E534C] hover:border-[#D4A574] hover:bg-white hover:text-[#7A1E4A]"
+          ? "bg-[#3d0a26] text-[#dcf25a]"
+          : "bg-[#f6dbe4]/70 text-[#3d0a26] hover:bg-[#f6dbe4]"
       }`}
     >
       <span>{label}</span>
       <span
-        className={`ms-1.5 rounded-full px-1.5 py-0.2 text-[10px] tabular-nums font-bold ${
-          pressed
-            ? "bg-white/20 text-white"
-            : "bg-[#F3EBE3] text-[#5E534C]"
+        className={`ms-1.5 tabular-nums ${
+          pressed ? "text-[#fffafb]" : "text-[#6d4359]"
         }`}
       >
         {count}

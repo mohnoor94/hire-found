@@ -135,37 +135,6 @@ describe("Phase 4 Jobs page", () => {
     expect(container.textContent).toContain("باريستا أول");
   });
 
-  it("loads ?demo=1 preview dataset without calling fetchJobs and preserves demo=1 links", async () => {
-    mockSearchParams = new URLSearchParams("demo=1");
-
-    await act(async () => {
-      root.render(renderWithProviders(<JobsPageClient />));
-    });
-    await flushEffects();
-
-    expect(fetchJobsMock).not.toHaveBeenCalled();
-    expect(container.textContent).toContain("Preview mode: showing 6 sample open seats.");
-    expect(container.textContent).toContain("Executive Chef, Design Boutique Hotel");
-    const seatMap = container.querySelector(".seat-map")!;
-    expect(seatMap).toBeTruthy();
-    const seatButtons = Array.from(seatMap.querySelectorAll("button.seat-chair"));
-    // All + Amman (2) + Doha + Dubai + Remote + Riyadh = 6 deduplicated area chairs
-    expect(seatButtons.length).toBe(6);
-    const ammanChair = seatButtons.find((btn) =>
-      btn.getAttribute("aria-label")?.includes("Amman, Jordan, 2 open seats"),
-    ) as HTMLButtonElement;
-    expect(ammanChair).toBeTruthy();
-    await act(async () => {
-      ammanChair.click();
-    });
-    expect(ammanChair.getAttribute("aria-pressed")).toBe("true");
-    expect(container.textContent).toContain("Executive Chef, Design Boutique Hotel");
-    expect(container.textContent).toContain("Brand & Launch Lead");
-    expect(container.textContent).not.toContain("Founding Product Designer");
-    const links = Array.from(container.querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(links).toContain("/jobs/?id=executive-chef-amman&demo=1");
-  });
-
   it("hides location filter chairs when all openings share one area", async () => {
     fetchJobsMock.mockResolvedValueOnce([
       sampleJobs[0]!,
@@ -184,22 +153,21 @@ describe("Phase 4 Jobs page", () => {
     expect(container.textContent).toContain("2 seats open in Amman, Jordan");
   });
 
-  it("preserves demo=1 on detail back link and renders other open seats", async () => {
-    mockSearchParams = new URLSearchParams("id=executive-chef-amman&demo=1");
+  it("renders other open seats and a clean back link on live detail view", async () => {
+    mockSearchParams = new URLSearchParams("id=senior-barista");
 
     await act(async () => {
       root.render(renderWithProviders(<JobsPageClient />));
     });
     await flushEffects();
 
-    expect(fetchJobsMock).not.toHaveBeenCalled();
-    expect(container.querySelector("h1")?.textContent).toBe(
-      "Executive Chef, Design Boutique Hotel",
-    );
+    expect(fetchJobsMock).toHaveBeenCalledTimes(1);
+    expect(container.querySelector("h1")?.textContent).toBe("Senior Barista");
     expect(
       container.querySelector('[data-back-link="true"]')?.getAttribute("href"),
-    ).toBe("/jobs/?demo=1");
+    ).toBe("/jobs/");
     expect(container.textContent).toContain("Other open seats");
+    expect(container.textContent).toContain("Frontend Engineer");
   });
 
   it("lets the job title own the detail heading", async () => {

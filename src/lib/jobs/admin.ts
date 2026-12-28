@@ -120,7 +120,7 @@ async function resolveUniqueSlug(
 
 export type CreateJobResult = { id: string; slug: string };
 
-/** Create a job. Dedupes slug. Sets createdAt + isActive true. */
+/** Create a job. Dedupes slug. Sets createdAt + isActive (defaults true). */
 export async function createJob(
   formData: JobFormData,
   options: AdminFetchOptions = {},
@@ -133,7 +133,7 @@ export async function createJob(
     ...formData,
     slug: uniqueSlug,
     createdAt: serverTimestamp(),
-    isActive: true,
+    isActive: formData.isActive === false ? false : true,
   };
 
   // Trim string fields
