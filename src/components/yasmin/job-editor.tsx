@@ -25,6 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
 import { RichTextEditor } from "./rich-text-editor";
 import {
   ChipField,
@@ -66,6 +67,10 @@ type FormState = {
   contactWhatsApp: string;
   contactEmail: string;
   tallyFormId: string;
+  allowWhatsApp: boolean;
+  allowEmail: boolean;
+  allowBooking: boolean;
+  bookingLink: string;
 };
 
 const EMPTY: FormState = {
@@ -83,6 +88,10 @@ const EMPTY: FormState = {
   contactWhatsApp: DEFAULTS.whatsApp,
   contactEmail: DEFAULTS.email,
   tallyFormId: "",
+  allowWhatsApp: true,
+  allowEmail: true,
+  allowBooking: false,
+  bookingLink: DEFAULTS.calLink,
 };
 
 const FIELD_ORDER = [
@@ -97,6 +106,7 @@ const FIELD_ORDER = [
   "shortDescription",
   "contactWhatsApp",
   "contactEmail",
+  "bookingLink",
 ] as const;
 
 function jobToForm(job?: Job | null): FormState {
@@ -116,6 +126,10 @@ function jobToForm(job?: Job | null): FormState {
     contactWhatsApp: job.contactWhatsApp || DEFAULTS.whatsApp,
     contactEmail: job.contactEmail || DEFAULTS.email,
     tallyFormId: job.tallyFormId || "",
+    allowWhatsApp: job.allowWhatsApp !== false,
+    allowEmail: job.allowEmail !== false,
+    allowBooking: job.allowBooking === true,
+    bookingLink: job.bookingLink || DEFAULTS.calLink,
   };
 }
 
@@ -123,11 +137,17 @@ function contactPayload(
   form: FormState,
   whatsAppCustom: boolean,
   emailCustom: boolean,
+  bookingCustom: boolean,
 ): FormState {
   return {
     ...form,
     contactWhatsApp: whatsAppCustom ? form.contactWhatsApp : DEFAULTS.whatsApp,
     contactEmail: emailCustom ? form.contactEmail : DEFAULTS.email,
+    bookingLink: form.allowBooking
+      ? bookingCustom
+        ? form.bookingLink
+        : DEFAULTS.calLink
+      : "",
   };
 }
 
@@ -165,12 +185,16 @@ export function JobEditor({
   const [emailCustom, setEmailCustom] = useState(() =>
     Boolean(job?.contactEmail && job.contactEmail !== DEFAULTS.email),
   );
+  const [bookingCustom, setBookingCustom] = useState(() =>
+    Boolean(job?.bookingLink && job.bookingLink !== DEFAULTS.calLink),
+  );
   const [discardOpen, setDiscardOpen] = useState(false);
   const [baseline] = useState(() =>
     contactPayload(
       jobToForm(job),
       Boolean(job?.contactWhatsApp && job.contactWhatsApp !== DEFAULTS.whatsApp),
       Boolean(job?.contactEmail && job.contactEmail !== DEFAULTS.email),
+      Boolean(job?.bookingLink && job.bookingLink !== DEFAULTS.calLink),
     ),
   );
   const pendingLeave = useRef<(() => void) | null>(null);
@@ -185,9 +209,10 @@ export function JobEditor({
   const shortRef = useRef<HTMLTextAreaElement>(null);
   const whatsAppRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
+  const bookingRef = useRef<HTMLInputElement>(null);
 
   const dirty = !sameListing(
-    contactPayload(form, whatsAppCustom, emailCustom),
+    contactPayload(form, whatsAppCustom, emailCustom, bookingCustom),
     baseline,
   );
 
@@ -230,9 +255,34 @@ export function JobEditor({
       return next;
     });
     setErrors((prev) => {
-      if (!prev[key]) return prev;
+      if (!prev[key] && !prev.applyChannels) return prev;
       const copy = { ...prev };
       delete copy[key];
+      if (
+        key === "allowWhatsApp" ||
+        key === "allowEmail" ||
+        key === "allowBooking" ||
+        key === "tallyFormId"
+      ) {
+        delete copy.applyChannels;
+      }
+      return copy;
+    });
+  }
+
+  function applyPreset(preset: "standard" | "email" | "exec") {
+    const nextChannels =
+      preset === "email"
+        ? { allowWhatsApp: false, allowEmail: true, allowBooking: false }
+        : preset === "exec"
+          ? { allowWhatsApp: false, allowEmail: true, allowBooking: true }
+          : { allowWhatsApp: true, allowEmail: true, allowBooking: false };
+    setForm((prev) => ({ ...prev, ...nextChannels }));
+    setErrors((prev) => {
+      if (!prev.applyChannels && !prev.bookingLink) return prev;
+      const copy = { ...prev };
+      delete copy.applyChannels;
+      if (!nextChannels.allowBooking) delete copy.bookingLink;
       return copy;
     });
   }
@@ -261,7 +311,9 @@ export function JobEditor({
                           ? whatsAppRef.current
                           : name === "contactEmail"
                             ? emailRef.current
-                            : null;
+                            : name === "bookingLink"
+                              ? bookingRef.current
+                              : null;
     if (!node) return;
     node.focus();
     if (typeof node.scrollIntoView === "function") {
@@ -271,7 +323,12 @@ export function JobEditor({
 
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    const data = contactPayload(form, whatsAppCustom, emailCustom);
+    const data = contactPayload(
+      form,
+      whatsAppCustom,
+      emailCustom,
+      bookingCustom,
+    );
     const result = validateForm(data);
     if (!result.valid) {
       setErrors(result.errors);
@@ -608,52 +665,216 @@ export function JobEditor({
         <section data-section="contact" className="mt-10 border-t border-secondary pt-6">
           <h3 className="font-accent text-xl text-primary">Apply</h3>
           <p className="mt-1 text-sm text-muted">
-            Defaults to Yasmin. Change them only for this role.
+            Choose which doors are open on this role. Defaults to WhatsApp and email.
           </p>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <LockedContactField
-              label="WhatsApp"
-              name="contactWhatsApp"
-              value={form.contactWhatsApp}
-              custom={whatsAppCustom}
-              error={errors.contactWhatsApp}
-              placeholder="e.g. 971501234567"
-              helpText="Digits only, 7-15."
-              inputMode="numeric"
-              maxLength={15}
-              inputRef={whatsAppRef}
-              onToggleCustom={() => {
-                if (whatsAppCustom) {
-                  setWhatsAppCustom(false);
-                  setField("contactWhatsApp", DEFAULTS.whatsApp);
-                } else {
-                  setWhatsAppCustom(true);
-                  setField("contactWhatsApp", "");
-                }
-              }}
-              onChange={(value) => setField("contactWhatsApp", value)}
-            />
 
-            <LockedContactField
-              label="Email"
-              name="contactEmail"
-              type="email"
-              value={form.contactEmail}
-              custom={emailCustom}
-              error={errors.contactEmail}
-              placeholder="e.g. hr@company.com"
-              inputRef={emailRef}
-              onToggleCustom={() => {
-                if (emailCustom) {
-                  setEmailCustom(false);
-                  setField("contactEmail", DEFAULTS.email);
-                } else {
-                  setEmailCustom(true);
-                  setField("contactEmail", "");
-                }
-              }}
-              onChange={(value) => setField("contactEmail", value)}
-            />
+          <div
+            className="mt-4 flex flex-wrap gap-2"
+            role="group"
+            aria-label="Quick apply presets"
+          >
+            <button
+              type="button"
+              onClick={() => applyPreset("standard")}
+              className={
+                form.allowWhatsApp && form.allowEmail && !form.allowBooking
+                  ? editorPrimaryButton
+                  : editorQuietButton
+              }
+            >
+              WhatsApp + Email
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset("email")}
+              className={
+                !form.allowWhatsApp && form.allowEmail && !form.allowBooking
+                  ? editorPrimaryButton
+                  : editorQuietButton
+              }
+            >
+              Email only
+            </button>
+            <button
+              type="button"
+              onClick={() => applyPreset("exec")}
+              className={
+                !form.allowWhatsApp && form.allowEmail && form.allowBooking
+                  ? editorPrimaryButton
+                  : editorQuietButton
+              }
+            >
+              Exec call + Email
+            </button>
+          </div>
+
+          {errors.applyChannels ? (
+            <p
+              id="field-applyChannels-error"
+              role="alert"
+              className="mt-4 text-sm font-medium text-destructive"
+            >
+              {errors.applyChannels}
+            </p>
+          ) : null}
+
+          <div className="mt-5 grid gap-5 sm:grid-cols-2">
+            <div className="rounded-2xl border border-primary/15 bg-card/60 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <label
+                    htmlFor="field-allowWhatsApp"
+                    className="text-sm font-semibold text-text-main"
+                  >
+                    WhatsApp
+                  </label>
+                  <p className="text-xs text-muted">
+                    Turn off for high-volume roles.
+                  </p>
+                </div>
+                <Switch
+                  id="field-allowWhatsApp"
+                  checked={form.allowWhatsApp}
+                  onCheckedChange={(checked) =>
+                    setField("allowWhatsApp", Boolean(checked))
+                  }
+                />
+              </div>
+              {form.allowWhatsApp ? (
+                <div className="mt-4">
+                  <LockedContactField
+                    label="WhatsApp number"
+                    name="contactWhatsApp"
+                    value={form.contactWhatsApp}
+                    custom={whatsAppCustom}
+                    error={errors.contactWhatsApp}
+                    placeholder="e.g. 971501234567"
+                    helpText="Digits only, 7-15."
+                    inputMode="numeric"
+                    maxLength={15}
+                    inputRef={whatsAppRef}
+                    onToggleCustom={() => {
+                      if (whatsAppCustom) {
+                        setWhatsAppCustom(false);
+                        setField("contactWhatsApp", DEFAULTS.whatsApp);
+                      } else {
+                        setWhatsAppCustom(true);
+                        setField("contactWhatsApp", "");
+                      }
+                    }}
+                    onChange={(value) => setField("contactWhatsApp", value)}
+                  />
+                </div>
+              ) : (
+                <p className="mt-3 text-xs text-muted">
+                  Hidden on this listing.
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-primary/15 bg-card/60 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <label
+                    htmlFor="field-allowEmail"
+                    className="text-sm font-semibold text-text-main"
+                  >
+                    Email
+                  </label>
+                  <p className="text-xs text-muted">
+                    Clean inbox option for CVs and notes.
+                  </p>
+                </div>
+                <Switch
+                  id="field-allowEmail"
+                  checked={form.allowEmail}
+                  onCheckedChange={(checked) =>
+                    setField("allowEmail", Boolean(checked))
+                  }
+                />
+              </div>
+              {form.allowEmail ? (
+                <div className="mt-4">
+                  <LockedContactField
+                    label="Email address"
+                    name="contactEmail"
+                    type="email"
+                    value={form.contactEmail}
+                    custom={emailCustom}
+                    error={errors.contactEmail}
+                    placeholder="e.g. hr@company.com"
+                    inputRef={emailRef}
+                    onToggleCustom={() => {
+                      if (emailCustom) {
+                        setEmailCustom(false);
+                        setField("contactEmail", DEFAULTS.email);
+                      } else {
+                        setEmailCustom(true);
+                        setField("contactEmail", "");
+                      }
+                    }}
+                    onChange={(value) => setField("contactEmail", value)}
+                  />
+                </div>
+              ) : (
+                <p className="mt-3 text-xs text-muted">
+                  Hidden on this listing.
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-primary/15 bg-card/60 p-4 sm:col-span-2">
+              <div className="flex items-center justify-between gap-3">
+                <div>
+                  <label
+                    htmlFor="field-allowBooking"
+                    className="text-sm font-semibold text-text-main"
+                  >
+                    Book an intro call (Cal.com)
+                  </label>
+                  <p className="text-xs text-muted">
+                    Best for senior or confidential roles. Keep off for high-volume openings to protect your calendar.
+                  </p>
+                </div>
+                <Switch
+                  id="field-allowBooking"
+                  checked={form.allowBooking}
+                  onCheckedChange={(checked) =>
+                    setField("allowBooking", Boolean(checked))
+                  }
+                />
+              </div>
+              {form.allowBooking ? (
+                <div className="mt-4">
+                  <LockedContactField
+                    label="Cal.com link"
+                    name="bookingLink"
+                    type="url"
+                    value={form.bookingLink}
+                    custom={bookingCustom}
+                    error={errors.bookingLink}
+                    placeholder="e.g. https://cal.com/yasminblasi/intro"
+                    helpText="Optional separate Cal.com link for this role."
+                    maxLength={300}
+                    inputRef={bookingRef}
+                    onToggleCustom={() => {
+                      if (bookingCustom) {
+                        setBookingCustom(false);
+                        setField("bookingLink", DEFAULTS.calLink);
+                      } else {
+                        setBookingCustom(true);
+                        setField("bookingLink", "");
+                      }
+                    }}
+                    onChange={(value) => setField("bookingLink", value)}
+                  />
+                </div>
+              ) : (
+                <p className="mt-3 text-xs text-muted">
+                  Off by default. Candidates will not see a call booking button.
+                </p>
+              )}
+            </div>
 
             <EditorField
               id={tallyId}
@@ -672,7 +893,7 @@ export function JobEditor({
                   </a>
                 ) : (
                   <>
-                    Optional. When set, this form is the apply path.{" "}
+                    Optional. When set, this form is the primary apply path.{" "}
                     <a
                       href="https://tally.so/forms/create"
                       target="_blank"

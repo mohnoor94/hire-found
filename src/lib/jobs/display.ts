@@ -1,7 +1,41 @@
+import { DEFAULTS, type Job } from "./types";
+
 /**
  * Display helpers shared by public job list/detail UIs.
  * Behavior matches js/jobs.js.
  */
+
+export type ResolvedApplyChannels = {
+  hasTally: boolean;
+  hasWhatsApp: boolean;
+  hasEmail: boolean;
+  hasBooking: boolean;
+  bookingUrl: string;
+};
+
+/**
+ * Resolves enabled apply channels for a listing with backward-compatible defaults.
+ * WhatsApp and Email default ON; Call booking defaults OFF.
+ * Guarantees at least one fallback channel (Email) is enabled.
+ */
+export function resolveApplyChannels(
+  job: Pick<
+    Job,
+    "tallyFormId" | "allowWhatsApp" | "allowEmail" | "allowBooking" | "bookingLink"
+  >,
+): ResolvedApplyChannels {
+  const hasTally = Boolean(job.tallyFormId?.trim());
+  const hasWhatsApp = job.allowWhatsApp !== false;
+  let hasEmail = job.allowEmail !== false;
+  const hasBooking = job.allowBooking === true;
+  const bookingUrl = job.bookingLink?.trim() || DEFAULTS.calLink;
+
+  if (!hasTally && !hasWhatsApp && !hasEmail && !hasBooking) {
+    hasEmail = true;
+  }
+
+  return { hasTally, hasWhatsApp, hasEmail, hasBooking, bookingUrl };
+}
 
 export const CATEGORY_COLORS: Record<string, { bg: string; text: string }> = {
   hospitality: { bg: "bg-primary/10", text: "text-primary" },
@@ -22,6 +56,16 @@ export function truncateText(
 ): string {
   if (!text || text.length <= maxLength) return text || "";
   return text.slice(0, maxLength - 1) + "…";
+}
+
+export function isRecentJob(
+  timestamp: Date | null | undefined,
+  days = 7,
+): boolean {
+  if (!timestamp) return false;
+  const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
+  const diffMs = Date.now() - date.getTime();
+  return diffMs >= 0 && diffMs <= days * 86_400_000;
 }
 
 export function getRelativeTime(

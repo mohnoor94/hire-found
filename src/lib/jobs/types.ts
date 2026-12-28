@@ -32,6 +32,10 @@ export type Job = {
   contactWhatsApp?: string;
   contactEmail?: string;
   tallyFormId?: string;
+  allowWhatsApp?: boolean;
+  allowEmail?: boolean;
+  allowBooking?: boolean;
+  bookingLink?: string;
   createdAt: Date | null;
   updatedAt: Date | null;
   expiresAt: Date | null;

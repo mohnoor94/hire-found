@@ -6,6 +6,15 @@ import { JobEditor } from "./job-editor";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
+
 vi.mock("@/components/yasmin/rich-text-editor", () => ({
   RichTextEditor: ({
     value,
@@ -122,6 +131,103 @@ describe("JobEditor", () => {
 
     expect(onCancel).toHaveBeenCalledOnce();
     expect(document.body.textContent).not.toContain("Discard this draft?");
+  });
+  it("applies Email only and Exec call + Email presets and saves channel flags", () => {
+    const onSave = vi.fn();
+
+    act(() => {
+      root.render(
+        <JobEditor job={null} saving={false} onSave={onSave} onCancel={vi.fn()} />,
+      );
+    });
+
+    const presets = container.querySelector(
+      '[aria-label="Quick apply presets"]',
+    )!;
+    const emailOnly = Array.from(presets.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Email only",
+    )!;
+    const execCall = Array.from(presets.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "Exec call + Email",
+    )!;
+
+    act(() => {
+      emailOnly.click();
+    });
+    expect(container.textContent).toContain("Hidden on this listing.");
+    expect(container.querySelector("#field-contactWhatsApp")).toBeNull();
+    expect(container.querySelector("#field-contactEmail")).toBeTruthy();
+    expect(container.querySelector("#field-bookingLink")).toBeNull();
+
+    act(() => {
+      execCall.click();
+    });
+    expect(container.querySelector("#field-bookingLink")).toBeTruthy();
+
+    act(() => {
+      setNativeValue(
+        container.querySelector("#field-title") as HTMLInputElement,
+        "VP Operations",
+      );
+      setNativeValue(
+        container.querySelector("#field-category") as HTMLInputElement,
+        "hospitality",
+      );
+      setNativeValue(
+        container.querySelector("#field-location") as HTMLInputElement,
+        "Amman, Jordan",
+      );
+      const select = container.querySelector(
+        "#field-employmentType",
+      ) as HTMLSelectElement;
+      const setter = Object.getOwnPropertyDescriptor(
+        window.HTMLSelectElement.prototype,
+        "value",
+      )?.set;
+      setter?.call(select, "full-time");
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+
+    act(() => {
+      (container.querySelector("#editor-save-btn") as HTMLButtonElement).click();
+    });
+
+    expect(onSave).toHaveBeenCalledOnce();
+    const saved = onSave.mock.calls[0]![0];
+    expect(saved.allowWhatsApp).toBe(false);
+    expect(saved.allowEmail).toBe(true);
+    expect(saved.allowBooking).toBe(true);
+  });
+
+  it("blocks publishing when all apply channels are turned off", () => {
+    const onSave = vi.fn();
+
+    act(() => {
+      root.render(
+        <JobEditor job={null} saving={false} onSave={onSave} onCancel={vi.fn()} />,
+      );
+    });
+
+    const whatsAppSwitch = container.querySelector(
+      "#field-allowWhatsApp",
+    ) as HTMLButtonElement;
+    const emailSwitch = container.querySelector(
+      "#field-allowEmail",
+    ) as HTMLButtonElement;
+
+    act(() => {
+      whatsAppSwitch.click();
+      emailSwitch.click();
+    });
+
+    act(() => {
+      (container.querySelector("#editor-save-btn") as HTMLButtonElement).click();
+    });
+
+    expect(onSave).not.toHaveBeenCalled();
+    expect(container.textContent).toContain(
+      "Enable at least one way to apply",
+    );
   });
 });
 
