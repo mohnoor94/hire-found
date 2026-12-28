@@ -24,8 +24,14 @@ const STOPS = ["#speaking", "#training", "#hiring", "#about", "#your-seat"];
 const BACK = 140;
 
 /** The bar takes its colours from the section under it, and hides on the way down. */
-function useBar(fallback: "dark" | "light") {
-  const [bar, setBar] = useState({ tone: fallback, ground: undefined as string | undefined, open: true, away: false, at: "" });
+function useBar(fallback: "dark" | "light", fallbackGround?: string) {
+  const [bar, setBar] = useState({
+    tone: fallback,
+    ground: fallbackGround as string | undefined,
+    open: !fallbackGround,
+    away: false,
+    at: "",
+  });
   useEffect(() => {
     // The furthest point since the bar last came or went.
     let turn = window.scrollY;
@@ -71,7 +77,7 @@ function useBar(fallback: "dark" | "light") {
       window.removeEventListener("scroll", read);
       window.removeEventListener("resize", read);
     };
-  }, [fallback]);
+  }, [fallback, fallbackGround]);
   return bar;
 }
 
@@ -105,6 +111,7 @@ function NavChair({ under }: { under: string }) {
           ? [box.left + box.width / 2 - chair.offsetWidth / 2, middle + 14]
           : [box.right + 9, middle - chair.offsetHeight / 2 - 1];
       chair.style.translate = `${x - from.left}px ${y}px`;
+      chair.dataset.placed = "";
     };
     // The first time it is simply there; after that it moves.
     if (was.current !== under) chair.dataset.moved = "";
@@ -128,7 +135,7 @@ export function SiteNav() {
   const pathname = usePathname() || "/";
   const home = pathname === "/";
   const onJobs = pathname.startsWith("/jobs");
-  const bar = useBar(home ? "dark" : "light");
+  const bar = useBar(home || onJobs ? "dark" : "light", onJobs ? "plum" : undefined);
   const { open } = useBookingModal();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);

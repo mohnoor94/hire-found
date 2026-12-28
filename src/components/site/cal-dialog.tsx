@@ -17,8 +17,18 @@ import { DEFAULTS } from "@/lib/jobs/types";
 import { withBasePath } from "@/lib/base-path";
 import { PhoneDirectLineIllustration } from "@/components/illustrations";
 
+export type BookingModalOptions = {
+  note?: string;
+  calLink?: string;
+  title?: string;
+  subtitle?: string;
+};
+
 type BookingModalContextValue = {
-  open: (trigger?: HTMLElement | null, note?: string) => void;
+  open: (
+    trigger?: HTMLElement | null,
+    noteOrOptions?: string | BookingModalOptions,
+  ) => void;
   close: () => void;
   isOpen: boolean;
 };
@@ -38,7 +48,10 @@ export function useBookingModal() {
 declare global {
   interface Window {
     BookingModal?: {
-      open: (trigger?: HTMLElement | null, note?: string) => void;
+      open: (
+        trigger?: HTMLElement | null,
+        noteOrOptions?: string | BookingModalOptions,
+      ) => void;
       close: () => void;
       isOpen: boolean;
     };
@@ -47,10 +60,17 @@ declare global {
 
 const CAL_BRAND = "7A1E4A";
 const LOAD_TIMEOUT_MS = 12_000;
+const DEFAULT_BOOKING_TITLE = "Book time with Yasmin";
+const DEFAULT_BOOKING_SUBTITLE = "Hiring, speaking, or a workshop.";
 
 /** `note` is already filled in when the visitor reaches the booking form. */
 function calEmbedSrc(calLink: string, note?: string) {
-  const url = new URL(calLink);
+  let url: URL;
+  try {
+    url = new URL(calLink);
+  } catch {
+    url = new URL(DEFAULTS.calLink);
+  }
   url.searchParams.set("embed", "true");
   url.searchParams.set("theme", "light");
   url.searchParams.set("brandColor", CAL_BRAND);
@@ -67,6 +87,9 @@ export function CalDialog({
   onFrameLoad,
   vtName,
   note,
+  calLink,
+  title,
+  subtitle,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -74,8 +97,14 @@ export function CalDialog({
   onFrameLoad: () => void;
   vtName?: string | null;
   note?: string;
+  calLink?: string;
+  title?: string;
+  subtitle?: string;
 }) {
-  const embedSrc = calEmbedSrc(DEFAULTS.calLink, note);
+  const resolvedCalLink = calLink?.trim() || DEFAULTS.calLink;
+  const resolvedTitle = title?.trim() || DEFAULT_BOOKING_TITLE;
+  const resolvedSubtitle = subtitle?.trim() || DEFAULT_BOOKING_SUBTITLE;
+  const embedSrc = calEmbedSrc(resolvedCalLink, note);
   const whatsAppUrl = `https://wa.me/${DEFAULTS.whatsApp}?text=${encodeURIComponent("Hi Yasmin! I found you through your website.")}`;
 
   return (
@@ -105,10 +134,10 @@ export function CalDialog({
                 id="booking-modal-title"
                 className="font-accent text-base sm:text-lg leading-tight text-primary"
               >
-                Book time with Yasmin
+                {resolvedTitle}
               </DialogPrimitive.Title>
               <p className="text-xs text-muted">
-                Hiring, speaking, or a workshop.
+                {resolvedSubtitle}
               </p>
             </div>
             <DialogPrimitive.Close asChild>
@@ -146,7 +175,7 @@ export function CalDialog({
                 </p>
                 <div className="mt-6 flex w-full max-w-sm flex-col gap-3">
                   <a
-                    href={DEFAULTS.calLink}
+                    href={resolvedCalLink}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex min-h-11 touch-manipulation items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground select-none transition-transform duration-150 active:scale-95 active:bg-primary-dark"
@@ -224,6 +253,9 @@ export function CalDialogProvider({ children }: { children: ReactNode }) {
   const loadedRef = useRef(false);
   const [vtName, setVtName] = useState<string | null>(null);
   const [note, setNote] = useState<string>();
+  const [modalOptions, setModalOptions] = useState<
+    Pick<BookingModalOptions, "calLink" | "title" | "subtitle">
+  >({});
 
   const restoreFocus = useCallback(() => {
     focusBookingReturn(triggerRef.current);
@@ -235,9 +267,26 @@ export function CalDialogProvider({ children }: { children: ReactNode }) {
     queueMicrotask(restoreFocus);
   }, [restoreFocus]);
 
-  const open = useCallback((trigger?: HTMLElement | null, about?: string) => {
-    setNote(about);
-    triggerRef.current =
+  const open = useCallback(
+    (
+      trigger?: HTMLElement | null,
+      noteOrOptions?: string | BookingModalOptions,
+    ) => {
+      if (typeof noteOrOptions === "string") {
+        setNote(noteOrOptions);
+        setModalOptions({});
+      } else if (noteOrOptions) {
+        setNote(noteOrOptions.note);
+        setModalOptions({
+          calLink: noteOrOptions.calLink,
+          title: noteOrOptions.title,
+          subtitle: noteOrOptions.subtitle,
+        });
+      } else {
+        setNote(undefined);
+        setModalOptions({});
+      }
+      triggerRef.current =
       trigger ??
       (document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -307,6 +356,9 @@ export function CalDialogProvider({ children }: { children: ReactNode }) {
         onFrameLoad={onFrameLoad}
         vtName={vtName}
         note={note}
+        calLink={modalOptions.calLink}
+        title={modalOptions.title}
+        subtitle={modalOptions.subtitle}
       />
     </BookingModalContext.Provider>
   );

@@ -6,6 +6,15 @@ import type { Job } from "@/lib/jobs";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
 
+vi.stubGlobal(
+  "ResizeObserver",
+  class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  },
+);
+
 const authState = vi.hoisted(() => ({
   status: "signed-out" as
     | "loading"

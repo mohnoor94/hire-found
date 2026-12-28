@@ -36,7 +36,10 @@ export const metadata: Metadata = {
 
 function JobsFallback() {
   return (
-    <section className="bg-warm px-[var(--edge)] py-12 lg:py-16" aria-label="Job listings">
+    <section
+      className="bg-warm px-[var(--edge)] pt-[calc(var(--site-nav-offset)+2rem)] pb-16"
+      aria-label="Job listings"
+    >
       <div className="site-width">
         <JobsSkeletons count={4} />
       </div>
@@ -51,10 +54,7 @@ export default function JobsPage() {
         Skip to content
       </a>
       <SiteNav />
-      <main
-        id="main-content"
-        className="page-transition-enter pt-[calc(var(--site-nav-offset)+1.5rem)]"
-      >
+      <main id="main-content" className="page-transition-enter">
         <Suspense fallback={<JobsFallback />}>
           <JobsPageClient />
         </Suspense>

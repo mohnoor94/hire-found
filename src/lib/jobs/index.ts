@@ -51,10 +51,14 @@ export {
   CATEGORY_COLORS,
   containsArabic,
   truncateText,
+  isRecentJob,
   getRelativeTime,
   getCategories,
   filterByCategory,
   categoryLabel,
   categoryColors,
   formatRichText,
+  resolveApplyChannels,
+  type ResolvedApplyChannels,
 } from "./display";
+export { DEMO_JOBS, isDemoMode } from "./demo-jobs";

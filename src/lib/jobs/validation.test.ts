@@ -226,4 +226,34 @@ describe("form validation rejects invalid data", () => {
       { numRuns: 100 },
     );
   });
+
+  it("rejects invalid bookingLink when allowBooking is true", () => {
+    const result = validateForm({
+      title: "VP Operations",
+      slug: "vp-operations",
+      category: "hospitality",
+      location: "Amman, Jordan",
+      employmentType: "full-time",
+      allowBooking: true,
+      bookingLink: "not-a-url",
+    });
+    expect(result.valid).toBe(false);
+    expect(result.errors).toHaveProperty("bookingLink");
+  });
+
+  it("rejects form when all apply channels are disabled without Tally", () => {
+    const result = validateForm({
+      title: "Front Desk Agent",
+      slug: "front-desk-agent",
+      category: "hospitality",
+      location: "Amman, Jordan",
+      employmentType: "full-time",
+      allowWhatsApp: false,
+      allowEmail: false,
+      allowBooking: false,
+      tallyFormId: "",
+    });
+    expect(result.valid).toBe(false);
+    expect(result.errors).toHaveProperty("applyChannels");
+  });
 });

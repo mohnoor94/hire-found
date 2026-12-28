@@ -26,9 +26,14 @@ const VALIDATION_RULES: Record<string, FieldRules> = {
     required: false,
     pattern: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
   },
+  bookingLink: {
+    required: false,
+    maxLength: 300,
+    pattern: /^https?:\/\/\S+$/,
+  },
 };
 
-export type JobFormData = Record<string, string | undefined | null>;
+export type JobFormData = Record<string, string | boolean | undefined | null>;
 
 export type ValidationResult = {
   valid: boolean;
@@ -50,6 +55,8 @@ function getPatternErrorMessage(field: string): string {
       return "WhatsApp number must contain only digits (7–15 characters)";
     case "contactEmail":
       return "Please enter a valid email address";
+    case "bookingLink":
+      return "Booking link must start with http:// or https://";
     default:
       return `${formatFieldLabel(field)} format is invalid`;
   }
@@ -60,6 +67,16 @@ export function validateForm(formData: JobFormData): ValidationResult {
   const errors: Record<string, string> = {};
 
   for (const [field, rules] of Object.entries(VALIDATION_RULES)) {
+    if (field === "contactWhatsApp" && formData.allowWhatsApp === false) {
+      continue;
+    }
+    if (field === "contactEmail" && formData.allowEmail === false) {
+      continue;
+    }
+    if (field === "bookingLink" && formData.allowBooking !== true) {
+      continue;
+    }
+
     const value = formData[field] ?? "";
     const trimmed =
       typeof value === "string" ? value.trim() : String(value).trim();
@@ -101,6 +118,16 @@ export function validateForm(formData: JobFormData): ValidationResult {
       errors[field] = getPatternErrorMessage(field);
       continue;
     }
+  }
+
+  const hasWhatsApp = formData.allowWhatsApp !== false;
+  const hasEmail = formData.allowEmail !== false;
+  const hasBooking = formData.allowBooking === true;
+  const hasTally = Boolean(String(formData.tallyFormId ?? "").trim());
+
+  if (!hasWhatsApp && !hasEmail && !hasBooking && !hasTally) {
+    errors.applyChannels =
+      "Enable at least one way to apply (WhatsApp, email, call booking, or a Tally form).";
   }
 
   return { valid: Object.keys(errors).length === 0, errors };
