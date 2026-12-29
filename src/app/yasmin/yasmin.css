@@ -87,6 +87,7 @@ body:has(.hf-admin) [dir="rtl"] {
   --wall: #fff8f3;
   --pane: #ffffff;
   --ink: var(--ys-plum);
+  --kind: var(--ys-berry);
   --act: var(--ys-plum);
   --on-act: var(--ys-paper);
 }
@@ -102,6 +103,7 @@ body:has(.hf-admin) [dir="rtl"] {
   --wall: #4d1031;
   --pane: #5f1a40;
   --ink: var(--ys-paper);
+  --kind: #ffc7a6;
   --act: var(--ys-paper);
   --on-act: var(--ys-plum);
 }
@@ -220,29 +222,70 @@ body:has(.hf-admin) [dir="rtl"] {
 .ys-room h1 span {
   display: block;
 }
-.ys-nudge {
+.ys-kind {
   max-width: 27rem;
-  min-height: 11.5rem;
-  margin-top: clamp(1.5rem, 4.5vh, 2.75rem);
+  margin-top: clamp(1.25rem, 3.4vh, 2rem);
 }
-.ys-nudge > p:first-child {
-  font-size: clamp(1.3rem, 1.9vw, 1.7rem);
+.ys-kind p {
+  color: var(--kind);
+  font-family: var(--font-kind), Georgia, serif;
+  font-size: clamp(1.5rem, 2.35vw, 2.1rem);
+  font-style: italic;
   font-weight: 500;
-  line-height: 1.24;
-  letter-spacing: -0.025em;
+  line-height: 1.22;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.ys-kind .ys-room-link {
+  margin-top: 0.35rem;
+  font-size: 1rem;
+}
+
+/* The question about a role: paper on her wall, the same day and night. */
+.ys-ask {
+  --act: var(--ys-plum);
+  --on-act: var(--ys-paper);
+  --ink: var(--ys-plum);
+  max-width: 25rem;
+  margin-top: clamp(1rem, 2.4vh, 1.5rem);
+  padding: 1.25rem 1.4rem 1.1rem;
+  border-radius: 1.25rem;
+  background-color: var(--ys-paper);
+  color: var(--ys-plum);
+  font-size: 1.125rem;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
   overflow-wrap: break-word;
-  text-wrap: pretty;
   outline: none;
 }
-.ys-nudge-acts {
+.ys-ask-reply {
+  font-weight: 600;
+}
+.ys-ask-reply + div {
+  margin-top: 0.6rem;
+}
+.ys-ask-reply:last-child {
+  padding-bottom: 0.2rem;
+}
+.ys-ask-acts {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1.5rem;
-  margin-top: 1.4rem;
-}
-.ys-nudge-failed {
+  gap: 0.25rem 1.25rem;
   margin-top: 0.9rem;
+}
+.ys-ask .ys-room-btn {
+  min-height: 2.9rem;
+  padding: 0 1.25rem;
+  font-size: 1rem;
+}
+.ys-ask .ys-room-link {
+  font-size: 1rem;
+}
+.ys-ask-failed {
+  margin-top: 0.6rem;
+  color: var(--ys-danger);
+  font-size: 1rem;
   font-weight: 600;
 }
 .ys-her {
@@ -274,13 +317,9 @@ body:has(.hf-admin) [dir="rtl"] {
   transition: background-color 700ms ease;
 }
 
-.ys-nudge-in {
+.ys-in {
   display: block;
   animation: ys-rise 550ms var(--ys-step) both;
-}
-.ys-nudge-acts.ys-nudge-in {
-  display: flex;
-  animation-delay: 80ms;
 }
 .ys-her {
   animation: ys-rise 800ms var(--ys-step) both;
@@ -305,15 +344,19 @@ body:has(.hf-admin) [dir="rtl"] {
     /* "Good afternoon," is 6.3em wide and has to stay on one line. */
     font-size: min(calc((100vw - 2rem) / 6.4), 6.4rem);
   }
-  .ys-nudge {
+  .ys-kind,
+  .ys-ask {
     max-width: 34rem;
-    margin-top: 1.25rem;
+  }
+  .ys-kind {
+    margin-top: 1rem;
   }
   .ys-her {
     position: relative;
     right: auto;
     align-self: flex-end;
     margin: auto -12vw 0 0;
+    padding-top: 1.5rem;
   }
   .ys-window {
     right: 12vw;
@@ -869,7 +912,7 @@ body:has(.hf-admin) [dir="rtl"] {
     filter: none !important;
   }
   .ys-her,
-  .ys-nudge-in {
+  .ys-in {
     animation: none !important;
   }
   .ys-nav,

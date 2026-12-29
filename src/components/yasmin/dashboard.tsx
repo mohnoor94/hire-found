@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Job } from "@/lib/jobs/types";
 import { filterJobs, type ChannelFilter } from "@/lib/jobs/filters";
+import type { Answers } from "@/lib/yasmin/nudges";
 import { formatCategoryLabel } from "@/lib/yasmin/labels";
 import { withBasePath } from "@/lib/base-path";
 import { HerRoom } from "./her-room";
@@ -44,8 +45,10 @@ type DashboardProps = {
   onDuplicate: (job: Job) => void;
   onDelete: (job: Job) => void;
   onToggleActive: (job: Job) => void;
+  answers: Answers;
+  onAnswer: (key: string) => void;
   onExtend: (job: Job, expiresAt: Date) => Promise<boolean>;
-  onFound: (job: Job) => Promise<boolean>;
+  onShow: (job: Job, visible: boolean) => Promise<boolean>;
   togglingId: string | null;
 };
 
@@ -62,8 +65,10 @@ export function YasminDashboard({
   onDuplicate,
   onDelete,
   onToggleActive,
+  answers,
+  onAnswer,
   onExtend,
-  onFound,
+  onShow,
   togglingId,
 }: DashboardProps) {
   const [searchText, setSearchText] = useState("");
@@ -153,8 +158,11 @@ export function YasminDashboard({
         jobs={jobs}
         now={now}
         ready={jobs.length > 0 || (!loading && !error)}
+        answers={answers}
+        onAnswer={onAnswer}
         onExtend={onExtend}
-        onFound={onFound}
+        onShow={onShow}
+        onNewJob={onNewJob}
       />
 
       {/* Act 2: Warm Paper Studio Desk */}

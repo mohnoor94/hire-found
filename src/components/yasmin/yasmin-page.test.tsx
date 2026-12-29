@@ -133,6 +133,7 @@ vi.mock("@/components/yasmin/rich-text-editor", () => ({
   createYasminEditorExtensions: () => [],
 }));
 
+import { NOTES } from "@/lib/yasmin/notes";
 import { YasminPageClient } from "./yasmin-page-client";
 
 describe("YasminPageClient", () => {
@@ -235,7 +236,7 @@ describe("YasminPageClient", () => {
 
   describe("nudges", () => {
     const days = (n: number) => new Date(Date.now() + n * 86_400_000);
-    const nudge = () => container.querySelector(".ys-nudge")!;
+    const nudge = () => container.querySelector(".ys-ask")!;
 
     async function openWith(jobs: Job[]) {
       mockFetchAll.mockResolvedValueOnce(jobs);
@@ -249,12 +250,6 @@ describe("YasminPageClient", () => {
       await act(async () => {
         root.render(<YasminPageClient />);
       });
-      // Her own dates come first on their day. Step past them.
-      while (Array.from(nudge().querySelectorAll("button")).some(
-        (btn) => btn.textContent === "Next",
-      )) {
-        await press("Next");
-      }
     }
 
     async function press(label: string) {
@@ -295,7 +290,6 @@ describe("YasminPageClient", () => {
       expected.setDate(expected.getDate() + 14);
       expect(until).toEqual(expected);
       expect(nudge().textContent).toContain("Done. It's open until");
-      expect(nudge().textContent).toContain("Nothing else needs you today.");
     });
 
     it("takes a filled role off the site", async () => {
@@ -305,19 +299,58 @@ describe("YasminPageClient", () => {
       );
       await press("Yes, I found them");
       expect(mockToggle).toHaveBeenCalledWith("long-1", false);
-      expect(nudge().textContent).toContain("That role is off your site now.");
+      expect(nudge().textContent).toContain("The role is off your site now.");
     });
 
     it("changes nothing on a no, and does not ask again after a reload", async () => {
       await openWith([openLong]);
       await press("Still looking");
       expect(mockToggle).not.toHaveBeenCalled();
-      expect(nudge().textContent).toContain("nothing needs you today");
+      expect(nudge().textContent).toBe("Okay, we'll ask again in two weeks.");
 
       act(() => root.unmount());
       root = createRoot(container);
       await openWith([openLong]);
-      expect(nudge().textContent).toContain("nothing needs you today");
+      expect(nudge()).toBeNull();
+    });
+
+    it("puts a saved role on the site, but never asks about one she just hid", async () => {
+      await openWith([fresh, { ...sampleJobs[1]!, createdAt: days(-3) }]);
+      expect(nudge().textContent).toContain(
+        "Inactive Role is saved, but only you can see it.",
+      );
+      await press("Put it on my site");
+      expect(mockToggle).toHaveBeenCalledWith("2", true);
+      expect(nudge().textContent).toContain("It's on your site.");
+
+      await act(async () => {
+        (
+          container.querySelector(
+            '[aria-label="Toggle active status for Inactive Role"]',
+          ) as HTMLButtonElement
+        ).click();
+      });
+      expect(mockToggle).toHaveBeenLastCalledWith("2", false);
+      expect(nudge().textContent).not.toContain("only you can see it");
+    });
+
+    it("asks who she is looking for when no role is open", async () => {
+      await openWith([]);
+      expect(nudge().textContent).toContain("Who are you looking for next?");
+      await press("Add a role");
+      expect(container.querySelector("#field-title")).toBeTruthy();
+    });
+
+    it("always has a kind word, and another one when she asks", async () => {
+      await openWith([fresh]);
+      const note = () => container.querySelector(".ys-kind p")!.textContent!;
+      const first = note();
+      expect(NOTES).toContain(first);
+      await act(async () => {
+        (container.querySelector(".ys-kind button") as HTMLButtonElement).click();
+      });
+      expect(NOTES).toContain(note());
+      expect(note()).not.toBe(first);
     });
 
     it("keeps the question when saving fails", async () => {
@@ -332,7 +365,7 @@ describe("YasminPageClient", () => {
       quiet.mockRestore();
     });
 
-    it("never says nothing is needed when the roles could not load", async () => {
+    it("asks nothing about roles when they could not load", async () => {
       const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
       mockFetchAll.mockReset();
       mockFetchAll.mockRejectedValueOnce(new Error("offline"));
@@ -346,7 +379,7 @@ describe("YasminPageClient", () => {
       await act(async () => {
         root.render(<YasminPageClient />);
       });
-      expect(nudge().textContent).toBe("");
+      expect(nudge()).toBeNull();
       expect(container.textContent).toContain("Could not load your seats");
       quiet.mockRestore();
     });

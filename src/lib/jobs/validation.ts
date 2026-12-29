@@ -33,7 +33,10 @@ const VALIDATION_RULES: Record<string, FieldRules> = {
   },
 };
 
-export type JobFormData = Record<string, string | boolean | undefined | null>;
+export type JobFormData = Record<
+  string,
+  string | boolean | Date | undefined | null
+>;
 
 export type ValidationResult = {
   valid: boolean;

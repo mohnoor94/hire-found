@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Job } from "@/lib/jobs/types";
 import {
-  answerNudge,
+  answer,
   extendedExpiry,
   getNudges,
   loadAnswers,
@@ -30,7 +30,7 @@ function job(id: string, over: Partial<Job> = {}): Job {
 }
 
 const texts = (jobs: Job[], answers: Answers = {}, now = NOW) =>
-  getNudges(jobs, answers, now, []).map((nudge) => nudge.text);
+  getNudges(jobs, answers, now).map((nudge) => nudge.text);
 
 describe("getNudges", () => {
   beforeEach(() => {
@@ -41,7 +41,7 @@ describe("getNudges", () => {
     vi.useRealTimers();
   });
 
-  it("stays quiet for fresh roles and hidden roles", () => {
+  it("stays quiet for fresh roles and old hidden roles", () => {
     expect(
       texts([
         job("a"),
@@ -54,16 +54,14 @@ describe("getNudges", () => {
     ).toEqual([]);
   });
 
-  it("shows her own date on that day only, before the roles", () => {
-    const dates = [
-      { day: "2026-12-29", text: "Big day.", link: { label: "Go", href: "#" } },
-    ];
-    const jobs = [job("a", { expiresAt: daysFromNow(1) })];
-    expect(getNudges(jobs, {}, NOW, dates).map((n) => n.kind)).toEqual([
-      "date",
-      "closing",
+  it("offers to open a role she saved but has not shown", () => {
+    const hidden = (id: string, days: number) =>
+      job(id, { isActive: false, createdAt: daysFromNow(days) });
+    expect(
+      texts([hidden("justnow", 0), hidden("a", -1), hidden("old", -31)]),
+    ).toEqual([
+      "Role a is saved, but only you can see it. Ready to put it on your site?",
     ]);
-    expect(getNudges([], {}, daysFromNow(1), dates)).toEqual([]);
   });
 
   it("says when a role closes in plain words, soonest first", () => {
@@ -108,23 +106,19 @@ describe("getNudges", () => {
     let answers: Answers = {};
     let asked = 0;
     for (;;) {
-      const next = getNudges(jobs, answers, NOW, [])[0];
+      const next = getNudges(jobs, answers, NOW)[0];
       if (!next) break;
-      answers = answerNudge(answers, next, NOW);
+      answers = answer(answers, next.key, NOW);
       asked += 1;
     }
     expect(asked).toBe(3);
-    expect(getNudges(jobs, answers, daysFromNow(1), [])).toHaveLength(2);
-    expect(getNudges(jobs, answers, daysFromNow(15), [])).toHaveLength(3);
+    expect(getNudges(jobs, answers, daysFromNow(1))).toHaveLength(2);
+    expect(getNudges(jobs, answers, daysFromNow(15))).toHaveLength(3);
   });
 
   it("does not bring back a role she let close, unless its date changes", () => {
     const closing = job("a", { expiresAt: daysFromNow(2) });
-    const answers = answerNudge(
-      {},
-      getNudges([closing], {}, NOW, [])[0]!,
-      NOW,
-    );
+    const answers = answer({}, getNudges([closing], {}, NOW)[0]!.key, NOW);
     expect(texts([closing], answers)).toEqual([]);
     expect(texts([closing], answers, daysFromNow(30))).toEqual([]);
     expect(

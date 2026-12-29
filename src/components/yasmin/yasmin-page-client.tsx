@@ -18,6 +18,12 @@ import {
 } from "@/lib/jobs/shortcuts";
 import { randomSlugSuffix, slugFromTitle } from "@/lib/jobs/slug";
 import { getCelebrationToast, getDaylight } from "@/lib/yasmin/greeting";
+import {
+  answer,
+  hiddenKey,
+  loadAnswers,
+  saveAnswers,
+} from "@/lib/yasmin/nudges";
 import { withBasePath } from "@/lib/base-path";
 import { useAdminAuth } from "@/hooks/use-admin-auth";
 import { AuthViews } from "./auth-views";
@@ -45,6 +51,7 @@ export function YasminPageClient() {
   const [deleting, setDeleting] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [celebrating, setCelebrating] = useState(false);
+  const [answers, setAnswers] = useState(loadAnswers);
   const [now, setNow] = useState(() => new Date());
   const loadedRef = useRef(false);
   const editorRef = useRef<JobEditorHandle>(null);
@@ -134,6 +141,7 @@ export function YasminPageClient() {
     delete rest.id;
     delete rest.createdAt;
     delete rest.updatedAt;
+    delete rest.expiresAt;
     setEditingJob(null);
     setDuplicateSource({
       ...rest,
@@ -211,6 +219,13 @@ export function YasminPageClient() {
     [refreshJobs],
   );
 
+  const handleAnswer = useCallback(
+    (key: string) => setAnswers((prev) => answer(prev, key, new Date())),
+    [],
+  );
+
+  useEffect(() => saveAnswers(answers), [answers]);
+
   const handleToggleActive = useCallback(async (job: Job) => {
     setTogglingId(job.id);
     const next = !job.isActive;
@@ -223,6 +238,7 @@ export function YasminPageClient() {
         setCelebrating(true);
         toast.success(getCelebrationToast("activate"));
       } else {
+        handleAnswer(hiddenKey(job.id));
         toast.info("Tucked backstage for whenever you need it.");
       }
     } catch (err) {
@@ -231,7 +247,7 @@ export function YasminPageClient() {
     } finally {
       setTogglingId(null);
     }
-  }, []);
+  }, [handleAnswer]);
 
   const handleExtend = useCallback(async (job: Job, expiresAt: Date) => {
     try {
@@ -246,19 +262,23 @@ export function YasminPageClient() {
     }
   }, []);
 
-  const handleFound = useCallback(async (job: Job) => {
-    try {
-      await toggleJobActive(job.id, false);
-      setJobs((prev) =>
-        prev.map((j) => (j.id === job.id ? { ...j, isActive: false } : j)),
-      );
-      setCelebrating(true);
-      return true;
-    } catch (err) {
-      console.error("Failed to close a filled role:", err);
-      return false;
-    }
-  }, []);
+  const handleShow = useCallback(
+    async (job: Job, visible: boolean) => {
+      try {
+        await toggleJobActive(job.id, visible);
+        setJobs((prev) =>
+          prev.map((j) => (j.id === job.id ? { ...j, isActive: visible } : j)),
+        );
+        if (!visible) handleAnswer(hiddenKey(job.id));
+        setCelebrating(true);
+        return true;
+      } catch (err) {
+        console.error("Failed to change a role's visibility:", err);
+        return false;
+      }
+    },
+    [handleAnswer],
+  );
 
   const handleConfirmDelete = useCallback(async () => {
     if (!deleteTarget) return;
@@ -370,7 +390,9 @@ export function YasminPageClient() {
             onDelete={setDeleteTarget}
             onToggleActive={(job) => void handleToggleActive(job)}
             onExtend={handleExtend}
-            onFound={handleFound}
+            answers={answers}
+            onAnswer={handleAnswer}
+            onShow={handleShow}
             togglingId={togglingId}
           />
         ) : (

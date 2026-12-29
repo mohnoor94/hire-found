@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import type { Job } from "@/lib/jobs/types";
+import { hasClosed } from "@/lib/jobs/closing-date";
 import { getRelativeTime, resolveApplyChannels } from "@/lib/jobs/display";
 import { formatCategoryLabel, formatEmploymentType } from "@/lib/yasmin/labels";
 import { withBasePath } from "@/lib/base-path";
@@ -35,7 +36,7 @@ const LEADERSHIP_PATTERN =
 
 function formatExpiry(date: Date | null | undefined): string | null {
   if (!date) return null;
-  return `Expires ${date.toLocaleDateString("en-GB", {
+  return `${hasClosed(date) ? "Closed" : "Closes"} ${date.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -97,8 +98,11 @@ export function DashboardJobCard({
     ? "search"
     : "recruitment";
 
+  const closed = isActive && hasClosed(job.expiresAt);
   const statusLabel = !isActive
     ? "Backstage"
+    : closed
+      ? "Closed, so it's off your site"
     : isLeadSeat
       ? "Spotlight on /jobs"
       : "In the room";
@@ -185,7 +189,7 @@ export function DashboardJobCard({
                   isDark ? "text-[#f6dbe4]" : "text-[#6d4359]"
                 }`}
               >
-                {isActive ? "Live" : "Draft"}
+                {closed ? "Closed" : isActive ? "Live" : "Draft"}
               </span>
               <Switch
                 checked={isActive}
