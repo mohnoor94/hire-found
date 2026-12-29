@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { User } from "firebase/auth";
-import { ENCOURAGEMENT_NOTES } from "@/lib/yasmin/greeting";
+import { DAILY_AFFIRMATIONS } from "@/lib/yasmin/greeting";
 import { GreetingCard } from "./greeting-card";
 import { YasminOracleNote } from "./yasmin-oracle-note";
 
@@ -130,47 +130,33 @@ describe("GreetingCard & YasminOracleNote", () => {
     vi.useRealTimers();
   });
 
-  it("switches encouragement moods cleanly without emojis or em dashes", async () => {
+  it("shows one note at a time from all affirmations with no category pills", async () => {
     vi.useFakeTimers();
     await act(async () => {
       root.render(<YasminOracleNote />);
     });
 
-    const moodGroup = container.querySelector('[aria-label="Encouragement mood"]');
-    expect(moodGroup).toBeTruthy();
+    expect(container.querySelector('[aria-label="Encouragement mood"]')).toBeNull();
+    const firstQuote = container.querySelector("blockquote")?.textContent || "";
+    expect(DAILY_AFFIRMATIONS).toContain(firstQuote);
+    expect(firstQuote).not.toContain("—");
+    expect(firstQuote).not.toMatch(EMOJI_PATTERN);
 
-    const yourGiftBtn = Array.from(moodGroup!.querySelectorAll("button")).find(
-      (btn) => btn.textContent === "Your gift",
-    )!;
-    const breathBtn = Array.from(moodGroup!.querySelectorAll("button")).find(
-      (btn) => btn.textContent === "Take a breath",
-    )!;
-
+    const refreshBtn = container.querySelector(
+      '[aria-label="Refresh daily spark"]',
+    ) as HTMLButtonElement;
     await act(async () => {
-      yourGiftBtn.click();
+      refreshBtn.click();
     });
     await act(async () => {
       vi.advanceTimersByTime(200);
     });
 
-    expect(yourGiftBtn.getAttribute("aria-pressed")).toBe("true");
-    const giftQuote = container.querySelector("blockquote")?.textContent || "";
-    expect(ENCOURAGEMENT_NOTES["your-gift"]).toContain(giftQuote);
-    expect(giftQuote).not.toContain("—");
-    expect(giftQuote).not.toMatch(EMOJI_PATTERN);
-
-    await act(async () => {
-      breathBtn.click();
-    });
-    await act(async () => {
-      vi.advanceTimersByTime(200);
-    });
-
-    expect(breathBtn.getAttribute("aria-pressed")).toBe("true");
-    const breathQuote = container.querySelector("blockquote")?.textContent || "";
-    expect(ENCOURAGEMENT_NOTES["take-a-breath"]).toContain(breathQuote);
-    expect(breathQuote).not.toContain("—");
-    expect(breathQuote).not.toMatch(EMOJI_PATTERN);
+    const nextQuote = container.querySelector("blockquote")?.textContent || "";
+    expect(DAILY_AFFIRMATIONS).toContain(nextQuote);
+    expect(nextQuote).not.toBe(firstQuote);
+    expect(nextQuote).not.toContain("—");
+    expect(nextQuote).not.toMatch(EMOJI_PATTERN);
     vi.useRealTimers();
   });
 });

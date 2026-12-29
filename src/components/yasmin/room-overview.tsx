@@ -1,7 +1,6 @@
 "use client";
 
 import type { Job } from "@/lib/jobs/types";
-import { resolveApplyChannels } from "@/lib/jobs/display";
 import { Plus } from "lucide-react";
 
 type RoomOverviewProps = {
@@ -31,9 +30,6 @@ export function RoomOverview({
   const uniqueAreas = [
     ...new Set(activeJobs.map((job) => job.location?.trim()).filter(Boolean)),
   ] as string[];
-  const bookingCount = activeJobs.filter(
-    (job) => resolveApplyChannels(job).hasBooking,
-  ).length;
 
   const isLoadingEmpty = loading && jobs.length === 0;
 
@@ -105,21 +101,13 @@ export function RoomOverview({
         </div>
 
         <div className="ys-strip-cell">
-          <p className="text-xs font-medium text-[#6d4359]">Cities</p>
+          <p className="text-xs font-medium text-[#6c4356]">Cities</p>
           <p className="mt-1 text-[1.45rem] leading-none font-normal tracking-[-0.02em] text-[#3d0a26] tabular-nums">
             {isLoadingEmpty ? "-" : uniqueAreas.length}
           </p>
-          <p className="mt-1.5 truncate text-xs text-[#6d4359]" title={citiesCaption}>
+          <p className="mt-1.5 truncate text-xs text-[#6c4356]" title={citiesCaption}>
             {citiesCaption}
           </p>
-        </div>
-
-        <div className="ys-strip-cell">
-          <p className="text-xs font-medium text-[#6d4359]">Intro calls</p>
-          <p className="mt-1 text-[1.45rem] leading-none font-normal tracking-[-0.02em] text-[#3d0a26] tabular-nums">
-            {isLoadingEmpty ? "-" : bookingCount}
-          </p>
-          <p className="mt-1.5 text-xs text-[#6d4359]">With Cal.com open</p>
         </div>
       </div>
 

@@ -289,7 +289,7 @@ export function pickNextAffirmation(
 
 export function getDailyFeaturedAffirmation(
   date: Date = new Date(),
-  mood: EncouragementMood = "keep-going",
+  mood?: EncouragementMood,
 ): string {
   const pool = getAffirmationPool(mood);
   const startOfYear = new Date(date.getFullYear(), 0, 0);
