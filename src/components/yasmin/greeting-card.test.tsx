@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { User } from "firebase/auth";
+import { ENCOURAGEMENT_NOTES } from "@/lib/yasmin/greeting";
 import { GreetingCard } from "./greeting-card";
 import { YasminOracleNote } from "./yasmin-oracle-note";
 
@@ -28,7 +29,7 @@ describe("GreetingCard & YasminOracleNote", () => {
     container.remove();
   });
 
-  it("renders Yasmin greeting with Arabic line, zero emojis, and zero em dashes", async () => {
+  it("renders Yasmin greeting without Arabic text, emojis, or em dashes", async () => {
     const user = {
       uid: "u-yasmin",
       displayName: "Yasmin Blasi",
@@ -41,7 +42,8 @@ describe("GreetingCard & YasminOracleNote", () => {
     });
 
     expect(container.textContent).toContain("Yasmin");
-    expect(container.querySelector('[lang="ar"]')?.textContent).toContain("ياسمين");
+    expect(container.querySelector('[lang="ar"]')).toBeNull();
+    expect(container.textContent).not.toContain("يعطيكِ");
     expect(container.textContent).not.toMatch(EMOJI_PATTERN);
     expect(container.textContent).not.toContain("—");
     expect(container.textContent).not.toContain("&mdash;");
@@ -71,6 +73,7 @@ describe("GreetingCard & YasminOracleNote", () => {
     });
 
     expect(container.textContent).toContain("Two chairs and one honest talk.");
+    expect(container.textContent).toContain("A note to keep you going");
     expect(container.textContent).toContain("Next note");
     expect(container.textContent).not.toMatch(EMOJI_PATTERN);
     expect(container.textContent).not.toContain("—");
@@ -121,8 +124,53 @@ describe("GreetingCard & YasminOracleNote", () => {
     });
 
     expect(container.textContent).toContain("Next note");
+    expect(container.textContent).not.toContain("Initial note for Yasmin.");
     expect(container.textContent).not.toContain("—");
     expect(container.textContent).not.toMatch(EMOJI_PATTERN);
+    vi.useRealTimers();
+  });
+
+  it("switches encouragement moods cleanly without emojis or em dashes", async () => {
+    vi.useFakeTimers();
+    await act(async () => {
+      root.render(<YasminOracleNote />);
+    });
+
+    const moodGroup = container.querySelector('[aria-label="Encouragement mood"]');
+    expect(moodGroup).toBeTruthy();
+
+    const yourGiftBtn = Array.from(moodGroup!.querySelectorAll("button")).find(
+      (btn) => btn.textContent === "Your gift",
+    )!;
+    const breathBtn = Array.from(moodGroup!.querySelectorAll("button")).find(
+      (btn) => btn.textContent === "Take a breath",
+    )!;
+
+    await act(async () => {
+      yourGiftBtn.click();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(200);
+    });
+
+    expect(yourGiftBtn.getAttribute("aria-pressed")).toBe("true");
+    const giftQuote = container.querySelector("blockquote")?.textContent || "";
+    expect(ENCOURAGEMENT_NOTES["your-gift"]).toContain(giftQuote);
+    expect(giftQuote).not.toContain("—");
+    expect(giftQuote).not.toMatch(EMOJI_PATTERN);
+
+    await act(async () => {
+      breathBtn.click();
+    });
+    await act(async () => {
+      vi.advanceTimersByTime(200);
+    });
+
+    expect(breathBtn.getAttribute("aria-pressed")).toBe("true");
+    const breathQuote = container.querySelector("blockquote")?.textContent || "";
+    expect(ENCOURAGEMENT_NOTES["take-a-breath"]).toContain(breathQuote);
+    expect(breathQuote).not.toContain("—");
+    expect(breathQuote).not.toMatch(EMOJI_PATTERN);
     vi.useRealTimers();
   });
 });

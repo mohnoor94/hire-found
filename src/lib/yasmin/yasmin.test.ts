@@ -3,17 +3,20 @@ import { ALLOWED_EMAILS, isEmailAllowed } from "@/lib/yasmin/auth";
 import {
   CELEBRATION_TOASTS,
   DAILY_AFFIRMATIONS,
+  ENCOURAGEMENT_MOODS,
+  ENCOURAGEMENT_NOTES,
   GREETING_TEMPLATES,
   SUBTITLES,
   extractFirstName,
   formatAtelierDate,
-  getArabicGreeting,
   getCelebrationToast,
   getContextualGreetings,
+  getDailyFeaturedAffirmation,
   getGreeting,
   getTimeOfDayMood,
   pickAffirmation,
   pickGreeting,
+  pickNextAffirmation,
   splitTrailingEmoji,
   truncateUserIdentifier,
 } from "@/lib/yasmin/greeting";
@@ -49,18 +52,6 @@ describe("greeting helpers", () => {
     expect(getGreeting(14)).toBe("Good afternoon");
     expect(getGreeting(20)).toBe("Good evening");
     expect(getGreeting(2)).toBe("Good evening");
-  });
-
-  it("returns authentic Jordanian Arabic greeting by time of day", () => {
-    expect(getArabicGreeting(new Date("2026-10-10T08:00:00"))).toBe(
-      "صباح الخير يا ياسمين",
-    );
-    expect(getArabicGreeting(new Date("2026-10-10T14:00:00"))).toBe(
-      "يعطيكِ العافية يا ياسمين",
-    );
-    expect(getArabicGreeting(new Date("2026-10-10T21:00:00"))).toBe(
-      "مساء الخير يا ياسمين",
-    );
   });
 
   it("maps dates to sanctuary time-of-day moods", () => {
@@ -133,6 +124,28 @@ describe("greeting helpers", () => {
 
   it("picks affirmations and celebration toasts cleanly", () => {
     expect(pickAffirmation(() => 0).length).toBeGreaterThan(10);
+    expect(ENCOURAGEMENT_MOODS.length).toBe(3);
+
+    for (const mood of ENCOURAGEMENT_MOODS) {
+      const notes = ENCOURAGEMENT_NOTES[mood.id];
+      expect(notes.length).toBeGreaterThanOrEqual(8);
+      expect(mood.label).not.toContain("—");
+      expect(mood.label).not.toMatch(EMOJI_PATTERN);
+      expect(mood.description).not.toContain("—");
+      expect(mood.description).not.toMatch(EMOJI_PATTERN);
+
+      const first = notes[0]!;
+      const next = pickNextAffirmation(first, mood.id, () => 0);
+      expect(next).not.toBe(first);
+      expect(notes).toContain(next);
+
+      const featured = getDailyFeaturedAffirmation(
+        new Date("2026-12-29T10:00:00"),
+        mood.id,
+      );
+      expect(notes).toContain(featured);
+    }
+
     expect(getCelebrationToast("create", () => 0)).toBeTruthy();
     expect(getCelebrationToast("activate", () => 0)).toBeTruthy();
   });

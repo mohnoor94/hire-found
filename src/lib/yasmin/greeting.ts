@@ -1,62 +1,115 @@
 /**
- * Greeting and craft copy helpers for Yasmin's Space.
- * Grounded in Yasmin Blasi's real world: speaking, workshops, honest interviews,
- * Jordan and the Gulf. No emojis, no em dashes, no generic fluff.
+ * Greeting and encouragement helpers for Yasmin's Space.
+ * Grounded in Yasmin Blasi's real world: building HireFound, honest conversations,
+ * TEDx and workshop stages, Amman and the Gulf, coffee breaks, and carrying
+ * founder days with grace. Zero emojis, zero em dashes.
  */
 
+export type EncouragementMood = "keep-going" | "your-gift" | "take-a-breath";
+
+export const ENCOURAGEMENT_MOODS: Array<{
+  id: EncouragementMood;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: "keep-going",
+    label: "Keep going",
+    description: "Warm words for steady momentum on busy founder days.",
+  },
+  {
+    id: "your-gift",
+    label: "Your gift",
+    description: "Reminders of what only you bring to every room and search.",
+  },
+  {
+    id: "take-a-breath",
+    label: "Take a breath",
+    description: "Gentle permission to slow down, sip your coffee, and reset.",
+  },
+];
+
 export const GREETING_TEMPLATES: Array<(name: string) => string> = [
-  (name) => `Good to see you, ${name}.`,
-  (name) => `The room is set, ${name}.`,
-  (name) => `Ready when you are, ${name}.`,
-  (name) => `Your chairs are waiting, ${name}.`,
-  (name) => `Quiet corner open, ${name}.`,
-  (name) => `Welcome in, ${name}.`,
-  (name) => `Your board is live, ${name}.`,
-  (name) => `Take your chair, ${name}.`,
-  (name) => `Calm day on the desk, ${name}.`,
-  (name) => `One honest talk at a time, ${name}.`,
+  (name) => `So lovely to see you, ${name}.`,
+  (name) => `Keep going, ${name}. You are doing something truly special.`,
+  (name) => `You are doing wonderfully, ${name}.`,
+  (name) => `Welcome home to your calm corner, ${name}.`,
+  (name) => `One honest conversation at a time, ${name}.`,
+  (name) => `You built something genuinely warm here, ${name}.`,
+  (name) => `Your care makes every room feel lighter, ${name}.`,
+  (name) => `Take a soft breath and begin gently, ${name}.`,
+  (name) => `Good things are quietly growing here, ${name}.`,
+  (name) => `Warm heart, steady steps, ${name}.`,
 ];
 
 export const SUBTITLES = [
-  "Arrange the chairs on /jobs, review drafts, and publish directly.",
-  "Every role on this desk goes straight to candidates in Jordan and the Gulf.",
-  "Two chairs and one honest talk. Everything starts from this floor.",
-  "Move a seat backstage when you need quiet, or pull it forward when it is ready.",
-  "Clear briefs bring better conversations before the first interview even starts.",
-  "A calm place to shape open roles without noise or spreadsheets.",
-  "Put out the seat you want filled, and let the right person find it.",
-  "Your public board updates the moment you switch a chair into the room.",
+  "A simple, warm home to look after your open roles and keep moving gently forward.",
+  "Every thoughtful listing you shape brings the right person closer to a chapter they will love.",
+  "No rush and no noise here. Just honest roles, real conversations, and room to breathe.",
+  "You make hiring feel deeply human across Jordan and the Gulf.",
+  "Check on your open seats whenever you like, and pick up wherever feels lightest.",
+  "Whether today feels full or quiet, you are showing up with so much grace.",
+  "Clear briefs, kind communication, and steady trust: that is the HireFound way.",
+  "Tuck a seat backstage when you need quiet, or welcome it forward when the timing feels right.",
 ] as const;
 
-export const DAILY_AFFIRMATIONS = [
-  "One thoughtful introduction beats fifty forwarded CVs every single time.",
-  "The best hiring starts with understanding the person behind the CV and the team behind the role.",
-  "Anyone can fill a seat. Finding the right person takes patience and an honest conversation.",
-  "Good rooms feel unhurried. Protect your calendar for the roles that truly need a call.",
-  "Clear expectations in the first paragraph save everyone three rounds of interviews.",
-  "Candidates remember how clearly you spoke to them long after the role closes.",
-  "When the brief is honest, the shortlist practically writes itself.",
-  "From a stage to a workshop ring to two facing chairs, every format begins with listening.",
-  "Keep the board small and sharp. A live seat is a real promise to whoever clicks it.",
-  "Arabic and English together make a seat feel genuinely open across Amman and the Gulf.",
-  "Confidential searches do not need loud listings. A clean email door keeps the talk private.",
-  "Take a minute to read a draft out loud as if you were the person sitting across from you.",
-  "Direct founder access is rare in recruitment. That is the whole reason people trust HireFound.",
-  "When you move a closed role backstage, the remaining seats get the attention they deserve.",
-] as const;
+export const ENCOURAGEMENT_NOTES: Record<EncouragementMood, readonly string[]> = {
+  "keep-going": [
+    "Keep going, Yasmin. Every quiet day of planting seeds turns into the conversations that change someone's year.",
+    "You do not have to carry the whole week before noon. One honest call, one clear brief, one kind reply is plenty.",
+    "Building a boutique agency on trust takes patience, and yours is paying off in ways you cannot even see yet.",
+    "When a search feels slow, remember that waiting for the right person is what protects your name and your heart.",
+    "Some days are for big leaps, and some days are simply for keeping the light warm. Both count.",
+    "The founders who come back to you do it because you tell them the truth kindly. Stay true to that.",
+    "A single thoughtful introduction this week might become a career story someone tells for ten years.",
+    "Progress is not always loud. Sometimes it looks like refining a draft, sending a warm reply, and trusting your timing.",
+    "You have already walked through hard hiring weeks and made them look graceful. Today is no different.",
+    "Keep your standards warm and your boundaries clear. The right clients always feel the difference.",
+  ],
+  "your-gift": [
+    "Anyone can forward a stack of CVs. You notice the person behind the page and the heart behind the team.",
+    "People leave conversations with you feeling seen, respected, and a little braver about their next chapter.",
+    "Whether on a TEDx stage, inside a workshop circle, or across from one candidate, listening is your real superpower.",
+    "Direct founder care is rare in recruitment. That personal honesty is the exact reason HireFound stands apart.",
+    "Your instinct for fit comes from years of paying close attention. Trust that quiet sense when something clicks.",
+    "Writing roles warmly in English and Arabic makes more people across Amman and the Gulf feel welcome to knock.",
+    "You make rooms about work feel more human, more practical, and far less intimidating.",
+    "The care you put into a first paragraph saves everyone tired rounds of interviews and builds trust from hello.",
+    "Candidates remember how kindly you spoke to them long after a role closes. That warmth stays.",
+    "You do not just fill seats. You bring good people and growing teams together so both can thrive.",
+  ],
+  "take-a-breath": [
+    "Pause for a warm sip of coffee before the next message. The work will wait two quiet minutes for you.",
+    "Soften your shoulders and take one slow breath. You are allowed to build something meaningful at a human pace.",
+    "A calm desk makes clearer decisions. Tuck finished or paused roles backstage so your mind has open air.",
+    "You give so much care to other people every day. Save a gentle piece of that kindness for yourself.",
+    "Not every message is an emergency. Protect your quiet hours for the conversations that truly matter.",
+    "If today feels scattered, pick one small thing that matters, finish it warmly, and call that a lovely win.",
+    "Rest is part of the craft. Stepping away for an hour often brings the clearest answer of the whole week.",
+    "You never have to prove your dedication through exhaustion. Consistency and warmth carry you much further.",
+    "Close the tabs you do not need, take a deep breath, and give yourself credit for how far HireFound has come.",
+    "Even on quiet days, your work matters. Let the stillness refill you before the next busy season arrives.",
+  ],
+};
+
+export const DAILY_AFFIRMATIONS: readonly string[] = [
+  ...ENCOURAGEMENT_NOTES["keep-going"],
+  ...ENCOURAGEMENT_NOTES["your-gift"],
+  ...ENCOURAGEMENT_NOTES["take-a-breath"],
+];
 
 export const CELEBRATION_TOASTS = {
   create: [
-    "Seat published. It is now live on /jobs.",
-    "The new chair is out in the room.",
-    "Published and open for candidates.",
-    "Live on the Seating Room board.",
+    "Beautifully done. Your new seat is live and welcoming candidates on /jobs.",
+    "Out in the light. May the right person find this chair soon.",
+    "Published with care. Another warm door is open on /jobs.",
+    "All set and live. Thank you for putting another thoughtful role into the world.",
   ],
   activate: [
-    "Back in the room on /jobs.",
-    "Chair moved into the lit floor.",
-    "Open for candidates again.",
-    "Seat is now live.",
+    "Welcome back to the live board. Open for thoughtful conversations again.",
+    "Back on /jobs and shining softly for the right fit.",
+    "Live again. Good things start with one clear seat.",
+    "Ready for candidates whenever they knock.",
   ],
 } as const;
 
@@ -118,13 +171,6 @@ export function getGreeting(hour: number): string {
   return "Good evening";
 }
 
-export function getArabicGreeting(date: Date = new Date()): string {
-  const hour = date.getHours();
-  if (hour >= 5 && hour <= 11) return "صباح الخير يا ياسمين";
-  if (hour >= 12 && hour <= 16) return "يعطيكِ العافية يا ياسمين";
-  return "مساء الخير يا ياسمين";
-}
-
 export function truncateUserIdentifier(user: {
   displayName?: string | null;
   email?: string | null;
@@ -144,38 +190,38 @@ export function getContextualGreetings(
   if (hour >= 5 && hour <= 11) {
     greetings.push(
       (name) => `Good morning, ${name}.`,
-      (name) => `Morning light on the floor, ${name}.`,
-      (name) => `Fresh chairs for the day, ${name}.`,
+      (name) => `Warm coffee and a gentle start, ${name}.`,
+      (name) => `Soft morning light, ${name}.`,
     );
   } else if (hour >= 12 && hour <= 16) {
     greetings.push(
       (name) => `Good afternoon, ${name}.`,
-      (name) => `Quiet afternoon on the desk, ${name}.`,
-      (name) => `Midday check-in, ${name}.`,
+      (name) => `You are doing wonderfully, ${name}.`,
+      (name) => `Keep going, ${name}. You have got this.`,
     );
   } else {
     greetings.push(
-      (name) => `Good evening, ${name}.`,
-      (name) => `Evening calm in the room, ${name}.`,
-      (name) => `Late check-in, ${name}.`,
+      (name) => `Good evening, ${name}. You showed up well today.`,
+      (name) => `Soft evening calm for you, ${name}.`,
+      (name) => `Winding down gently, ${name}.`,
     );
   }
 
   switch (day) {
     case 0:
-      greetings.push((name) => `Easy Sunday start, ${name}.`);
+      greetings.push((name) => `Gentle Sunday start, ${name}.`);
       break;
     case 1:
-      greetings.push((name) => `Fresh week ahead, ${name}.`);
+      greetings.push((name) => `Steady Monday ahead, ${name}.`);
       break;
     case 4:
-      greetings.push((name) => `Rounding out the week, ${name}.`);
+      greetings.push((name) => `Almost at the weekend, ${name}.`);
       break;
     case 5:
-      greetings.push((name) => `Quiet Friday desk, ${name}.`);
+      greetings.push((name) => `Peaceful Friday corner, ${name}.`);
       break;
     case 6:
-      greetings.push((name) => `Weekend room check, ${name}.`);
+      greetings.push((name) => `Soft Saturday check-in, ${name}.`);
       break;
     default:
       break;
@@ -210,9 +256,46 @@ export function pickGreeting(
   return { greeting, subtitle, subtitleText, subtitleEmoji };
 }
 
-export function pickAffirmation(random = Math.random): string {
-  const index = Math.floor(random() * DAILY_AFFIRMATIONS.length);
-  return DAILY_AFFIRMATIONS[index]!;
+function getAffirmationPool(mood?: EncouragementMood): readonly string[] {
+  if (mood) {
+    return ENCOURAGEMENT_NOTES[mood];
+  }
+  return DAILY_AFFIRMATIONS;
+}
+
+export function pickAffirmation(
+  random = Math.random,
+  mood?: EncouragementMood,
+): string {
+  const pool = getAffirmationPool(mood);
+  const index = Math.floor(random() * pool.length);
+  return pool[index]!;
+}
+
+export function pickNextAffirmation(
+  current: string,
+  mood?: EncouragementMood,
+  random = Math.random,
+): string {
+  const pool = getAffirmationPool(mood);
+  if (pool.length <= 1) {
+    return pool[0] ?? current;
+  }
+  const candidates = pool.filter((note) => note !== current);
+  const nextPool = candidates.length > 0 ? candidates : pool;
+  const index = Math.floor(random() * nextPool.length);
+  return nextPool[index]!;
+}
+
+export function getDailyFeaturedAffirmation(
+  date: Date = new Date(),
+  mood: EncouragementMood = "keep-going",
+): string {
+  const pool = getAffirmationPool(mood);
+  const startOfYear = new Date(date.getFullYear(), 0, 0);
+  const diffMs = date.getTime() - startOfYear.getTime();
+  const dayOfYear = Math.max(0, Math.floor(diffMs / 86_400_000));
+  return pool[dayOfYear % pool.length]!;
 }
 
 export function getCelebrationToast(

@@ -9,6 +9,7 @@ type RoomOverviewProps = {
   loading: boolean;
   onNewJob: () => void;
   onEdit?: (job: Job) => void;
+  onSelectStatus?: (status: "active" | "inactive") => void;
 };
 
 function formatAreaList(locations: string[]): string {
@@ -23,6 +24,7 @@ export function RoomOverview({
   jobs,
   loading,
   onNewJob,
+  onSelectStatus,
 }: RoomOverviewProps) {
   const activeJobs = jobs.filter((job) => job.isActive !== false);
   const draftCount = jobs.length - activeJobs.length;
@@ -53,19 +55,53 @@ export function RoomOverview({
     <section aria-label="Room summary">
       <div className="ys-strip">
         <div className="ys-strip-cell">
-          <p className="text-xs font-medium text-[#6d4359]">In the room</p>
-          <p className="mt-1 text-[1.85rem] leading-none font-semibold tracking-[-0.03em] text-[#3d0a26] tabular-nums">
-            {isLoadingEmpty ? "-" : activeJobs.length}
-          </p>
-          <p className="mt-1.5 text-xs text-[#6d4359]">{inRoomCaption}</p>
+          {onSelectStatus && activeJobs.length > 0 ? (
+            <button
+              type="button"
+              onClick={() => onSelectStatus("active")}
+              aria-label="Filter by seats in the room"
+              className="-m-2 block w-[calc(100%+1rem)] touch-manipulation rounded-xl p-2 text-left transition-colors hover:bg-[#fcece3]/55 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26]"
+            >
+              <p className="text-xs font-medium text-[#6c4356]">In the room</p>
+              <p className="mt-1 text-[1.85rem] leading-none font-semibold tracking-[-0.03em] text-[#3d0a26] tabular-nums">
+                {isLoadingEmpty ? "-" : activeJobs.length}
+              </p>
+              <p className="mt-1.5 text-xs text-[#6c4356]">{inRoomCaption}</p>
+            </button>
+          ) : (
+            <>
+              <p className="text-xs font-medium text-[#6c4356]">In the room</p>
+              <p className="mt-1 text-[1.85rem] leading-none font-semibold tracking-[-0.03em] text-[#3d0a26] tabular-nums">
+                {isLoadingEmpty ? "-" : activeJobs.length}
+              </p>
+              <p className="mt-1.5 text-xs text-[#6c4356]">{inRoomCaption}</p>
+            </>
+          )}
         </div>
 
         <div className="ys-strip-cell">
-          <p className="text-xs font-medium text-[#6d4359]">Backstage</p>
-          <p className="mt-1 text-[1.45rem] leading-none font-normal tracking-[-0.02em] text-[#3d0a26] tabular-nums">
-            {isLoadingEmpty ? "-" : draftCount}
-          </p>
-          <p className="mt-1.5 text-xs text-[#6d4359]">Hidden drafts</p>
+          {onSelectStatus && draftCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => onSelectStatus("inactive")}
+              aria-label="Filter by backstage drafts"
+              className="-m-2 block w-[calc(100%+1rem)] touch-manipulation rounded-xl p-2 text-left transition-colors hover:bg-[#fcece3]/55 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26]"
+            >
+              <p className="text-xs font-medium text-[#6c4356]">Backstage</p>
+              <p className="mt-1 text-[1.45rem] leading-none font-normal tracking-[-0.02em] text-[#3d0a26] tabular-nums">
+                {isLoadingEmpty ? "-" : draftCount}
+              </p>
+              <p className="mt-1.5 text-xs text-[#6c4356]">Hidden drafts</p>
+            </button>
+          ) : (
+            <>
+              <p className="text-xs font-medium text-[#6c4356]">Backstage</p>
+              <p className="mt-1 text-[1.45rem] leading-none font-normal tracking-[-0.02em] text-[#3d0a26] tabular-nums">
+                {isLoadingEmpty ? "-" : draftCount}
+              </p>
+              <p className="mt-1.5 text-xs text-[#6c4356]">Hidden drafts</p>
+            </>
+          )}
         </div>
 
         <div className="ys-strip-cell">
@@ -88,7 +124,7 @@ export function RoomOverview({
       </div>
 
       {!isLoadingEmpty && activeJobs.length === 0 ? (
-        <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[#ead8e0] bg-[#f6dbe4]/55 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-6 flex flex-col gap-4 rounded-2xl border border-[#edd8df] bg-[#fcece3]/75 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-sm font-semibold text-[#3d0a26]">
               Every seat is taken.
@@ -96,8 +132,8 @@ export function RoomOverview({
             <p className="mt-1 text-sm text-[#583045]">
               Live board is quiet right now
               {draftCount > 0
-                ? `, with ${draftCount} ${draftCount === 1 ? "draft" : "drafts"} waiting backstage.`
-                : ". Pull out a new chair whenever the next role is ready."}
+                ? `, with ${draftCount} ${draftCount === 1 ? "draft" : "drafts"} waiting backstage for whenever you are ready.`
+                : ". Pull out a fresh chair whenever the next role feels right."}
             </p>
           </div>
           <button

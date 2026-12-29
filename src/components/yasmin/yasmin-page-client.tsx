@@ -159,7 +159,7 @@ export function YasminPageClient() {
       try {
         if (jobId) {
           await updateJob(jobId, formData);
-          toast.success("Seat saved.");
+          toast.success("Changes saved with care.");
           setJobs((prev) =>
             prev.map((j) =>
               j.id === jobId
@@ -181,7 +181,7 @@ export function YasminPageClient() {
         } else {
           await createJob(formData);
           if (formData.isActive === false) {
-            toast.success("Saved quietly backstage as a draft.");
+            toast.success("Tucked safely backstage as a draft.");
           } else {
             setCelebrating(true);
             setCelebrateNonce((n) => n + 1);
@@ -218,7 +218,7 @@ export function YasminPageClient() {
         setCelebrateNonce((n) => n + 1);
         toast.success(getCelebrationToast("activate"));
       } else {
-        toast.info("Moved backstage.");
+        toast.info("Tucked backstage for whenever you need it.");
       }
     } catch (err) {
       console.error("Failed to toggle job active status:", err);
@@ -234,7 +234,7 @@ export function YasminPageClient() {
     try {
       await deleteJob(deleteTarget.id);
       setJobs((prev) => prev.filter((j) => j.id !== deleteTarget.id));
-      toast.success("Seat deleted.");
+      toast.success("Seat removed from your desk.");
       setDeleteTarget(null);
     } catch (err) {
       console.error("Failed to delete job:", err);
@@ -278,9 +278,12 @@ export function YasminPageClient() {
               leaveEditor(handleCancelEditor);
             }}
             disabled={view !== "dashboard" && saving}
-            className="inline-flex min-h-11 shrink-0 items-center gap-2.5 text-lg font-semibold tracking-[-0.03em] whitespace-nowrap text-[#fffafb] touch-manipulation select-none transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dcf25a] disabled:opacity-60"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2.5 text-lg font-semibold tracking-[-0.03em] whitespace-nowrap text-[#3d0a26] touch-manipulation select-none transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26] disabled:opacity-60"
           >
-            <ChairEmblem size={22} />
+            <ChairEmblem
+              size={22}
+              className="[--chair-back:#8c2458] [--chair-seat:#b8437e] [--chair-front:#3d0a26] [--chair-arm:#ffb48a]"
+            />
             <span>Yasmin&apos;s Space</span>
           </button>
 
@@ -289,7 +292,7 @@ export function YasminPageClient() {
               href={withBasePath("/jobs/")}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-[#f6dbe4] transition-colors hover:bg-[#4d1031] hover:text-[#fffafb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dcf25a] sm:inline-flex"
+              className="hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-[#583045] transition-colors hover:bg-[#fcece3] hover:text-[#3d0a26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26] sm:inline-flex"
             >
               {openCount > 0 ? `${openCount} open on /jobs` : "Room quiet"}
             </a>
@@ -298,7 +301,7 @@ export function YasminPageClient() {
               href={withBasePath("/")}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-[#f6dbe4] transition-colors hover:bg-[#4d1031] hover:text-[#fffafb] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dcf25a] md:inline-flex"
+              className="hidden min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-[#583045] transition-colors hover:bg-[#fcece3] hover:text-[#3d0a26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26] md:inline-flex"
             >
               <span>Live site</span>
               <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -308,7 +311,7 @@ export function YasminPageClient() {
               type="button"
               onClick={() => leaveEditor(() => void auth.signOut())}
               disabled={view !== "dashboard" && saving}
-              className="inline-flex min-h-10 touch-manipulation items-center rounded-full border border-[#fffafb]/25 px-4 text-sm font-medium text-[#fffafb] select-none transition-colors hover:border-[#fffafb]/60 hover:bg-[#4d1031] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dcf25a] disabled:opacity-60"
+              className="inline-flex min-h-10 touch-manipulation items-center rounded-full border border-[#cfb5c2] px-4 text-sm font-medium text-[#3d0a26] select-none transition-colors hover:border-[#3d0a26] hover:bg-[#fcece3] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26] disabled:opacity-60"
               aria-label="Sign out"
             >
               Sign Out
