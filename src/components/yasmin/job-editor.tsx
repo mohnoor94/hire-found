@@ -9,6 +9,7 @@ import {
   EMPLOYMENT_TYPES,
   LOCATIONS,
 } from "@/lib/jobs/types";
+import { fromClosingDay, toClosingDay } from "@/lib/jobs/closing-date";
 import { randomSlugSuffix, slugFromTitle } from "@/lib/jobs/slug";
 import { validateForm, type JobFormData } from "@/lib/jobs/validation";
 import { formatCategoryLabel, formatOptionLabel } from "@/lib/yasmin/labels";
@@ -63,6 +64,8 @@ type FormState = {
   employmentType: string;
   companyName: string;
   salary: string;
+  /** Year-month-day, or empty to keep the role open. */
+  closingDay: string;
   shortDescription: string;
   fullDescription: string;
   fullDescriptionAr: string;
@@ -104,6 +107,7 @@ const EMPTY: FormState = {
   employmentType: "",
   companyName: "",
   salary: "",
+  closingDay: "",
   shortDescription: "",
   fullDescription: "",
   fullDescriptionAr: "",
@@ -125,6 +129,7 @@ const FIELD_ORDER = [
   "employmentType",
   "companyName",
   "salary",
+  "closingDay",
   "slug",
   "shortDescription",
   "contactWhatsApp",
@@ -143,6 +148,7 @@ function jobToForm(job?: Partial<Job> | null): FormState {
     employmentType: String(job.employmentType || ""),
     companyName: job.companyName || "",
     salary: job.salary || "",
+    closingDay: toClosingDay(job.expiresAt),
     shortDescription: job.shortDescription || "",
     fullDescription: job.fullDescription || "",
     fullDescriptionAr: job.fullDescriptionAr || "",
@@ -367,7 +373,13 @@ export function JobEditor({
       typeof overrideIsActive === "boolean"
         ? { ...baseData, isActive: overrideIsActive }
         : baseData;
-    const result = validateForm(data);
+    const { closingDay, ...fields } = data;
+    const result = validateForm(fields);
+    const dateChanged = closingDay !== baseline.closingDay;
+    if (dateChanged && closingDay && closingDay < toClosingDay(new Date())) {
+      result.valid = false;
+      result.errors.closingDay = "Pick today or a later day, or clear it.";
+    }
     if (!result.valid) {
       setErrors(result.errors);
       if (result.errors.slug) setSlugOpen(true);
@@ -377,7 +389,12 @@ export function JobEditor({
       if (first) focusField(first);
       return;
     }
-    void onSave(data, job?.id ?? null);
+    void onSave(
+      dateChanged || !isEdit
+        ? { ...fields, expiresAt: fromClosingDay(closingDay) }
+        : fields,
+      job?.id ?? null,
+    );
   }
 
   function handleSubmit(event: FormEvent) {
@@ -414,6 +431,7 @@ export function JobEditor({
   const typeId = "field-employmentType";
   const companyId = "field-companyName";
   const salaryId = "field-salary";
+  const closingId = "field-closingDay";
   const shortId = "field-shortDescription";
   const tallyId = "field-tallyFormId";
 
@@ -716,6 +734,33 @@ export function JobEditor({
                         })}
                         onChange={(event) =>
                           setField("companyName", event.target.value)
+                        }
+                      />
+                    </EditorField>
+
+                    <EditorField
+                      id={closingId}
+                      label="Closing date"
+                      error={errors.closingDay}
+                      hint={
+                        form.closingDay
+                          ? "After this day it comes off your site by itself. We'll check with you the week before."
+                          : "Leave it empty to keep the role open until you hide it."
+                      }
+                    >
+                      <EditorTextInput
+                        id={closingId}
+                        name="closingDay"
+                        type="date"
+                        value={form.closingDay}
+                        min={toClosingDay(new Date())}
+                        invalid={Boolean(errors.closingDay)}
+                        aria-describedby={describedBy(closingId, {
+                          hint: true,
+                          error: Boolean(errors.closingDay),
+                        })}
+                        onChange={(event) =>
+                          setField("closingDay", event.target.value)
                         }
                       />
                     </EditorField>

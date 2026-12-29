@@ -322,6 +322,53 @@ describe("JobEditor", () => {
       isActive: false,
     });
   });
+
+  it("saves a closing date as the end of that day, and only when it changes", () => {
+    const onSave = vi.fn();
+    const job = {
+      id: "j1",
+      title: "Chef",
+      slug: "chef-1",
+      category: "fnb",
+      location: "Amman, Jordan",
+      employmentType: "full-time",
+      allowEmail: true,
+      isActive: true,
+      createdAt: null,
+      updatedAt: null,
+      expiresAt: new Date(2099, 0, 17, 9, 0),
+    };
+    act(() => {
+      root.render(
+        <JobEditor job={job} saving={false} onSave={onSave} onCancel={vi.fn()} />,
+      );
+    });
+    const field = container.querySelector("#field-closingDay") as HTMLInputElement;
+    const save = () =>
+      act(() =>
+        (container.querySelector("#editor-save-btn") as HTMLButtonElement).click(),
+      );
+    expect(field.value).toBe("2099-01-17");
+
+    save();
+    expect(onSave.mock.lastCall![0]).not.toHaveProperty("expiresAt");
+    expect(onSave.mock.lastCall![0]).not.toHaveProperty("closingDay");
+
+    act(() => setNativeValue(field, "2099-02-01"));
+    save();
+    expect(onSave.mock.lastCall![0].expiresAt).toEqual(
+      new Date(2099, 1, 1, 23, 59, 59, 999),
+    );
+
+    act(() => setNativeValue(field, ""));
+    save();
+    expect(onSave.mock.lastCall![0].expiresAt).toBeNull();
+
+    act(() => setNativeValue(field, "2020-01-01"));
+    save();
+    expect(onSave).toHaveBeenCalledTimes(3);
+    expect(container.textContent).toContain("Pick today or a later day");
+  });
 });
 
 function setNativeValue(input: HTMLInputElement, value: string) {

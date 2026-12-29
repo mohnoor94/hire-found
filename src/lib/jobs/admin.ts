@@ -170,6 +170,20 @@ export async function updateJob(
   clearJobsCache();
 }
 
+/** Move a job's closing date. */
+export async function setJobExpiry(
+  jobId: string,
+  expiresAt: Date,
+  options: AdminFetchOptions = {},
+): Promise<void> {
+  const db = requireDb(options.db ?? defaultDb);
+  await updateDoc(doc(db, "jobs", jobId), {
+    expiresAt,
+    updatedAt: serverTimestamp(),
+  });
+  clearJobsCache();
+}
+
 /** Delete a job document. */
 export async function deleteJob(
   jobId: string,

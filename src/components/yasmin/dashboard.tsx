@@ -1,19 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { User } from "firebase/auth";
 import type { Job } from "@/lib/jobs/types";
 import { filterJobs, type ChannelFilter } from "@/lib/jobs/filters";
+import type { Answers } from "@/lib/yasmin/nudges";
 import { formatCategoryLabel } from "@/lib/yasmin/labels";
 import { withBasePath } from "@/lib/base-path";
-import { GreetingCard } from "./greeting-card";
-import { YasminOracleNote } from "./yasmin-oracle-note";
+import { HerRoom } from "./her-room";
 import { RoomOverview } from "./room-overview";
 import { DashboardJobCard } from "./dashboard-job-card";
 import {
   ArrowUpRight,
   Calendar,
-  Clock,
   FileText,
   Globe,
   RefreshCw,
@@ -25,7 +23,6 @@ import {
 
 const DEBOUNCE_MS = 300;
 const SKELETON_COUNT = 3;
-const FOURTEEN_DAYS_MS = 14 * 24 * 60 * 60 * 1000;
 
 const selectClass =
   "h-10 w-full cursor-pointer rounded-full border border-[#cfb5c2] bg-white px-3.5 text-xs font-semibold text-[#3d0a26] transition-colors hover:border-[#3d0a26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26]";
@@ -38,25 +35,28 @@ const DOCK_LINKS = [
 ];
 
 type DashboardProps = {
-  user: User;
   jobs: Job[];
+  now: Date;
   loading: boolean;
   error: boolean;
-  celebrateNonce?: number;
   onRefresh: () => void;
   onNewJob: () => void;
   onEdit: (job: Job) => void;
   onDuplicate: (job: Job) => void;
   onDelete: (job: Job) => void;
   onToggleActive: (job: Job) => void;
+  answers: Answers;
+  onAnswer: (key: string) => void;
+  onExtend: (job: Job, expiresAt: Date) => Promise<boolean>;
+  onShow: (job: Job, visible: boolean) => Promise<boolean>;
   togglingId: string | null;
 };
 
 type StatusFilter = "all" | "active" | "inactive";
 
 export function YasminDashboard({
-  user,
   jobs,
+  now,
   loading,
   error,
   onRefresh,
@@ -65,6 +65,10 @@ export function YasminDashboard({
   onDuplicate,
   onDelete,
   onToggleActive,
+  answers,
+  onAnswer,
+  onExtend,
+  onShow,
   togglingId,
 }: DashboardProps) {
   const [searchText, setSearchText] = useState("");
@@ -74,7 +78,6 @@ export function YasminDashboard({
   const [channel, setChannel] = useState<ChannelFilter>("all");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [refineOpen, setRefineOpen] = useState(false);
-  const [referenceNow] = useState(() => Date.now());
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const seatsDeskRef = useRef<HTMLDivElement>(null);
 
@@ -122,18 +125,6 @@ export function YasminDashboard({
   const activeCount = activeJobs.length;
   const inactiveCount = jobs.length - activeCount;
   const leadActiveId = activeJobs.length > 0 ? activeJobs[0]!.id : null;
-  const expiringSoon = useMemo(() => {
-    const soonestLimit = referenceNow + FOURTEEN_DAYS_MS;
-    return jobs
-      .filter((job) => {
-        if (job.isActive === false || !job.expiresAt) return false;
-        const ts = job.expiresAt.getTime();
-        return Number.isFinite(ts) && ts >= referenceNow && ts <= soonestLimit;
-      })
-      .sort((a, b) => a.expiresAt!.getTime() - b.expiresAt!.getTime());
-  }, [jobs, referenceNow]);
-  const soonestExpiring = expiringSoon[0] ?? null;
-  const extraExpiringCount = Math.max(0, expiringSoon.length - 1);
   const showSkeleton = loading && jobs.length === 0 && !error;
   const hasFacetFilters =
     category !== "all" || location !== "all" || channel !== "all";
@@ -162,27 +153,17 @@ export function YasminDashboard({
 
   return (
     <div>
-      {/* Act 1: Yasmin's Warm Corner */}
-      <section
-        aria-label="Yasmin's warm corner"
-        className="ys-sanctuary-hero pt-[calc(5.25rem+env(safe-area-inset-top,0px))] pb-14 sm:pb-16"
-      >
-        <div className="mx-auto grid max-w-6xl gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:gap-10">
-          <div className="lg:col-span-7">
-            <GreetingCard
-              key={user.uid}
-              user={user}
-              activeJobsCount={activeCount}
-              totalJobsCount={jobs.length}
-              onNewJob={onNewJob}
-            />
-          </div>
-
-          <div className="lg:col-span-5">
-            <YasminOracleNote variant="dark" />
-          </div>
-        </div>
-      </section>
+      {/* Act 1: Her room */}
+      <HerRoom
+        jobs={jobs}
+        now={now}
+        ready={jobs.length > 0 || (!loading && !error)}
+        answers={answers}
+        onAnswer={onAnswer}
+        onExtend={onExtend}
+        onShow={onShow}
+        onNewJob={onNewJob}
+      />
 
       {/* Act 2: Warm Paper Studio Desk */}
       <section
@@ -230,39 +211,6 @@ export function YasminDashboard({
               <span>Refresh</span>
             </button>
           </div>
-
-          {soonestExpiring ? (
-            <div
-              role="status"
-              className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border border-[#ffb48a]/45 bg-[#fcece3]/65 px-4 py-2.5"
-            >
-              <p className="flex min-w-0 items-center gap-2 text-xs leading-relaxed text-[#3d0a26] sm:text-sm">
-                <Clock
-                  className="size-4 shrink-0 text-[#8c2458]"
-                  aria-hidden="true"
-                />
-                <span>
-                  <strong className="font-semibold">
-                    {soonestExpiring.title || "Untitled"}
-                  </strong>{" "}
-                  closes soon. Give it a quick look when you have a moment.
-                  {extraExpiringCount > 0 ? (
-                    <span className="text-[#6c4356]">
-                      {" "}
-                      +{extraExpiringCount} more
-                    </span>
-                  ) : null}
-                </span>
-              </p>
-              <button
-                type="button"
-                onClick={() => onEdit(soonestExpiring)}
-                className="inline-flex min-h-8 shrink-0 touch-manipulation items-center text-xs font-semibold text-[#8c2458] underline decoration-[#ffb48a] decoration-2 underline-offset-4 transition-colors hover:text-[#3d0a26] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3d0a26] sm:text-sm"
-              >
-                Open role
-              </button>
-            </div>
-          ) : null}
 
           {/* Minimalist Filter Rail */}
           <div className="mt-6 space-y-4 border-y border-[#ead8e0] py-4">
