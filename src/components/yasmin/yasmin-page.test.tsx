@@ -174,7 +174,7 @@ describe("YasminPageClient", () => {
     expect(container.textContent).toContain("Loading...");
   });
 
-  it("loads dashboard jobs and interactive 3D room when authenticated", async () => {
+  it("loads dashboard jobs and keepsake note without the removed Arabic greeting or daily checklist", async () => {
     authState.status = "authenticated";
     authState.user = {
       uid: "u1",
@@ -194,10 +194,70 @@ describe("YasminPageClient", () => {
     expect(mockFetchAll).toHaveBeenCalled();
     expect(container.textContent).toContain("Senior Barista");
     expect(container.textContent).toContain("Inactive Role");
-    expect(container.querySelector('[aria-label="Interactive 3D seating room"]')).toBeTruthy();
-    expect(container.querySelector('[aria-label="Room arrangement"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="yasmin-oracle-note"]')).toBeTruthy();
+    expect(container.textContent).not.toContain("Your day, gently");
+    expect(container.textContent).not.toContain("يعطيكِ العافية يا ياسمين");
     expect(container.querySelector('[aria-label="Quick Actions"]')).toBeTruthy();
     expect(container.textContent).toContain("Sign Out");
+
+    // Clicking the Backstage summary button in RoomOverview filters the desk to Inactive Role
+    const backstageBtn = container.querySelector(
+      '[aria-label="Filter by backstage drafts"]',
+    ) as HTMLButtonElement | null;
+    expect(backstageBtn).toBeTruthy();
+
+    await act(async () => {
+      backstageBtn?.click();
+    });
+
+    const desk = container.querySelector('[aria-label="Your seats desk"]')!;
+    const cards = Array.from(desk.querySelectorAll("[data-job-id]")).map((el) =>
+      el.getAttribute("data-job-id"),
+    );
+    expect(cards).toEqual(["2"]);
+    expect(desk.textContent).toContain("Inactive Role");
+  });
+
+  it("shows an inline expiring-soon nudge in the seats flow and opens edit", async () => {
+    const expiringJob: Job = {
+      ...sampleJobs[0]!,
+      id: "exp-1",
+      title: "Brand Director",
+      expiresAt: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
+    };
+    mockFetchAll.mockResolvedValueOnce([expiringJob, sampleJobs[1]!]);
+
+    authState.status = "authenticated";
+    authState.user = {
+      uid: "u1",
+      displayName: "Yasmin Blasi",
+      email: "yasmin@hirefound.com",
+      photoURL: null,
+    };
+
+    await act(async () => {
+      root.render(<YasminPageClient />);
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const desk = container.querySelector('[aria-label="Your seats desk"]')!;
+    expect(desk.textContent).toContain("Brand Director closes soon.");
+
+    const openRoleBtn = Array.from(desk.querySelectorAll("button")).find(
+      (btn) => btn.textContent?.trim() === "Open role",
+    ) as HTMLButtonElement | undefined;
+    expect(openRoleBtn).toBeTruthy();
+
+    await act(async () => {
+      openRoleBtn?.click();
+    });
+
+    expect(container.textContent).toContain("Edit seat");
+    expect(
+      (container.querySelector("#field-title") as HTMLInputElement).value,
+    ).toBe("Brand Director");
   });
 
   it("opens create editor from Put out a new chair", async () => {

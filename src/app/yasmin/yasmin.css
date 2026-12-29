@@ -1,58 +1,66 @@
-/* Yasmin's Space - Flat "Take a seat." Director's Room */
+/* Yasmin's Space - Warm Sunlit Sanctuary & Director's Studio */
 
 .hf-admin,
 body:has(.hf-admin) {
+  --ys-cream: #fff8f3;
+  --ys-peach: #fcece3;
   --ys-plum: #3d0a26;
   --ys-plum-soft: #4d1031;
   --ys-plum-line: rgba(255, 250, 251, 0.14);
   --ys-berry: #8c2458;
   --ys-apricot: #ffb48a;
-  --ys-blush: #f6dbe4;
+  --ys-blush: #f7dce4;
   --ys-citron: #dcf25a;
-  --ys-paper: #fffafb;
+  --ys-paper: #fffaf7;
   --ys-surface: #ffffff;
-  --ys-draft: #f7eef2;
-  --ys-line: #ead8e0;
+  --ys-draft: #faf2f0;
+  --ys-line: #edd8df;
   --ys-control: #cfb5c2;
-  --ys-muted: #6d4359;
+  --ys-muted: #6c4356;
   --ys-muted-blush: #583045;
   --ys-danger: #b4233c;
   --ys-step: cubic-bezier(0.16, 1, 0.3, 1);
+  --ys-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   /* Override shared Tailwind & shadcn theme tokens inside /yasmin and its portals */
   --font-sans: var(--font-familjen), var(--font-rubik), system-ui, sans-serif;
   --font-accent: var(--font-familjen), var(--font-rubik), system-ui, sans-serif;
   --font-heading: var(--font-familjen), var(--font-rubik), system-ui, sans-serif;
-  --font-dm-serif: var(--font-familjen);
+  --font-serif: var(--font-dm-serif), Georgia, serif;
   --font-inter: var(--font-familjen);
   --font-noto-arabic: var(--font-rubik);
 
-  --background: #fffafb;
+  --background: #fffaf7;
   --foreground: #3d0a26;
   --card: #ffffff;
   --card-foreground: #3d0a26;
-  --popover: #fffafb;
+  --popover: #fffaf7;
   --popover-foreground: #3d0a26;
   --primary: #3d0a26;
-  --primary-foreground: #fffafb;
-  --secondary: #f6dbe4;
+  --primary-foreground: #fff8f3;
+  --secondary: #f7dce4;
   --secondary-foreground: #3d0a26;
-  --accent: #f6dbe4;
+  --accent: #f7dce4;
   --accent-foreground: #3d0a26;
-  --muted: #6d4359;
-  --muted-foreground: #6d4359;
-  --border: #ead8e0;
+  --muted: #6c4356;
+  --muted-foreground: #6c4356;
+  --border: #edd8df;
   --input: #cfb5c2;
   --ring: #3d0a26;
   --destructive: #b4233c;
 
-  --hf-warm: #fffafb;
-  --hf-warm-dark: #f6dbe4;
+  --hf-warm: #fffaf7;
+  --hf-warm-dark: #f7dce4;
   --hf-text-main: #3d0a26;
   --hf-primary-light: #8c2458;
   --hf-primary-dark: #2a0619;
 
   font-family: var(--font-familjen), var(--font-rubik), system-ui, sans-serif;
+}
+
+.hf-admin .ys-serif,
+body:has(.hf-admin) .ys-serif {
+  font-family: var(--font-dm-serif), Georgia, serif;
 }
 
 .hf-admin [lang="ar"],
@@ -73,14 +81,23 @@ body:has(.hf-admin) [dir="rtl"] {
   transform: none !important;
 }
 
-/* === Top Navigation Bar (flat, opaque) === */
+/* === Top Navigation Bar (warm sunlit cream) === */
 .ys-nav {
-  background-color: var(--ys-plum);
-  border-bottom: 1px solid var(--ys-plum-line);
-  color: var(--ys-paper);
+  background-color: rgba(255, 248, 243, 0.94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--ys-line);
+  color: var(--ys-plum);
 }
 
 /* === Primary Surfaces === */
+.ys-sanctuary-hero {
+  background:
+    radial-gradient(circle at 82% 18%, rgba(255, 180, 138, 0.28), transparent 52%),
+    linear-gradient(180deg, var(--ys-peach) 0%, var(--ys-cream) 100%);
+  color: var(--ys-plum);
+}
+
+/* Dark plum stage kept for JobEditor workshop header */
 .ys-stage {
   background-color: var(--ys-plum);
   color: var(--ys-paper);
@@ -91,8 +108,19 @@ body:has(.hf-admin) [dir="rtl"] {
   z-index: 2;
   background-color: var(--ys-paper);
   color: var(--ys-plum);
+  border-top: 1px solid var(--ys-line);
   border-top-left-radius: clamp(1.75rem, 3vw, 3rem);
   border-top-right-radius: clamp(1.75rem, 3vw, 3rem);
+}
+
+/* === Warm Keepsake Encouragement Card === */
+.ys-keepsake-card {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 180, 138, 0.16), transparent 55%),
+    var(--ys-plum);
+  color: var(--ys-cream);
+  border-radius: 1.5rem;
+  border: 1px solid rgba(255, 180, 138, 0.22);
 }
 
 /* === Brand Buttons === */
@@ -114,13 +142,15 @@ body:has(.hf-admin) [dir="rtl"] {
   user-select: none;
   touch-action: manipulation;
   transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    transform 160ms var(--ys-step);
+    background-color 160ms var(--ys-ease-out),
+    color 160ms var(--ys-ease-out),
+    transform 160ms var(--ys-ease-out);
 }
-.ys-btn:hover {
-  background-color: var(--ys-paper);
-  color: var(--ys-plum);
+@media (hover: hover) and (pointer: fine) {
+  .ys-btn:hover {
+    background-color: var(--ys-paper);
+    color: var(--ys-plum);
+  }
 }
 .ys-btn:active {
   transform: scale(0.97);
@@ -134,9 +164,11 @@ body:has(.hf-admin) [dir="rtl"] {
   cursor: not-allowed;
 }
 
-.ys-btn-on-light:hover {
-  background-color: var(--ys-plum);
-  color: var(--ys-paper);
+@media (hover: hover) and (pointer: fine) {
+  .ys-btn-on-light:hover {
+    background-color: var(--ys-plum);
+    color: var(--ys-paper);
+  }
 }
 .ys-btn-on-light:focus-visible {
   outline-color: var(--ys-plum);
@@ -151,7 +183,7 @@ body:has(.hf-admin) [dir="rtl"] {
   padding: 0 1.25rem;
   border-radius: 9999px;
   background-color: var(--ys-plum);
-  color: var(--ys-paper);
+  color: var(--ys-cream);
   font-weight: 600;
   font-size: 0.875rem;
   letter-spacing: -0.01em;
@@ -160,12 +192,14 @@ body:has(.hf-admin) [dir="rtl"] {
   user-select: none;
   touch-action: manipulation;
   transition:
-    background-color 160ms ease,
-    color 160ms ease,
-    transform 160ms var(--ys-step);
+    background-color 160ms var(--ys-ease-out),
+    color 160ms var(--ys-ease-out),
+    transform 160ms var(--ys-ease-out);
 }
-.ys-btn-plum:hover {
-  background-color: var(--ys-berry);
+@media (hover: hover) and (pointer: fine) {
+  .ys-btn-plum:hover {
+    background-color: var(--ys-berry);
+  }
 }
 .ys-btn-plum:active {
   transform: scale(0.97);
@@ -198,13 +232,15 @@ body:has(.hf-admin) [dir="rtl"] {
   user-select: none;
   touch-action: manipulation;
   transition:
-    background-color 160ms ease,
-    border-color 160ms ease,
-    transform 160ms var(--ys-step);
+    background-color 160ms var(--ys-ease-out),
+    border-color 160ms var(--ys-ease-out),
+    transform 160ms var(--ys-ease-out);
 }
-.ys-btn-quiet:hover {
-  background-color: var(--ys-blush);
-  border-color: var(--ys-plum);
+@media (hover: hover) and (pointer: fine) {
+  .ys-btn-quiet:hover {
+    background-color: var(--ys-blush);
+    border-color: var(--ys-plum);
+  }
 }
 .ys-btn-quiet:active {
   transform: scale(0.97);
@@ -232,12 +268,14 @@ body:has(.hf-admin) [dir="rtl"] {
   text-underline-offset: 0.28em;
   cursor: pointer;
   transition:
-    text-decoration-thickness 160ms ease,
-    text-underline-offset 160ms ease;
+    text-decoration-thickness 160ms var(--ys-ease-out),
+    text-underline-offset 160ms var(--ys-ease-out);
 }
-.ys-link:hover {
-  text-decoration-thickness: 3px;
-  text-underline-offset: 0.22em;
+@media (hover: hover) and (pointer: fine) {
+  .ys-link:hover {
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.22em;
+  }
 }
 .ys-link:focus-visible {
   outline: 2px solid var(--ys-citron);
@@ -253,7 +291,7 @@ body:has(.hf-admin) [dir="rtl"] {
   outline-color: var(--ys-plum);
 }
 
-/* === Note Card (flat tonal, zero tilt, zero emoji) === */
+/* === Note Card (legacy flat tonal helper) === */
 .ys-note {
   background-color: var(--ys-plum-soft);
   color: var(--ys-paper);
@@ -261,97 +299,15 @@ body:has(.hf-admin) [dir="rtl"] {
   border-radius: 1rem;
 }
 
-/* === Interactive 3D Director's Room === */
-.ys-room-stage {
-  position: relative;
-  width: 100%;
-  min-height: 20rem;
-  height: 22rem;
-  border-radius: 1.5rem;
-  background-color: #31071e;
-  overflow: hidden;
-  border: 1px solid var(--ys-plum-line);
-}
-
-@media (min-width: 640px) {
-  .ys-room-stage {
-    height: 25rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .ys-room-stage {
-    height: 28rem;
-  }
-}
-
-.ys-room-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* Floating tooltip on hovered 3D chair (shadow allowed on floating overlays) */
-.ys-room-tip {
-  pointer-events: none;
-  position: absolute;
-  z-index: 10;
-  max-width: 15rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.75rem;
-  background-color: var(--ys-paper);
-  color: var(--ys-plum);
-  transform: translate(-50%, calc(-100% - 14px));
-  box-shadow: 0 10px 28px rgba(18, 2, 11, 0.32);
-  border: 1px solid var(--ys-line);
-}
-
-.ys-formation-track {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  border-radius: 9999px;
-  background-color: var(--ys-plum-soft);
-  border: 1px solid var(--ys-plum-line);
-}
-
-.ys-formation-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.25rem;
-  padding: 0 0.9rem;
-  border-radius: 9999px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--ys-blush);
-  cursor: pointer;
-  user-select: none;
-  touch-action: manipulation;
+/* === Encouragement Mood Crossfade === */
+.ys-note-quote {
   transition:
-    background-color 140ms ease,
-    color 140ms ease;
+    opacity 150ms var(--ys-ease-out),
+    filter 150ms var(--ys-ease-out);
 }
-.ys-formation-btn:hover {
-  color: var(--ys-paper);
-}
-.ys-formation-btn[aria-pressed="true"] {
-  background-color: var(--ys-citron);
-  color: var(--ys-plum);
-}
-.ys-formation-btn:focus-visible {
-  outline: 2px solid var(--ys-citron);
-  outline-offset: 2px;
-}
-
-@media (max-width: 639px) {
-  .ys-formation-btn {
-    min-height: 2.75rem;
-    padding: 0 0.85rem;
-  }
+.ys-note-quote[data-refreshing="true"] {
+  opacity: 0.25;
+  filter: blur(2px);
 }
 
 /* === 4-cell Divided Room Summary Strip === */
@@ -406,7 +362,7 @@ body:has(.hf-admin) [dir="rtl"] {
   display: flex;
   align-items: center;
   border-bottom: 1.5px solid var(--ys-control);
-  transition: border-color 140ms ease;
+  transition: border-color 140ms var(--ys-ease-out);
 }
 .ys-search-wrap:focus-within {
   border-bottom-color: var(--ys-plum);
@@ -421,8 +377,8 @@ body:has(.hf-admin) [dir="rtl"] {
   border-radius: 1.25rem;
   padding: 1.35rem;
   transition:
-    background-color 160ms ease,
-    border-color 160ms ease;
+    background-color 160ms var(--ys-ease-out),
+    border-color 160ms var(--ys-ease-out);
 }
 
 @media (min-width: 640px) {
@@ -444,7 +400,7 @@ body:has(.hf-admin) [dir="rtl"] {
 }
 @media (hover: hover) and (pointer: fine) {
   .ys-seat-card[data-state="live"]:hover {
-    background-color: #fdf5f8;
+    background-color: #fff5ef;
     border-color: var(--ys-control);
   }
 }
@@ -462,7 +418,7 @@ body:has(.hf-admin) [dir="rtl"] {
 
 .ys-seat-card[data-highlighted="true"][data-state="live"] {
   border-color: var(--ys-berry);
-  background-color: #fdf5f8;
+  background-color: #fff5ef;
 }
 .ys-seat-card[data-highlighted="true"][data-state="draft"] {
   border-color: var(--ys-plum);
@@ -486,11 +442,11 @@ body:has(.hf-admin) [dir="rtl"] {
   fill: var(--chair-arm, #c4db40);
 }
 
-/* === Auth Door Stage === */
+/* === Auth Door Stage (warm sunlit cream) === */
 .ys-auth-stage {
   min-height: 100dvh;
-  background-color: var(--ys-plum);
-  color: var(--ys-paper);
+  background: linear-gradient(180deg, var(--ys-peach) 0%, var(--ys-cream) 100%);
+  color: var(--ys-plum);
 }
 
 .ys-auth-stage-visual {
@@ -500,7 +456,7 @@ body:has(.hf-admin) [dir="rtl"] {
   justify-content: center;
   width: 100%;
   max-width: 28rem;
-  border-bottom: 1.5px solid var(--ys-plum-line);
+  border-bottom: 1.5px solid var(--ys-line);
   overflow: hidden;
 }
 
@@ -530,7 +486,7 @@ body:has(.hf-admin) [dir="rtl"] {
   gap: 1rem;
   min-height: 16.5rem;
   justify-content: space-between;
-  transition: background-color 160ms ease, color 160ms ease;
+  transition: background-color 160ms var(--ys-ease-out), color 160ms var(--ys-ease-out);
 }
 .ys-preview-poster[data-tone="featured"] {
   background-color: var(--ys-plum);
@@ -693,8 +649,9 @@ body:has(.hf-admin) [dir="rtl"] {
   .ys-btn-quiet,
   .ys-link,
   .ys-seat-card,
-  .ys-formation-btn {
+  .ys-note-quote {
     transition: none !important;
     transform: none !important;
+    filter: none !important;
   }
 }
