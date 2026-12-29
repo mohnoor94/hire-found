@@ -18,6 +18,7 @@ import {
   updateJob,
   deleteJob,
   toggleJobActive,
+  setJobExpiry,
 } from "./admin";
 
 vi.mock("firebase/firestore", () => ({
@@ -156,6 +157,15 @@ describe("admin job ops", () => {
     >;
     expect(payload.isActive).toBe(false);
     expect(payload.createdAt).toBe("SERVER_TS");
+  });
+
+  it("setJobExpiry changes only the closing date", async () => {
+    const until = new Date("2027-01-17T10:00:00");
+    await setJobExpiry("job-1", until, { db: mockDb });
+    expect(updateDoc).toHaveBeenCalledWith("jobRef", {
+      expiresAt: until,
+      updatedAt: "SERVER_TS",
+    });
   });
 
   it("updateJob writes updatedAt", async () => {

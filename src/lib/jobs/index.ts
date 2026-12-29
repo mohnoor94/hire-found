@@ -19,6 +19,7 @@ export {
   fetchAllJobs,
   createJob,
   updateJob,
+  setJobExpiry,
   deleteJob,
   toggleJobActive,
   fetchExistingSlugs,

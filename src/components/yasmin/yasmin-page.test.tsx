@@ -15,6 +15,12 @@ vi.stubGlobal(
   },
 );
 
+const storage = new Map<string, string>();
+vi.stubGlobal("localStorage", {
+  getItem: (key: string) => storage.get(key) ?? null,
+  setItem: (key: string, value: string) => storage.set(key, value),
+});
+
 const authState = vi.hoisted(() => ({
   status: "signed-out" as
     | "loading"
@@ -47,7 +53,7 @@ vi.mock("@/hooks/use-admin-auth", () => ({
   }),
 }));
 
-const { sampleJobs, mockFetchAll, mockCreateJob } = vi.hoisted(() => {
+const { sampleJobs, mockFetchAll, mockCreateJob, mockToggle, mockSetExpiry } = vi.hoisted(() => {
   const jobs: Job[] = [
     {
       id: "1",
@@ -90,6 +96,8 @@ const { sampleJobs, mockFetchAll, mockCreateJob } = vi.hoisted(() => {
       id: "3",
       slug: "new-job",
     })),
+    mockToggle: vi.fn(async () => undefined),
+    mockSetExpiry: vi.fn(async () => undefined),
   };
 });
 
@@ -98,7 +106,8 @@ vi.mock("@/lib/jobs/admin", () => ({
   createJob: mockCreateJob,
   updateJob: vi.fn(async () => undefined),
   deleteJob: vi.fn(async () => undefined),
-  toggleJobActive: vi.fn(async () => undefined),
+  toggleJobActive: mockToggle,
+  setJobExpiry: mockSetExpiry,
 }));
 
 vi.mock("sonner", () => ({
@@ -137,6 +146,7 @@ describe("YasminPageClient", () => {
     authState.signInError = null;
     authState.signingIn = false;
     mockFetchAll.mockResolvedValue(sampleJobs);
+    storage.clear();
 
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -174,7 +184,7 @@ describe("YasminPageClient", () => {
     expect(container.textContent).toContain("Loading...");
   });
 
-  it("loads dashboard jobs and keepsake note without the removed Arabic greeting or daily checklist", async () => {
+  it("greets Yasmin beside her photo and loads her roles", async () => {
     authState.status = "authenticated";
     authState.user = {
       uid: "u1",
@@ -194,11 +204,16 @@ describe("YasminPageClient", () => {
     expect(mockFetchAll).toHaveBeenCalled();
     expect(container.textContent).toContain("Senior Barista");
     expect(container.textContent).toContain("Inactive Role");
-    expect(container.querySelector('[data-testid="yasmin-oracle-note"]')).toBeTruthy();
-    expect(container.textContent).not.toContain("Your day, gently");
-    expect(container.textContent).not.toContain("يعطيكِ العافية يا ياسمين");
+    const herRoom = container.querySelector('[aria-label="Yasmin\'s room"]')!;
+    expect(herRoom.querySelector("h1")?.textContent).toMatch(
+      /^Good (morning|afternoon|evening), Yasmin\.$/,
+    );
+    expect(herRoom.querySelector("img")?.getAttribute("src")).toContain(
+      "armchair.webp",
+    );
+    expect(herRoom.textContent).not.toContain("—");
     expect(container.querySelector('[aria-label="Quick Actions"]')).toBeTruthy();
-    expect(container.textContent).toContain("Sign Out");
+    expect(container.textContent).toContain("Sign out");
 
     // Clicking the Backstage summary button in RoomOverview filters the desk to Inactive Role
     const backstageBtn = container.querySelector(
@@ -218,49 +233,126 @@ describe("YasminPageClient", () => {
     expect(desk.textContent).toContain("Inactive Role");
   });
 
-  it("shows an inline expiring-soon nudge in the seats flow and opens edit", async () => {
-    const expiringJob: Job = {
-      ...sampleJobs[0]!,
+  describe("nudges", () => {
+    const days = (n: number) => new Date(Date.now() + n * 86_400_000);
+    const nudge = () => container.querySelector(".ys-nudge")!;
+
+    async function openWith(jobs: Job[]) {
+      mockFetchAll.mockResolvedValueOnce(jobs);
+      authState.status = "authenticated";
+      authState.user = {
+        uid: "u1",
+        displayName: "Yasmin Blasi",
+        email: "yasmin@hirefound.com",
+        photoURL: null,
+      };
+      await act(async () => {
+        root.render(<YasminPageClient />);
+      });
+      // Her own dates come first on their day. Step past them.
+      while (Array.from(nudge().querySelectorAll("button")).some(
+        (btn) => btn.textContent === "Next",
+      )) {
+        await press("Next");
+      }
+    }
+
+    async function press(label: string) {
+      const btn = Array.from(nudge().querySelectorAll("button")).find(
+        (el) => el.textContent === label,
+      );
+      expect(btn, label).toBeTruthy();
+      await act(async () => {
+        btn!.click();
+      });
+    }
+
+    const fresh: Job = { ...sampleJobs[0]!, createdAt: days(-1) };
+    const closing: Job = {
+      ...fresh,
       id: "exp-1",
       title: "Brand Director",
-      expiresAt: new Date(Date.now() + 4 * 24 * 60 * 60 * 1000),
+      expiresAt: days(1),
     };
-    mockFetchAll.mockResolvedValueOnce([expiringJob, sampleJobs[1]!]);
-
-    authState.status = "authenticated";
-    authState.user = {
-      uid: "u1",
-      displayName: "Yasmin Blasi",
-      email: "yasmin@hirefound.com",
-      photoURL: null,
+    const openLong: Job = {
+      ...fresh,
+      id: "long-1",
+      title: "Finance Manager",
+      createdAt: days(-25),
     };
 
-    await act(async () => {
-      root.render(<YasminPageClient />);
-    });
-    await act(async () => {
-      await Promise.resolve();
-    });
+    it("keeps a closing role open two more weeks, then says that is all", async () => {
+      await openWith([closing]);
+      expect(nudge().textContent).toContain(
+        "Brand Director closes tomorrow. Still looking?",
+      );
 
-    const desk = container.querySelector('[aria-label="Your seats desk"]')!;
-    expect(desk.textContent).toContain("Brand Director closes soon.");
+      await press("Keep it open two more weeks");
 
-    const openRoleBtn = Array.from(desk.querySelectorAll("button")).find(
-      (btn) => btn.textContent?.trim() === "Open role",
-    ) as HTMLButtonElement | undefined;
-    expect(openRoleBtn).toBeTruthy();
-
-    await act(async () => {
-      openRoleBtn?.click();
+      const [id, until] = mockSetExpiry.mock.calls[0] as unknown as [string, Date];
+      expect(id).toBe("exp-1");
+      const expected = new Date(closing.expiresAt!);
+      expected.setDate(expected.getDate() + 14);
+      expect(until).toEqual(expected);
+      expect(nudge().textContent).toContain("Done. It's open until");
+      expect(nudge().textContent).toContain("Nothing else needs you today.");
     });
 
-    expect(container.textContent).toContain("Edit seat");
-    expect(
-      (container.querySelector("#field-title") as HTMLInputElement).value,
-    ).toBe("Brand Director");
+    it("takes a filled role off the site", async () => {
+      await openWith([openLong]);
+      expect(nudge().textContent).toContain(
+        "You posted Finance Manager 25 days ago. Did you find the right person?",
+      );
+      await press("Yes, I found them");
+      expect(mockToggle).toHaveBeenCalledWith("long-1", false);
+      expect(nudge().textContent).toContain("That role is off your site now.");
+    });
+
+    it("changes nothing on a no, and does not ask again after a reload", async () => {
+      await openWith([openLong]);
+      await press("Still looking");
+      expect(mockToggle).not.toHaveBeenCalled();
+      expect(nudge().textContent).toContain("nothing needs you today");
+
+      act(() => root.unmount());
+      root = createRoot(container);
+      await openWith([openLong]);
+      expect(nudge().textContent).toContain("nothing needs you today");
+    });
+
+    it("keeps the question when saving fails", async () => {
+      const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+      mockToggle.mockRejectedValueOnce(new Error("offline"));
+      await openWith([openLong]);
+      await press("Yes, I found them");
+      expect(nudge().textContent).toContain("Did you find the right person?");
+      expect(nudge().querySelector('[role="alert"]')?.textContent).toContain(
+        "That didn't save.",
+      );
+      quiet.mockRestore();
+    });
+
+    it("never says nothing is needed when the roles could not load", async () => {
+      const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+      mockFetchAll.mockReset();
+      mockFetchAll.mockRejectedValueOnce(new Error("offline"));
+      authState.status = "authenticated";
+      authState.user = {
+        uid: "u1",
+        displayName: "Yasmin",
+        email: "yasmin@hirefound.com",
+        photoURL: null,
+      };
+      await act(async () => {
+        root.render(<YasminPageClient />);
+      });
+      expect(nudge().textContent).toBe("");
+      expect(container.textContent).toContain("Could not load your seats");
+      quiet.mockRestore();
+    });
   });
 
-  it("opens create editor from Put out a new chair", async () => {
+  it("opens the create editor from New role", async () => {
     authState.status = "authenticated";
     authState.user = {
       uid: "u1",
@@ -276,8 +368,8 @@ describe("YasminPageClient", () => {
       await Promise.resolve();
     });
 
-    const newJobBtn = container.querySelector(
-      '[aria-label="Create new job post"]',
+    const newJobBtn = Array.from(container.querySelectorAll("nav button")).find(
+      (btn) => btn.textContent === "New role",
     ) as HTMLButtonElement;
     expect(newJobBtn).toBeTruthy();
 
@@ -371,7 +463,6 @@ describe("YasminPageClient", () => {
       await Promise.resolve();
     });
 
-    expect(container.textContent).toContain("1 seat open on /jobs");
     expect(container.textContent).toContain("chair filters stay cleanly hidden");
     expect(container.textContent).toContain("JOD 900 / month");
 
