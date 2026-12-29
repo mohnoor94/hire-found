@@ -310,7 +310,7 @@ body:has(.hf-admin) [dir="rtl"] {
   filter: blur(2px);
 }
 
-/* === 4-cell Divided Room Summary Strip === */
+/* === 3-cell Divided Room Summary Strip === */
 .ys-strip {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -319,7 +319,7 @@ body:has(.hf-admin) [dir="rtl"] {
 
 @media (min-width: 768px) {
   .ys-strip {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -336,7 +336,9 @@ body:has(.hf-admin) [dir="rtl"] {
   .ys-strip-cell:nth-child(odd) {
     padding-right: 1rem;
   }
-  .ys-strip-cell:nth-child(n + 3) {
+  .ys-strip-cell:nth-child(3) {
+    grid-column: 1 / -1;
+    padding-right: 0;
     border-top: 1px solid var(--ys-line);
   }
 }
