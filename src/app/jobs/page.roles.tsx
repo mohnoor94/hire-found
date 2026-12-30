@@ -2,29 +2,38 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OPEN_ROLES_ENABLED } from "@/lib/flags";
+import { JsonLd } from "@/components/json-ld";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
 import { JobsPageClient } from "@/components/jobs/jobs-page-client";
 import { JobsSkeletons } from "@/components/jobs/jobs-states";
+import { jobsJsonLd, pageAlternates, SITE } from "@/lib/seo/structured-data";
 import "./jobs.css";
+
+const JOBS_OG_IMAGE_URL = `${SITE}/assets/og-roles.jpg`;
+const JOBS_OG_IMAGE_ALT =
+  "Find your seat: open roles in Jordan and the Gulf, with a yellow armchair and Yasmin Blasi of HireFound";
 
 export const metadata: Metadata = {
   title: "Find Your Seat - Open Roles | HireFound",
   description:
     "Curated leadership, tech, and hospitality career opportunities across Jordan and the GCC with HireFound.",
-  alternates: { canonical: "https://hirefound.com/jobs/" },
+  alternates: pageAlternates(`${SITE}/jobs/`),
   openGraph: {
     title: "Find Your Seat - Open Roles | HireFound",
     description:
       "Curated leadership, tech, and hospitality career opportunities across Jordan and the GCC.",
-    url: "https://hirefound.com/jobs/",
+    url: `${SITE}/jobs/`,
     siteName: "HireFound",
+    locale: "en_US",
     images: [
       {
-        url: "https://hirefound.com/assets/og-roles.jpg",
+        url: JOBS_OG_IMAGE_URL,
+        secureUrl: JOBS_OG_IMAGE_URL,
+        type: "image/jpeg",
         width: 1200,
         height: 630,
-        alt: "Find your seat: open roles in Jordan and the Gulf, with a yellow armchair and Yasmin Blasi of HireFound",
+        alt: JOBS_OG_IMAGE_ALT,
       },
     ],
     type: "website",
@@ -34,7 +43,7 @@ export const metadata: Metadata = {
     title: "Find Your Seat - Open Roles | HireFound",
     description:
       "Curated leadership, tech, and hospitality career opportunities across Jordan and the GCC.",
-    images: ["https://hirefound.com/assets/og-roles.jpg"],
+    images: [{ url: JOBS_OG_IMAGE_URL, alt: JOBS_OG_IMAGE_ALT }],
   },
 };
 
@@ -58,6 +67,7 @@ export default function JobsPage() {
 
   return (
     <>
+      <JsonLd data={jobsJsonLd} />
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>

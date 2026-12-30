@@ -69,8 +69,8 @@ First person, short and warm. No em dashes. Never add an event, number or quote 
 
 ## Search and AI tools
 
-- Who Yasmin is, what HireFound is and who made the site: `src/lib/seo/structured-data.ts`. Noor's `@id` is the one bynoor.io and areej.io use, so keep it.
-- `public/llms.txt` says the same in plain text. Change both when a fact changes, and update the dates in `structured-data.ts`, which the sitemap uses.
+- Who Yasmin is, what HireFound is and who made the site: `src/lib/seo/structured-data.ts`. It connects bidirectionally to `https://bynoor.io/#person` and `https://bynoor.io/#website` (shared with `bynoor.io` and `areej.io`), so keep those `@id`s intact.
+- `public/llms.txt` (short index), `public/llms-full.txt` (full knowledge base), `public/robots.txt` (explicit AI crawler allowlist), and `public/site.webmanifest` mirror the same verified facts. Change them together when a fact changes, and update the dates in `structured-data.ts`, which the sitemap uses.
 
 ## Social cards
 
