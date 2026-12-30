@@ -9,9 +9,11 @@ import { BookButton } from "./book-button";
  * width. `short` names the topic on the button.
  */
 const TOPICS = [
-  { topic: "Hiring, from both sides", short: "hiring", ems: 8.6 },
-  { topic: "Generations at work", short: "generations", ems: 7.84 },
-  { topic: "Leadership and culture", short: "leadership", ems: 8.87 },
+  { topic: "Both sides of the interview", short: "interviews", ems: 10 },
+  { topic: "Gen Z and the future of work", short: "Gen Z", ems: 10.85 },
+  { topic: "Leadership and work culture", short: "leadership", ems: 11.06 },
+  { topic: "Building a personal brand", short: "branding", ems: 9.91 },
+  { topic: "From university to work", short: "first jobs", ems: 9.01 },
   { topic: "How careers really go", short: "careers", ems: 8.35 },
 ] as const;
 const FRONT = TOPICS.length - 1;

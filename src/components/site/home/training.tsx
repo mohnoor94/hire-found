@@ -11,19 +11,23 @@ const GROUPS = [
     who: "For companies",
     scene: "workshop",
     learn: [
-      "Interview well, and hire well",
-      "Say what you mean at work",
-      "Build a personal brand",
-      "Work across generations",
+      "Recruitment and talent acquisition",
+      "Competency-based interviewing",
+      "Candidate assessment and selection",
+      "Managing across generations, Gen Z included",
+      "Workplace communication and feedback",
+      "Personal branding",
     ],
   },
   {
     who: "For universities",
     scene: "lecture",
     learn: [
-      "What employers actually expect",
-      "Getting ready for a first job",
-      "From student to colleague",
+      "Career readiness and employability",
+      "CV writing and LinkedIn",
+      "Interview skills",
+      "Personal branding",
+      "From university to the workplace",
     ],
   },
 ] as const;
@@ -66,7 +70,8 @@ export function Training() {
         <div className="practise-say">
           <h2 className="big reveal-on-scroll"><Words>You learn it by doing it.</Words></h2>
           <p className="lead reveal-on-scroll">
-            Practical sessions, built around the people in the room.
+            No generic slides. Real scenarios and practical exercises, built
+            around the people in the room.
           </p>
           <div className="practise-groups">
             {GROUPS.map((group) => (

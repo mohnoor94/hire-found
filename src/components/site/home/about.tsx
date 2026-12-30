@@ -55,12 +55,13 @@ export function About() {
     <section id="about" ref={ref} data-tone="dark" className="solid sheet-end about">
       <div className="about-head">
         <h2 className="big reveal-on-scroll">
-          <Words>I’m not your usual recruiter.</Words>
+          <Words>Over ten years of working with people.</Words>
         </h2>
         <div className="about-story">
           <p className="lead reveal-on-scroll">
-            I came up through corporate HR, then left to build HireFound: fewer
-            seats filled, more matches that last, and a direct line to me.
+            Five of them in HR and talent acquisition. Today I’m the founder
+            and managing director of HireFound, a TEDx speaker, a trainer and
+            co-host of the Malaf podcast.
           </p>
           <p className="lead reveal-on-scroll">
             What I learn in interviews, I bring to the stage and the workshop.

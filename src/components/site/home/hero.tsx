@@ -14,8 +14,8 @@ export function Hero() {
           <span>Take a</span> <span>seat.</span>
         </h1>
         <p className="hero-who">
-          I’m Yasmin Blasi. I speak on stages, train teams and find the right
-          person for the job.
+          I’m Yasmin Blasi, founder of HireFound and TEDx speaker. I train
+          teams and find the right person for the job.
         </p>
         <div className="hero-do">
           <BookButton id="hero-book">Book a call</BookButton>

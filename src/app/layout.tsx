@@ -27,14 +27,14 @@ const rubik = Rubik({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hirefound.com"),
-  title: "Yasmin Blasi - Recruiter, Trainer and Speaker",
+  title: "Yasmin Blasi, HireFound - Recruiter, Trainer and Speaker",
   description:
     "Yasmin Blasi speaks on stages, trains teams and finds the right person for the job. TEDx speaker and founder of HireFound in Jordan and the Gulf.",
   icons: {
     icon: withBasePath("/assets/hirefound-signature.svg"),
   },
   openGraph: {
-    title: "Yasmin Blasi - Recruiter, Trainer and Speaker",
+    title: "Yasmin Blasi, HireFound - Recruiter, Trainer and Speaker",
     description:
       "Founder of HireFound, recruiting in Jordan and the Gulf. Workshop trainer and TEDx speaker.",
     url: "https://hirefound.com/",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Yasmin Blasi - Recruiter, Trainer and Speaker",
+    title: "Yasmin Blasi, HireFound - Recruiter, Trainer and Speaker",
     description:
       "Founder of HireFound, recruiting in Jordan and the Gulf. Workshop trainer and TEDx speaker.",
     images: ["https://hirefound.com/assets/og-yasmin.jpg"],

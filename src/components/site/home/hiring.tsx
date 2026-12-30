@@ -58,8 +58,8 @@ export function Hiring() {
             <span><Words from={3}>right person.</Words></span>
           </h2>
           <p className="lead">
-            Two chairs, one honest talk. That’s how I recruit for companies in
-            Jordan and the Gulf.
+            Two chairs, one honest talk. That’s how HireFound, my recruitment
+            agency, works across Jordan and the Gulf.
           </p>
           <div className="actions">
             <BookButton id="hiring-room-book">Tell me who you need</BookButton>
@@ -86,9 +86,8 @@ export function Hiring() {
             />
           </h2>
           <p className="lead reveal-on-scroll">
-            I look for the person who belongs in it. HireFound is my boutique
-            recruitment agency, and you work with me directly, from first call
-            to first day.
+            I look for the person who belongs in it. HireFound is a boutique
+            agency, so you work with me directly, from first call to first day.
           </p>
           <div className="actions reveal-on-scroll">
             <BookButton id="hiring-book">Tell me who you need</BookButton>
