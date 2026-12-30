@@ -59,10 +59,11 @@ export type RoomOptions = {
   /** The HireFound mark, sewn on the visitor's chair. */
   logo: string;
   still: boolean;
-  onReady: () => void;
+  /** Whether the room can be shown. Until she is in it, her photo stands in. */
+  onShow: (on: boolean) => void;
 };
 
-export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }: RoomOptions) {
+export function createRoom({ canvas, ground, acts, photo, logo, still, onShow }: RoomOptions) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = comparesDepth() ? THREE.PCFShadowMap : THREE.BasicShadowMap;
@@ -160,45 +161,72 @@ export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }
   front.position.set(0, 0, -5.1);
   scene.add(front);
 
-  let loaded = false;
-  new THREE.TextureLoader().load(photo, (texture) => {
-    if (disposed) {
-      texture.dispose();
-      return;
-    }
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = 8;
-    portrait.material.map = texture;
-    portrait.material.needsUpdate = true;
+  /**
+   * Safari can hand the graphics chip a photo with nothing in it. So the photo
+   * is painted on a plain canvas first, and the room is sent that instead.
+   */
+  let paint: (() => void) | undefined;
+  new THREE.ImageLoader().load(photo, (image) => {
     const show = () => {
       if (disposed) return;
-      loaded = true;
+      const sheet = document.createElement("canvas");
+      sheet.width = image.naturalWidth;
+      sheet.height = image.naturalHeight;
+      const brush = sheet.getContext("2d", { willReadFrequently: true });
+      if (!brush) return;
+      const texture = new THREE.CanvasTexture(sheet);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 8;
+      portrait.material.map = texture;
+      portrait.material.needsUpdate = true;
+      paint = () => {
+        brush.clearRect(0, 0, sheet.width, sheet.height);
+        brush.drawImage(image, 0, 0);
+        texture.needsUpdate = true;
+      };
+      paint();
       if (still) frame(performance.now());
     };
-    // Safari can hand over a photo it has not decoded yet.
-    (texture.image as HTMLImageElement).decode().then(show, show);
+    image.decode().then(show, show);
   });
 
   /**
    * Safari has been seen to open the room without her in it. So look for her
-   * face in the picture just drawn, and send the photo again if it is not there.
+   * face in the picture just drawn, and paint her again if it is not there.
+   * No chair in the opening room has more red than green and more green than
+   * blue, as skin does, so a chair passing by is never taken for her.
    */
   let found = false;
-  let looks = 0;
+  let misses = 0;
+  let lookAgain = 0;
   const face = new THREE.Vector3();
   const dot = new Uint8Array(4);
-  function findHer() {
+  function findHer(now: number) {
+    if (!paint || now < lookAgain) return;
     face.set(-0.03, 0.28, 0);
     portrait.localToWorld(face).project(camera);
     const gl = renderer.getContext();
+    // Reading from a lost picture leaves the last answer in place.
+    dot.fill(0);
     gl.readPixels(
       ((face.x + 1) / 2) * gl.drawingBufferWidth,
       ((face.y + 1) / 2) * gl.drawingBufferHeight,
       1, 1, gl.RGBA, gl.UNSIGNED_BYTE, dot,
     );
-    looks++;
-    found = dot[3] > 200 || looks > 8;
-    if (!found && portrait.material.map) portrait.material.map.needsUpdate = true;
+    const [red, green, blue, alpha] = dot;
+    if (alpha > 200 && red > green && green > blue) {
+      found = true;
+      misses = 0;
+      // A phone short of memory can still drop her later.
+      lookAgain = now + 1000;
+      return;
+    }
+    misses++;
+    // One bad look is not enough to take the room away once she was in it.
+    if (misses > 2) found = false;
+    // Try at once a few times, then without slowing the page down.
+    lookAgain = misses < 8 ? 0 : now + 500;
+    paint();
   }
 
   const dummy = new THREE.Object3D();
@@ -234,7 +262,7 @@ export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }
   let turned = -Infinity;
   let width = 0;
   let height = 0;
-  let ready = false;
+  let shown = false;
   let frameId = 0;
   let last = opened;
 
@@ -475,14 +503,15 @@ export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }
 
     renderer.render(scene, camera);
     // Once the visitor has scrolled on, she is not in the picture to be found.
-    const here = t < 0.05 && calm.stay[0] < 0.05;
-    if (loaded && here && !found) {
-      findHer();
+    if (t < 0.05 && calm.stay[0] < 0.05) {
+      findHer(now);
       if (!found && still) requestAnimationFrame(frame);
     }
-    if (!ready && loaded && (found || !here)) {
-      ready = true;
-      onReady();
+    // Without her, the room waits until the page has moved past her.
+    const show = found || !portrait.visible;
+    if (show !== shown) {
+      shown = show;
+      onShow(show);
     }
   }
 

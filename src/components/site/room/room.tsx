@@ -68,7 +68,7 @@ export function Room() {
             photo: withBasePath("/assets/yasmin/armchair.webp"),
             logo: withBasePath("/assets/hirefound-signature.svg"),
             still: false,
-            onReady: () => ground.current?.setAttribute("data-ready", ""),
+            onShow: (on) => ground.current?.toggleAttribute("data-ready", on),
           });
           if (pendingAsk !== undefined) scene.ask(pendingAsk);
           if (pendingFilm !== undefined) scene.hush(pendingFilm);
