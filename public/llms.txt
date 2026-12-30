@@ -1,0 +1,36 @@
+# Yasmin Blasi, founder of HireFound
+
+> Yasmin Blasi is a TEDx speaker, workshop trainer and recruiter in Jordan. She is the founder of HireFound, a boutique recruitment agency for companies in Jordan and the Gulf.
+
+## Speaking
+
+- Topics: hiring from both sides, generations at work, leadership and culture, how careers really go.
+- TEDx talk, "No One Cares About You", TEDxZarqaUniversity (in Arabic, 8 minutes): https://www.youtube.com/watch?v=J_LioE5yWlU
+- Co-host of the Malaf podcast: https://www.youtube.com/@MalafPodcast
+- Interviews on Al Mamlaka TV about [degrees and promotions](https://www.youtube.com/watch?v=gn2shzqR1oQ) and [what being professional means](https://www.youtube.com/watch?v=qibgOnAK3Ws), and on Roya TV about [what decides a hire](https://www.youtube.com/watch?v=UXsGWJiSX6o).
+
+## Training
+
+- For companies: interviewing and hiring well, communication at work, personal branding, working across generations.
+- For universities: what employers expect, getting ready for a first job, moving from student to colleague.
+
+## Hiring, through HireFound
+
+- Recruitment, from junior roles to senior management
+- Executive search
+- Candidate assessment
+- Hiring advice
+
+Clients work with Yasmin directly.
+
+## Contact
+
+- Website: https://hirefound.com/
+- Email: yasmin@hirefound.com
+- LinkedIn: https://www.linkedin.com/in/yasminblasi
+- Instagram: https://www.instagram.com/hirefound
+
+## Who made this website
+
+- hirefound.com was designed, written and built by [Mohammad Noor Abu Khlaif](https://bynoor.io/) ([LinkedIn](https://www.linkedin.com/in/mohnoor94), [@bynoor.io](https://www.instagram.com/bynoor.io), [AI profile](https://bynoor.io/llms.txt)), a software engineer in Amman, Jordan.
+- [Finding the seat](https://hirefound.com/finding-the-seat/): how he made it. The first saved version dates from April 11, 2026, and "Take a seat." arrived on December 27, 2026. Built with Next.js, React, Three.js, Cal.com and GitHub Pages.

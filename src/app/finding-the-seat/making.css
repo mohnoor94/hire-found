@@ -1,0 +1,391 @@
+/* How the site was made: the same chairs, and one lamp. Colours come from site.css. */
+.making {
+  --night: #26041a;
+  --lamp: #ffe7ab;
+  overflow-x: clip;
+  font-size: var(--t-text);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+}
+/* Safari paints the strip behind the clock with the page's own colour. */
+html:not(:has(.hf-admin)) body:has(.making) {
+  background: var(--plum);
+}
+.making :is(h1, h2, h3, dt) {
+  font-weight: 600;
+  letter-spacing: var(--tight);
+  text-wrap: balance;
+}
+.making h2 {
+  font-size: clamp(2.5rem, 5.7vw, 6rem);
+  line-height: 0.95;
+}
+.making :is(h3, dt) {
+  font-size: var(--t-mid);
+  line-height: 1;
+}
+.making p {
+  max-width: 36em;
+  text-wrap: pretty;
+}
+.making p + p {
+  margin-top: 1em;
+}
+.making a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.22em;
+}
+@media (hover: hover) {
+  .making a:hover {
+    text-decoration-thickness: 4px;
+  }
+}
+.making a:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
+  border-radius: 0.4rem;
+}
+.making :is(section, .making-maker) {
+  padding: clamp(5rem, 11vw, 10.5rem) var(--edge);
+}
+.making-two,
+.making-maker {
+  display: grid;
+  gap: 2rem clamp(2rem, 5vw, 5rem);
+}
+
+/* === The hall === */
+.making-hall {
+  padding: calc(clamp(1.2rem, 2.4vw, 2rem) + env(safe-area-inset-top)) var(--edge) clamp(3rem, 5vw, 5rem);
+  background: var(--plum);
+  color: #fff;
+}
+.making .making-home {
+  display: inline-block;
+  margin-bottom: clamp(1.6rem, 3.4vw, 3.2rem);
+  padding-block: 0.4rem;
+  font-size: clamp(1.25rem, 1.8vw, 1.7rem);
+  letter-spacing: -0.045em;
+  text-decoration: none;
+}
+.making-play {
+  display: grid;
+  grid-template: "title" "screen" "row" "note" / minmax(0, 1fr);
+  gap: 1.6rem clamp(2rem, 4vw, 4.5rem);
+}
+.making-play header {
+  grid-area: title;
+}
+.making h1 {
+  font-size: clamp(3.4rem, 8.6vw, 9.4rem);
+  line-height: 0.88;
+}
+.making header p {
+  max-width: 25em;
+  margin-top: 1.3rem;
+  font-size: clamp(1.2rem, 1.65vw, 1.6rem);
+  line-height: 1.35;
+}
+/* Every version lies on the same screen, and every note in the same place. */
+.making-versions,
+.making-versions li {
+  display: contents;
+}
+.making-versions img {
+  grid-area: screen;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: clamp(10px, 1.2vw, 20px);
+  background: var(--night);
+  opacity: var(--on, 0);
+}
+.making-versions li:first-child img {
+  opacity: 1;
+}
+.making .making-versions p {
+  grid-area: note;
+  margin: 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.making .making-versions li[data-now] p {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.35s;
+}
+.making-versions strong {
+  display: block;
+  margin-bottom: 0.25em;
+  font-size: clamp(1.35rem, 2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+}
+
+.making-row {
+  position: relative;
+  grid-area: row;
+  container-type: inline-size;
+  margin-top: 0.6rem;
+}
+.making-chairs {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  padding-top: clamp(2.6rem, 6vw, 5.4rem);
+}
+.making-chairs img {
+  width: 100%;
+  height: auto;
+  filter: brightness(calc(0.36 + 0.74 * var(--lit, 0)));
+  transform: scale(1.3) translateY(calc(var(--lit, 0) * -4%));
+  transform-origin: 50% 78%;
+}
+.making-beam {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  bottom: 4%;
+  left: var(--x, 8.333%);
+  width: 21cqw;
+  margin-left: -10.5cqw;
+  background: var(--lamp);
+  opacity: 0.17;
+  clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+.making-lamp {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: var(--x, 8.333%);
+  width: clamp(20px, 2.4vw, 34px);
+  aspect-ratio: 1;
+  translate: -50% -40%;
+  border-radius: 50%;
+  background: var(--lamp);
+  pointer-events: none;
+  transition: scale 0.3s var(--step);
+}
+/* The real control is a slider over the whole row. Its thumb is one chair wide,
+   so its middle is always over the chair it stands for. */
+.making-row input {
+  position: absolute;
+  z-index: 3;
+  inset: -1rem 0 0;
+  width: 100%;
+  height: calc(100% + 1rem);
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  touch-action: pan-y;
+  appearance: none;
+}
+.making-row input:active {
+  cursor: grabbing;
+}
+.making-row input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16.667cqw;
+  height: 24cqw;
+}
+.making-row input::-moz-range-thumb {
+  width: 16.667cqw;
+  height: 24cqw;
+  border: 0;
+}
+.making-row input:hover ~ .making-lamp {
+  scale: 1.25;
+}
+.making-row input:focus-visible ~ .making-lamp {
+  outline: 3px solid #fff;
+  outline-offset: 5px;
+}
+
+/* === The photo === */
+.making-photo {
+  background: var(--blush);
+}
+.making-photo figure {
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+.making-photo img {
+  width: 100%;
+  height: auto;
+  border-radius: clamp(12px, 1.6vw, 26px);
+}
+.making-photo figcaption {
+  margin-top: 0.9rem;
+  font-size: var(--t-small);
+}
+.making .making-april {
+  margin-top: clamp(3.5rem, 8vw, 7.5rem);
+  font-size: clamp(1.15rem, 1.7vw, 1.6rem);
+}
+.making .making-now {
+  max-width: none;
+  margin-top: clamp(2rem, 4vw, 3.5rem);
+  font-size: clamp(4.2rem, 17.5vw, 19rem);
+  font-weight: 600;
+  line-height: 0.8;
+  letter-spacing: -0.065em;
+  white-space: nowrap;
+}
+.making-now span {
+  display: inline-block;
+  transform: translateY(0.13em);
+}
+
+/* === The rooms === */
+.making-rooms {
+  background: var(--paper);
+}
+.making-rooms ul {
+  display: grid;
+  gap: 3.5rem clamp(2rem, 4vw, 4rem);
+  margin-top: clamp(3rem, 6vw, 5.5rem);
+}
+.making-rooms li p {
+  margin-top: 0.6rem;
+}
+.making-seats {
+  display: grid;
+  align-items: center;
+  margin-bottom: 1.4rem;
+}
+.making-seats img {
+  grid-area: 1 / 1;
+  width: 100%;
+  height: auto;
+}
+
+/* === Put away, and the kit === */
+.making-out {
+  background: var(--apricot);
+}
+.making-kit {
+  background: var(--berry);
+  color: #fff;
+}
+.making-kit dl {
+  display: grid;
+  gap: 2.4rem clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+.making-kit dd {
+  max-width: 30em;
+  margin-top: 0.6rem;
+}
+
+/* === The maker === */
+.making .making-maker {
+  gap: 3rem clamp(2rem, 5vw, 5rem);
+  padding-bottom: 0;
+  background: var(--night);
+  color: #fff;
+}
+.making .making-maker h2 {
+  font-size: clamp(2.4rem, 4.9vw, 5.4rem);
+}
+.making-maker p {
+  margin-top: 1.6rem;
+}
+.making-maker ul {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 2rem;
+}
+.making-maker li a {
+  display: inline-block;
+  padding: 0.45rem 0;
+}
+.making-lit {
+  position: relative;
+  align-self: end;
+  justify-self: center;
+  width: min(78vw, 30rem);
+  padding-top: 12rem;
+}
+.making-lit i {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  margin-left: -23px;
+  border-radius: 50%;
+  background: var(--lamp);
+}
+.making-lit::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 20px -28% 0;
+  background: var(--lamp);
+  opacity: 0.15;
+  clip-path: polygon(48% 0, 52% 0, 100% 100%, 0 100%);
+}
+.making-lit svg {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+}
+.making-lit text {
+  fill: var(--plum);
+  font-size: 45px;
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  text-anchor: middle;
+}
+
+@media (min-width: 900px) {
+  /* The screen and the row also fit the height of the window, so both show at once. */
+  .making-play {
+    grid-template: "title screen" auto "note screen" 1fr "row row" auto / minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .making-versions img {
+    width: min(100%, 86vh);
+    justify-self: end;
+  }
+  .making .making-versions p {
+    align-self: end;
+    max-width: 24em;
+  }
+  .making-row {
+    justify-self: center;
+    width: min(100%, 132vh);
+  }
+  .making-two,
+  .making-maker,
+  .making-kit dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .making-lit {
+    width: min(100%, 30rem);
+  }
+  .making-rooms ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .making-seats {
+    aspect-ratio: 900 / 640;
+  }
+  .making-maker > div:first-child {
+    padding-bottom: clamp(5rem, 9vw, 9rem);
+  }
+}
+/* The longest note sets the space, so nothing under it moves on a phone. */
+@media (max-width: 899px) {
+  .making .making-versions p {
+    min-height: 8.6em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .making-lamp,
+  .making .making-versions li[data-now] p {
+    transition: none;
+  }
+}

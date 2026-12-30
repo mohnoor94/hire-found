@@ -268,13 +268,14 @@ describe("Phase 3 Site Components Parity", () => {
       const footer = container.querySelector("footer#contact")!;
       const maker = footer.querySelector<HTMLAnchorElement>("a.footer-maker");
       expect(maker).not.toBeNull();
-      expect(maker?.getAttribute("href")).toBe("https://bynoor.io");
+      expect(maker?.getAttribute("href")).toBe("https://bynoor.io/");
       expect(maker?.getAttribute("target")).toBe("_blank");
       expect(maker?.getAttribute("rel")).toBe("noopener noreferrer");
-      expect(maker?.textContent?.trim()).toBe("Noor");
+      expect(maker?.textContent?.trim()).toBe("Mohammad Noor Abu Khlaif");
       expect(footer.textContent?.replace(/\s+/g, " ")).toContain(
-        "Built with love by Noor",
+        "Built with love by Mohammad Noor Abu Khlaif",
       );
+      expect(footer.querySelector('a[href*="/finding-the-seat"]')).not.toBeNull();
     });
   });
 

@@ -5,6 +5,7 @@ import { EMAIL, INSTAGRAM, LINKEDIN, whatsApp } from "@/components/site/links";
 import { DEFAULTS } from "@/lib/jobs/types";
 import { withBasePath } from "@/lib/base-path";
 import { OPEN_ROLES_ENABLED } from "@/lib/flags";
+import { NOOR } from "@/lib/seo/structured-data";
 import { BookButton } from "@/components/site/home/book-button";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
@@ -90,12 +91,12 @@ export function SiteFooter() {
             by{" "}
             <a
               className="footer-maker"
-              href="https://bynoor.io"
+              href={NOOR.url}
               target="_blank"
               rel="noopener noreferrer"
             >
               <span className="footer-maker-dot" aria-hidden="true" />
-              <span>Noor</span>
+              <span>{NOOR.name}</span>
               <svg
                 className="footer-maker-arrow"
                 viewBox="0 0 16 16"
@@ -114,6 +115,10 @@ export function SiteFooter() {
               </svg>
             </a>
           </span>
+          <span className="footer-dot" aria-hidden="true">·</span>
+          <Link className="footer-making" href="/finding-the-seat/">
+            How this site was made
+          </Link>
         </p>
       </div>
       <Chair />

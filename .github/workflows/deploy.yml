@@ -42,6 +42,10 @@ jobs:
         run: |
           test -f out/index.html
           test -f out/404.html
+          test -f out/finding-the-seat/index.html
+          test -f out/robots.txt
+          test -f out/sitemap.xml
+          test -f out/llms.txt
           ! test -e out/jobs
           ! test -e out/yasmin
           ! grep -Fq "/jobs/" out/index.html
