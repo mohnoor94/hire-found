@@ -32,20 +32,25 @@ jobs:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           # Disable Trust/social proof section in production build
           NEXT_PUBLIC_ENABLE_TRUST_BENTO: "0"
+          # Keep open roles and Yasmin admin hidden in production build
+          NEXT_PUBLIC_ENABLE_OPEN_ROLES: "0"
+          NEXT_PUBLIC_ENABLE_YASMIN_PAGE: "0"
         run: npm run build
       - name: Confirm static export
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
           test -f out/index.html
-          test -f out/jobs/index.html
-          test -f out/yasmin/index.html
+          test -f out/404.html
+          ! test -e out/jobs
+          ! test -e out/yasmin
+          ! grep -Fq "/jobs/" out/index.html
+          ! grep -Fq "/jobs/" out/404.html
           test -f out/CNAME
           test "$(cat out/CNAME)" = "hirefound.com"
           if [ -n "$NEXT_PUBLIC_BASE_PATH" ]; then
             grep -F "${NEXT_PUBLIC_BASE_PATH}/_next/" out/index.html
             grep -F "${NEXT_PUBLIC_BASE_PATH}/assets/" out/index.html
-            grep -F "${NEXT_PUBLIC_BASE_PATH}/assets/" out/yasmin/index.html
           fi
       - uses: actions/upload-pages-artifact@v3
         with:

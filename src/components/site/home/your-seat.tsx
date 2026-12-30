@@ -6,9 +6,10 @@ import { whatsApp } from "@/components/site/links";
 import { askRoom } from "@/components/site/room/room";
 import type { Room } from "@/components/site/room/layouts";
 import { Words } from "@/components/site/words";
+import { OPEN_ROLES_ENABLED } from "@/lib/flags";
 import { BookButton } from "./book-button";
 
-const NEEDS: { room: Room; need: string; message?: string }[] = [
+const ALL_NEEDS: { room: Room; need: string; message?: string }[] = [
   {
     room: "rows",
     need: "A speaker",
@@ -27,6 +28,9 @@ const NEEDS: { room: Room; need: string; message?: string }[] = [
   // A job needs one chair and one person, so the room empties again.
   { room: "one", need: "A job" },
 ];
+const NEEDS = OPEN_ROLES_ENABLED
+  ? ALL_NEEDS
+  : ALL_NEEDS.filter((option) => option.room !== "one");
 
 /** The last chair is the visitor's. Picking a need sets out the room for it. */
 export function YourSeat() {
@@ -61,7 +65,7 @@ export function YourSeat() {
           ))}
         </fieldset>
         <div className="actions">
-          {picked?.room === "one" ? (
+          {OPEN_ROLES_ENABLED && picked?.room === "one" ? (
             <Link id="seat-jobs" className="btn" href="/jobs/">
               See open roles
             </Link>

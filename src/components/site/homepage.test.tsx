@@ -97,9 +97,10 @@ describe("Homepage", () => {
       </>,
     );
     const ids = [...container.querySelectorAll("[id]")].map((el) => el.id);
-    const order = ["speaking", "training", "hiring", "vacancies"].map((id) => ids.indexOf(id));
+    const order = ["speaking", "training", "hiring"].map((id) => ids.indexOf(id));
     expect(order.every((at) => at >= 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
+    expect(container.querySelector("#vacancies")).toBeNull();
     for (const id of ["speaking-book", "training-book", "hiring-book"]) {
       expect(container.querySelector(`#${id}`)).not.toBeNull();
     }
@@ -112,16 +113,16 @@ describe("Homepage", () => {
         <Hiring />
       </>,
     );
-    for (const [room, offer, book, next] of [
-      [".circle", "I train teams.", "#training-room-book", "#topics"],
-      [".pair", "I find the right person.", "#hiring-room-book", "/jobs/"],
-    ]) {
-      const act = container.querySelector(room)!;
-      expect(act.querySelector("h2")?.textContent).toBe(offer);
-      expect(act.querySelector(book)).not.toBeNull();
-      expect(act.querySelector(".actions a")?.getAttribute("href")).toBe(next);
-      if (next.startsWith("#")) expect(container.querySelector(next)).not.toBeNull();
-    }
+    const circle = container.querySelector(".circle")!;
+    expect(circle.querySelector("h2")?.textContent).toBe("I train teams.");
+    expect(circle.querySelector("#training-room-book")).not.toBeNull();
+    expect(circle.querySelector(".actions a")?.getAttribute("href")).toBe("#topics");
+    expect(container.querySelector("#topics")).not.toBeNull();
+
+    const pair = container.querySelector(".pair")!;
+    expect(pair.querySelector("h2")?.textContent).toBe("I find the right person.");
+    expect(pair.querySelector("#hiring-room-book")).not.toBeNull();
+    expect(pair.querySelector('a[href*="/jobs"]')).toBeNull();
     await press("#hiring-room-book");
     expect(document.getElementById("booking-modal")?.dataset.state).toBe("open");
   });
@@ -215,14 +216,15 @@ describe("Homepage", () => {
     expect(decodeURIComponent(link)).toContain("plan a workshop");
   });
 
-  it("leads someone looking for a job to the open roles", async () => {
+  it("hides the job choice when open roles are disabled", async () => {
     await show(<YourSeat />);
-    const job = [...container.querySelectorAll<HTMLElement>("button.choice")].find(
-      (button) => button.textContent === "A job",
-    )!;
-    await act(async () => job.click());
-    expect(container.querySelector("#seat-jobs")?.getAttribute("href")).toBe("/jobs/");
-    expect(container.querySelector("#seat-book")).toBeNull();
+    const choices = [...container.querySelectorAll<HTMLElement>("button.choice")].map(
+      (button) => button.textContent,
+    );
+    expect(choices).toEqual(["A speaker", "A workshop", "Someone to hire"]);
+    expect(container.querySelector("#seat-book")).not.toBeNull();
+    expect(container.querySelector("#seat-jobs")).toBeNull();
+    expect(container.querySelector('a[href*="/jobs"]')).toBeNull();
   });
 
   it("introduces her in her own voice", async () => {
