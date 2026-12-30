@@ -55,10 +55,10 @@ export function Training() {
       <section id="topics" ref={ref} data-tone="light" className="solid sheet practise">
         <figure className="practise-photo reveal-on-scroll">
           <img
-            src={withBasePath("/assets/yasmin/blazer.webp")}
-            alt="Yasmin Blasi in a cream blazer at AI Expo, wearing a speaker badge"
-            width={604}
-            height={1156}
+            src={withBasePath("/assets/yasmin/portrait.jpg")}
+            alt="Yasmin Blasi in a black blazer, looking straight at the camera"
+            width={1360}
+            height={1920}
             loading="lazy"
             decoding="async"
           />
