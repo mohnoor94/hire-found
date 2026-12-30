@@ -267,8 +267,6 @@
   color: color-mix(in srgb, var(--paper) 82%, transparent);
 }
 .jobs-stage-chair {
-  width: clamp(8.5rem, 18vw, 16rem);
-  height: auto;
   flex: none;
 }
 

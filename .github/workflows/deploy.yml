@@ -55,22 +55,37 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
         run: |
+          # "! command" never fails a step under "bash -e", so these exit themselves.
+          missing() {
+            if [ -e "$1" ]; then
+              echo "::error::$1 should not be published"
+              exit 1
+            fi
+          }
+          absent() {
+            local text="$1" status=0
+            shift
+            grep -rFq -- "$text" "$@" || status=$?
+            if [ "$status" -ne 1 ]; then
+              echo "::error::\"$text\" was found in the export, or could not be checked"
+              exit 1
+            fi
+          }
           test -f out/index.html
           test -f out/404.html
           test -f out/finding-the-seat/index.html
           test -f out/robots.txt
           test -f out/sitemap.xml
           test -f out/llms.txt
-          ! test -e out/jobs
-          ! test -e out/yasmin
-          ! grep -Fq "/jobs/" out/index.html
-          ! grep -Fq "/jobs/" out/404.html
-          ! grep -rFq "moh.noor94" out/
-          ! grep -rFq "AIzaSy" out/
-          ! grep -rFq "firebase" out/
-          ! grep -rFq "ProseMirror" out/
-          ! grep -rFq "Coffee first" out/
-          ! grep -Fq "tiptap" out/_next/static/chunks/*.js
+          missing out/jobs
+          missing out/yasmin
+          absent "/jobs/" out/index.html out/404.html
+          absent "moh.noor94" out/
+          absent "AIzaSy" out/
+          absent "firebase" out/
+          absent "ProseMirror" out/
+          absent "Coffee first" out/
+          absent "tiptap" out/_next/static/chunks/*.js
           test -f out/CNAME
           test "$(cat out/CNAME)" = "hirefound.com"
           if [ -n "$NEXT_PUBLIC_BASE_PATH" ]; then
@@ -79,7 +94,7 @@ jobs:
           else
             grep -F '"/_next/' out/index.html
             grep -F '"/assets/' out/index.html
-            ! grep -F '"/hire-found/' out/index.html
+            absent '"/hire-found/' out/index.html
           fi
       - uses: actions/upload-pages-artifact@v3
         with:

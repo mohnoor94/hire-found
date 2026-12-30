@@ -29,7 +29,8 @@ const VALIDATION_RULES: Record<string, FieldRules> = {
   bookingLink: {
     required: false,
     maxLength: 300,
-    pattern: /^https?:\/\/\S+$/,
+    // Same hosts as safeCalLink, which swaps anything else for the default calendar.
+    pattern: /^https:\/\/([a-z0-9-]+\.)*cal\.com([/?#]\S*)?$/i,
   },
   tallyFormId: {
     required: false,
@@ -64,7 +65,7 @@ function getPatternErrorMessage(field: string): string {
     case "contactEmail":
       return "Please enter a valid email address";
     case "bookingLink":
-      return "Booking link must start with http:// or https://";
+      return "Booking link must be a Cal.com link that starts with https://";
     case "tallyFormId":
       return "Tally form ID must contain only letters, numbers, hyphens, or underscores";
     default:
