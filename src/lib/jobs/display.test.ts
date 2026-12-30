@@ -140,6 +140,10 @@ describe("formatRichText", () => {
     );
     expect(goodMail).toContain('href="mailto:yasmin@hirefound.com"');
     expect(goodMail).toContain('rel="noopener noreferrer"');
+
+    expect(sanitizeRichHtml('<a href="tel:+962793001043">Call</a>')).toContain(
+      'href="tel:+962793001043"',
+    );
   });
 
   it("preserves safe formatting tags and dir/lang attributes", () => {

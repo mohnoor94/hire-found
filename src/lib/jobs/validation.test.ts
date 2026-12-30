@@ -3,6 +3,8 @@
  */
 import { describe, it, expect } from "vitest";
 import * as fc from "fast-check";
+import { safeCalLink } from "@/components/site/cal-dialog";
+import { DEFAULTS } from "./types";
 import { validateForm } from "./validation";
 
 const EMPLOYMENT_TYPES = [
@@ -239,6 +241,37 @@ describe("form validation rejects invalid data", () => {
     });
     expect(result.valid).toBe(false);
     expect(result.errors).toHaveProperty("bookingLink");
+  });
+
+  it("accepts only the booking links the public page will open", () => {
+    const errorsFor = (bookingLink: string) =>
+      validateForm({
+        title: "VP Operations",
+        slug: "vp-operations",
+        category: "hospitality",
+        location: "Amman, Jordan",
+        employmentType: "full-time",
+        allowBooking: true,
+        bookingLink,
+      }).errors;
+
+    for (const link of [
+      "https://cal.com/yasminblasi/intro",
+      "https://app.cal.com/team/intro?duration=30",
+    ]) {
+      expect(errorsFor(link)).toEqual({});
+      expect(safeCalLink(link)).toBe(link);
+    }
+    for (const link of [
+      "http://cal.com/yasminblasi",
+      "https://calendly.com/yasmin",
+      "https://notcal.com/yasmin",
+      "https://cal.com.evil.example/yasmin",
+      "https://cal.com@evil.example/yasmin",
+    ]) {
+      expect(errorsFor(link)).toHaveProperty("bookingLink");
+      expect(safeCalLink(link)).toBe(DEFAULTS.calLink);
+    }
   });
 
   it("rejects form when all apply channels are disabled without Tally", () => {

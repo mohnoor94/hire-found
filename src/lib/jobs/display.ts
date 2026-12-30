@@ -185,7 +185,8 @@ function sanitizeHref(raw: string | null): string | null {
     if (
       parsed.protocol === "http:" ||
       parsed.protocol === "https:" ||
-      parsed.protocol === "mailto:"
+      parsed.protocol === "mailto:" ||
+      parsed.protocol === "tel:"
     ) {
       return parsed.toString();
     }
