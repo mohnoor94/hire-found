@@ -52,16 +52,16 @@ const notoSansArabic = Noto_Sans_Arabic({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hirefound.com"),
-  title: "Yasmin Blasi - Speaker, Trainer and Founder of HireFound",
+  title: "Yasmin Blasi - Speaker, Trainer and Recruiter",
   description:
-    "Yasmin Blasi speaks on stages, trains teams and finds the right person for the job. TEDx speaker, workshop trainer and founder of HireFound, recruiting in Jordan and the Gulf.",
+    "Yasmin Blasi speaks on stages, trains teams and finds the right person for the job. TEDx speaker and founder of HireFound in Jordan and the Gulf.",
   icons: {
     icon: withBasePath("/assets/hirefound-signature.svg"),
   },
   openGraph: {
-    title: "Yasmin Blasi - Speaker, Trainer and Founder of HireFound",
+    title: "Yasmin Blasi - Speaker, Trainer and Recruiter",
     description:
-      "TEDx speaker, workshop trainer and founder of HireFound. Take a seat.",
+      "TEDx speaker, workshop trainer and founder of HireFound, recruiting in Jordan and the Gulf.",
     url: "https://hirefound.com/",
     siteName: "HireFound",
     images: [
@@ -76,9 +76,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Yasmin Blasi - Speaker, Trainer and Founder of HireFound",
+    title: "Yasmin Blasi - Speaker, Trainer and Recruiter",
     description:
-      "TEDx speaker, workshop trainer and founder of HireFound. Take a seat.",
+      "TEDx speaker, workshop trainer and founder of HireFound, recruiting in Jordan and the Gulf.",
     images: ["https://hirefound.com/assets/og-home.jpg"],
   },
 };
