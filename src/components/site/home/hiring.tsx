@@ -81,6 +81,8 @@ export function Hiring() {
               alt="seat"
               width={732}
               height={495}
+              loading="lazy"
+              decoding="async"
             />
           </h2>
           <p className="lead reveal-on-scroll">
