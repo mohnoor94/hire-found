@@ -46,18 +46,21 @@ const LAST = VERSIONS.length - 1;
 
 /**
  * A row of chairs and one lamp. The chair under the light shows its version of
- * the site on the screen above. Moving the lamp only touches styles, so it
- * never waits for React.
+ * the site on the screen above. Moving the lamp only changes transforms and
+ * opacity, so the browser slides finished pictures and never redraws the page.
  */
 export function Versions() {
   const list = useRef<HTMLOListElement>(null);
-  const row = useRef<HTMLDivElement>(null);
+  const chairs = useRef<HTMLDivElement>(null);
+  const light = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const items = Array.from(list.current!.children) as HTMLElement[];
-    const chairs = Array.from(row.current!.querySelectorAll("img"));
-    const lamp = row.current!;
+    const screens = items.map((item) => item.querySelector("img")!);
+    const seats = Array.from(chairs.current!.children) as HTMLElement[];
+    const lit = seats.map((seat) => seat.lastElementChild as HTMLElement);
+    const lamp = light.current!;
     const range = input.current!;
     const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     let value = 0;
@@ -69,12 +72,15 @@ export function Versions() {
       const now = Math.round(value);
       range.value = String(value);
       range.setAttribute("aria-valuetext", VERSIONS[now].when);
-      lamp.style.setProperty("--x", `${((value + 0.5) / VERSIONS.length) * 100}%`);
+      // The light is as wide as the row, so one chair along is a sixth of itself.
+      lamp.style.transform = `translate3d(${(value / VERSIONS.length) * 100}%, 0, 0)`;
       items.forEach((item, i) => {
         // Hold each version for most of its stretch and blend in the middle.
-        item.style.setProperty("--on", String(Math.max(0, Math.min(1, (value - i + 0.7) / 0.4))));
+        if (i > 0) screens[i].style.opacity = String(Math.max(0, Math.min(1, (value - i + 0.7) / 0.4)));
         item.toggleAttribute("data-now", i === now);
-        chairs[i].style.setProperty("--lit", String(Math.max(0, 1 - Math.abs(value - i) * 1.25)));
+        const glow = Math.max(0, 1 - Math.abs(value - i) * 1.25);
+        lit[i].style.opacity = String(glow);
+        seats[i].style.transform = `translate3d(0, ${glow * -5}%, 0)`;
       });
     };
     const glide = (to: number, ms: number, then?: () => void) => {
@@ -91,7 +97,9 @@ export function Versions() {
       };
       frame = requestAnimationFrame(step);
     };
+    let taken = false;
     const takeOver = () => {
+      taken = true;
       clearTimeout(timer);
       cancelAnimationFrame(frame);
     };
@@ -125,7 +133,10 @@ export function Versions() {
         ([entry]) => {
           if (!entry.isIntersecting) return;
           seen?.disconnect();
-          walk(1);
+          // Every picture is ready before the lamp sets off, so none of them flashes.
+          void Promise.allSettled(screens.map((screen) => screen.decode())).then(() => {
+            if (!events.signal.aborted && !taken) walk(1);
+          });
         },
         { threshold: 0.5 },
       );
@@ -157,15 +168,22 @@ export function Versions() {
           </li>
         ))}
       </ol>
-      <div ref={row} className="making-row">
-        <div className="making-chairs" aria-hidden="true">
+      <div className="making-row">
+        <div ref={chairs} className="making-chairs" aria-hidden="true">
           {VERSIONS.map(({ file }, i) => (
-            <img key={file} src={withBasePath(`/assets/making/chair-${i + 1}.webp`)} alt="" width={640} height={560} decoding="async" />
+            // The chair in the dark, and the same chair lit on top of it.
+            <span key={file}>
+              {["dark", "lit"].map((state) => (
+                <img key={state} src={withBasePath(`/assets/making/chair-${i + 1}.webp`)} alt="" width={640} height={560} />
+              ))}
+            </span>
           ))}
         </div>
-        <div className="making-beam" />
         <input ref={input} type="range" min={0} max={LAST} step="any" defaultValue={0} aria-label="Version of the site" />
-        <span className="making-lamp" />
+        <div ref={light} className="making-light">
+          <div className="making-beam" />
+          <span className="making-lamp" />
+        </div>
       </div>
     </>
   );
