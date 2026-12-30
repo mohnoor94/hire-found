@@ -96,3 +96,7 @@ NEXT_PUBLIC_ENABLE_OPEN_ROLES=1 NEXT_PUBLIC_ENABLE_YASMIN_PAGE=1 npm run dev
 - [`docs/brand.md`](docs/brand.md): Brand concept, chair layout metaphors, motion principles, and copy tone.
 - [`PRODUCT.md`](PRODUCT.md): Audience, positioning, and site constraints.
 - [`AGENTS.md`](AGENTS.md): Repository rules, including the Next.js agent notes and the typography rule: do not use em dashes in copy, UI text, docs, or code comments.
+
+---
+
+Built by [Noor](https://bynoor.io) ([bynoor.io](https://bynoor.io)).
