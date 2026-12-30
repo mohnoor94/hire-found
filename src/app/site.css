@@ -261,7 +261,7 @@ html:not(:has(.hf-admin)) .font-accent {
   display: none;
   align-self: stretch;
   align-items: center;
-  gap: clamp(1.4rem, 2.6vw, 2.6rem);
+  gap: clamp(1.4rem, 3.2vw, 3.5rem);
 }
 /* The visitor's chair, in place of an underline. */
 .nav-chair {
@@ -333,7 +333,8 @@ html:not(:has(.hf-admin)) .font-accent {
   z-index: 60;
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   padding: 0 var(--edge) calc(1.75rem + env(safe-area-inset-bottom));
   background: var(--plum);
   color: var(--paper);
@@ -355,26 +356,94 @@ html:not(:has(.hf-admin)) .font-accent {
   vertical-align: 0.04em;
 }
 .menu ul {
-  display: grid;
-  flex: 1;
-  max-height: 44rem;
-  grid-auto-rows: 1fr;
-  margin-block: 0.5rem 1.5rem;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-block: 0.25rem 1.25rem;
 }
+/* Rows stop growing on tall phones, so the links stay together near the thumb. */
 .menu li {
+  display: grid;
+  flex: 1 1 0;
+  max-height: clamp(8.25rem, 24vw, 12.5rem);
   animation: menu-row 0.5s calc(var(--row) * 45ms) var(--step) backwards;
 }
+/* The words and the chairs share the row, so both grow with the phone. */
 .menu li a {
   display: grid;
-  height: 100%;
-  grid-template-columns: 1fr clamp(5rem, min(31vw, 14.5svh), 15rem);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 1rem;
-  font-size: clamp(1.9rem, 9.5vw, 3.25rem);
+  font-size: clamp(2.125rem, min(10.8vw, 7svh), 4.5rem);
   font-weight: 600;
-  line-height: 1.05;
+  line-height: 1;
   letter-spacing: var(--tight);
   white-space: nowrap;
+  touch-action: manipulation;
+  transition: transform 0.35s var(--step);
+}
+.menu li a:active {
+  transform: scale(0.97);
+  transition-duration: 0.1s;
+}
+/* The note sits outside the width, so a long one never squeezes the chairs. */
+.menu-say small {
+  display: block;
+  width: 0;
+  margin-top: 0.4rem;
+  font-size: clamp(1rem, 2.2vw, 1.3rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--blush);
+}
+.menu .seats {
+  width: 100%;
+  max-width: clamp(6.5rem, 30vw, 13rem);
+  justify-self: end;
+}
+/* These scenes are drawn small in their frame. */
+.menu .menu-hers {
+  scale: 1.3;
+}
+.menu-actions {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: clamp(1rem, 5vw, 2rem);
+}
+.menu-actions .btn {
+  flex: 1;
+  max-width: 24rem;
+  min-height: 3.75rem;
+  padding-inline: 1rem;
+  border-radius: 1.35rem;
+}
+.menu-actions .link {
+  white-space: nowrap;
+}
+/* Short phones keep the big words and drop the notes. */
+@media (max-height: 600px) {
+  .menu-say small {
+    display: none;
+  }
+}
+/* A phone on its side: two by two, so everything still fits. */
+@media (max-height: 480px) and (orientation: landscape) {
+  .menu ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 3rem;
+  }
+  .menu .seats {
+    max-width: 7rem;
+  }
+  .menu-actions .btn {
+    min-height: 3.5rem;
+  }
+  .menu {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
 }
 .menu [aria-current] {
   color: var(--citron);
