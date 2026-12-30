@@ -315,56 +315,6 @@ button:focus-visible,
   font-family: var(--font-noto-arabic), 'Noto Sans Arabic', 'Inter', system-ui, sans-serif;
 }
 
-/* === Rich Text Content (Job Descriptions) === */
-.job-description {
-  max-width: 65ch;
-  line-height: 1.7;
-  color: var(--foreground);
-}
-.job-description p {
-  margin-bottom: 0.85rem;
-}
-.job-description a {
-  color: var(--primary);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  font-weight: 600;
-}
-.job-description a:hover {
-  color: var(--hf-primary-dark);
-}
-.job-description h2 {
-  font-size: 1.25rem;
-  font-weight: 700;
-  margin-top: 1.5rem;
-  margin-bottom: 0.5rem;
-  color: var(--foreground);
-}
-.job-description h3 {
-  font-size: 1.1rem;
-  font-weight: 600;
-  margin-top: 1.25rem;
-  margin-bottom: 0.4rem;
-  color: var(--foreground);
-}
-.job-description ul {
-  list-style-type: disc;
-  padding-inline-start: 1.5rem;
-  margin-bottom: 0.75rem;
-}
-.job-description ol {
-  list-style-type: decimal;
-  padding-inline-start: 1.5rem;
-  margin-bottom: 0.75rem;
-}
-.job-description li {
-  margin-bottom: 0.25rem;
-}
-.job-description li > p {
-  margin: 0;
-  display: inline;
-}
-
 /* === Cal.com Embed Responsive === */
 #booking-cal-container iframe {
   width: 100% !important;

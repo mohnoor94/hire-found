@@ -15,7 +15,7 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { ArrowUpRightIcon, XIcon } from "lucide-react";
 import { DEFAULTS } from "@/lib/jobs/types";
 import { withBasePath } from "@/lib/base-path";
-import { PhoneDirectLineIllustration } from "@/components/illustrations";
+import { PhoneDirectLineIllustration } from "@/components/illustrations/system/phone-direct-line";
 
 export type BookingModalOptions = {
   note?: string;
@@ -265,6 +265,7 @@ function focusBookingReturn(trigger: HTMLElement | null) {
 }
 
 export function CalDialogProvider({ children }: { children: ReactNode }) {
+  const [hasOpened, setHasOpened] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [status, setStatus] = useState<LoadStatus>("loading");
   const triggerRef = useRef<HTMLElement | null>(null);
@@ -316,6 +317,7 @@ export function CalDialogProvider({ children }: { children: ReactNode }) {
     const supportsVT = typeof document.startViewTransition === "function";
     const button = triggerRef.current;
     if (!supportsVT || reduce || !button) {
+      setHasOpened(true);
       setIsOpen(true);
       return;
     }
@@ -326,6 +328,7 @@ export function CalDialogProvider({ children }: { children: ReactNode }) {
       button.style.viewTransitionName = "";
       // The window has to be on the page before the browser looks for it.
       flushSync(() => {
+        setHasOpened(true);
         setVtName("booking-cta");
         setIsOpen(true);
       });
@@ -367,17 +370,19 @@ export function CalDialogProvider({ children }: { children: ReactNode }) {
   return (
     <BookingModalContext.Provider value={value}>
       {children}
-      <CalDialog
-        open={isOpen}
-        onOpenChange={onOpenChange}
-        status={status}
-        onFrameLoad={onFrameLoad}
-        vtName={vtName}
-        note={note}
-        calLink={modalOptions.calLink}
-        title={modalOptions.title}
-        subtitle={modalOptions.subtitle}
-      />
+      {hasOpened ? (
+        <CalDialog
+          open={isOpen}
+          onOpenChange={onOpenChange}
+          status={status}
+          onFrameLoad={onFrameLoad}
+          vtName={vtName}
+          note={note}
+          calLink={modalOptions.calLink}
+          title={modalOptions.title}
+          subtitle={modalOptions.subtitle}
+        />
+      ) : null}
     </BookingModalContext.Provider>
   );
 }
