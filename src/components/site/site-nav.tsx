@@ -10,13 +10,13 @@ import { Seats, type Scene } from "@/components/site/seats";
 import { OPEN_ROLES_ENABLED } from "@/lib/flags";
 
 const JOBS = "/jobs/";
-/** Each place on the site, with the chairs that stand for it in the menu. */
-const ALL_NAV_ITEMS: { label: string; to: string; scene: Scene }[] = [
-  { label: "Speaking", to: "#speaking", scene: "lecture" },
-  { label: "Training", to: "#training", scene: "workshop" },
-  { label: "Hiring", to: "#hiring", scene: "assessment" },
-  { label: "About", to: "#about", scene: "hers" },
-  { label: "Open roles", to: JOBS, scene: "recruitment" },
+/** Each place on the site, with what is there and the chairs that stand for it in the menu. */
+const ALL_NAV_ITEMS: { label: string; note: string; to: string; scene: Scene }[] = [
+  { label: "Speaking", note: "My TEDx talk and podcast", to: "#speaking", scene: "lecture" },
+  { label: "Training", note: "Workshops for your team", to: "#training", scene: "workshop" },
+  { label: "Hiring", note: "Find the right person", to: "#hiring", scene: "assessment" },
+  { label: "About", note: "My story so far", to: "#about", scene: "hers" },
+  { label: "Open roles", note: "Jobs you can apply for", to: JOBS, scene: "recruitment" },
 ];
 const NAV_ITEMS = OPEN_ROLES_ENABLED
   ? ALL_NAV_ITEMS
@@ -225,13 +225,16 @@ export function SiteNav() {
               {NAV_ITEMS.map((item) => (
                 <li key={item.to}>
                   <Link {...link(item.to)} onClick={() => setMenuOpen(false)}>
-                    {item.label}
-                    <Seats scene={item.scene} />
+                    <span className="menu-say">
+                      {item.label}
+                      <small>{item.note}</small>
+                    </span>
+                    <Seats scene={item.scene} className={`menu-${item.scene}`} />
                   </Link>
                 </li>
               ))}
             </ul>
-            <div className="actions">
+            <div className="actions menu-actions">
               <button
                 type="button"
                 id="nav-book-a-call-mobile"
