@@ -32,6 +32,13 @@ describe("SEO and Social Preview Cards", () => {
     expect(stats.size).toBeLessThan(300 * 1024); // Chat apps skip heavy pictures
   });
 
+  it("keeps titles and descriptions short enough for search results", () => {
+    for (const metadata of [layoutMetadata, jobsMetadata]) {
+      expect(String(metadata.title).length).toBeLessThanOrEqual(60);
+      expect(String(metadata.description).length).toBeLessThanOrEqual(155);
+    }
+  });
+
   it("layout metadata contains valid OpenGraph and Twitter configurations without em dashes", () => {
     expect(layoutMetadata.title).toBeDefined();
     expect(layoutMetadata.description).toBeDefined();
