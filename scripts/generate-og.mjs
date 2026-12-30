@@ -29,7 +29,7 @@ const CARDS = [
     file: "og-hirefound.jpg",
     look: "home",
     title: "Yasmin<br>Blasi",
-    what: "Recruiter, trainer, speaker",
+    what: "Recruiter, Trainer and Speaker",
     more: "Founder of HireFound",
     wallMark: logo,
   },
@@ -57,7 +57,7 @@ const html = ({ look, title, what, more, wallMark = "" }) => `<!doctype html>
   h1 { left: 46px; top: 34px; font-size: 226px; font-weight: 600; line-height: 0.84; letter-spacing: -0.055em; white-space: nowrap; }
   .what { left: 56px; bottom: 96px; font-size: 54px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
   .more { left: 57px; bottom: 45px; font-size: 36px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
-  .home .what { color: #dcf25a; }
+  .home .what { color: #dcf25a; font-size: 46px; }
   .roles h1 { top: 40px; font-size: 186px; line-height: 0.93; }
   .roles .what { font-size: 44px; }
   /* The chair ends the sentence, standing on the same line as the words. */
