@@ -596,12 +596,39 @@ html:not(:has(.hf-admin)) .font-accent {
   /* Clear of the word that sits lower. */
   margin-top: 1.4vw;
 }
+/* Bio and buttons end on one line, just above the chairs. */
+.hero-who,
+.hero-do {
+  align-self: end;
+}
 .hero-who {
-  max-width: 23ch;
-  text-wrap: balance;
-  font-size: var(--t-lead);
-  line-height: 1.32;
+  max-width: min(28rem, 32vw);
   letter-spacing: -0.02em;
+}
+.hero-who-lead {
+  color: var(--paper);
+  font-size: clamp(1.18rem, 1.55vw, 1.55rem);
+  font-weight: 500;
+  line-height: 1.24;
+  text-wrap: balance;
+}
+.hero-who-sub {
+  margin-top: 0.7em;
+  color: var(--blush);
+  font-size: clamp(1.02rem, 1.28vw, 1.28rem);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+/* Two colours in the block, so the lime button stays the loudest thing. */
+.hero-who-sub em {
+  color: var(--paper);
+  font-style: normal;
+  font-weight: 500;
+}
+/* Names and phrases that read as one thing stay on one line. */
+.hero-who-sub em,
+.hero-keep {
+  white-space: nowrap;
 }
 .hero-do {
   display: flex;
@@ -611,7 +638,8 @@ html:not(:has(.hf-admin)) .font-accent {
   gap: 0.75rem;
 }
 .hero h1 span,
-.hero-who,
+.hero-who-lead,
+.hero-who-sub,
 .hero-do {
   animation: arrive 1s var(--step) backwards;
 }
@@ -640,11 +668,14 @@ html:not(:has(.hf-admin)) .font-accent {
     translate: 0 0;
   }
 }
-.hero-who {
-  animation-delay: 0.3s;
+.hero-who-lead {
+  animation-delay: 0.26s;
+}
+.hero-who-sub {
+  animation-delay: 0.4s;
 }
 .hero-do {
-  animation-delay: 0.4s;
+  animation-delay: 0.52s;
 }
 @keyframes arrive {
   from {
@@ -1913,7 +1944,7 @@ html:not(:has(.hf-admin)) .font-accent {
   }
   /* Fewer lines, so they end above the chairs. */
   .hero-who {
-    max-width: min(28ch, 34vw);
+    max-width: min(28rem, 33vw);
   }
   .hero-do {
     gap: 0.25rem;
@@ -1961,12 +1992,22 @@ html:not(:has(.hf-admin)) .font-accent {
     font-size: clamp(3rem, 19.2vw, 9rem);
   }
   .hero-who {
-    max-width: 32ch;
-    margin-top: 1.25rem;
+    align-self: stretch;
+    max-width: none;
+    margin-top: 0.85rem;
+  }
+  .hero-who-lead {
+    font-size: 1.0625rem;
+    line-height: 1.26;
+  }
+  .hero-who-sub {
+    margin-top: 0.38rem;
+    font-size: 0.96875rem;
+    line-height: 1.32;
   }
   .hero-do .btn {
-    min-height: 3.9rem;
-    padding-inline: 1.9rem;
+    min-height: 3.4rem;
+    padding-inline: 1.65rem;
   }
   .one fieldset {
     max-width: none;
@@ -1977,7 +2018,7 @@ html:not(:has(.hf-admin)) .font-accent {
     align-items: center;
     align-self: stretch;
     gap: 0.5rem 1.25rem;
-    margin-top: 1.1rem;
+    margin-top: 0.85rem;
   }
   .act h2,
   .circle h2 {
@@ -2026,22 +2067,33 @@ html:not(:has(.hf-admin)) .font-accent {
 /* Short phones: both choices stay on one line, clear of her face. */
 @media (max-width: 899px) and (max-height: 760px) {
   .hero-hold {
-    padding-top: 4.4rem;
+    padding-top: 4rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.6rem, 15vw, 9rem);
   }
   .hero-who {
-    margin-top: 0.9rem;
-    font-size: 1.0625rem;
+    margin-top: 0.5rem;
+  }
+  .hero-who-lead {
+    font-size: 0.96875rem;
+    line-height: 1.2;
+  }
+  .hero-who-sub {
+    margin-top: 0.3rem;
+    font-size: 0.875rem;
+    line-height: 1.26;
   }
   .hero-do {
     flex-wrap: nowrap;
-    gap: 0.9rem;
-    margin-top: 0.8rem;
+    gap: 0.85rem;
+    margin-top: 0.55rem;
   }
   :is(.hero-do, .one .actions) .btn {
-    min-height: 3.25rem;
+    min-height: 3rem;
     padding-inline: 1.35rem;
     border-radius: 1.2rem;
-    font-size: 1.1875rem;
+    font-size: 1.125rem;
   }
   :is(.hero-do, .one .actions) .link {
     font-size: 1.0625rem;
@@ -2082,6 +2134,8 @@ html:not(:has(.hf-admin)) .font-accent {
   }
   .hero h1 span,
   .hero-who,
+  .hero-who-lead,
+  .hero-who-sub,
   .hero-do,
   .menu,
   .menu li,
