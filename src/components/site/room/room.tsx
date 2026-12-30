@@ -45,6 +45,7 @@ export function Room() {
           ground: ground.current,
           acts: [...document.querySelectorAll<HTMLElement>("[data-act]")],
           photo: withBasePath("/assets/yasmin/armchair.webp"),
+          logo: withBasePath("/assets/hirefound-signature.svg"),
           still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
           onReady: () => ground.current?.setAttribute("data-ready", ""),
         });

@@ -56,11 +56,13 @@ export type RoomOptions = {
   /** The transparent sections the room is seen through, in order. */
   acts: HTMLElement[];
   photo: string;
+  /** The HireFound mark, sewn on the visitor's chair. */
+  logo: string;
   still: boolean;
   onReady: () => void;
 };
 
-export function createRoom({ canvas, ground, acts, photo, still, onReady }: RoomOptions) {
+export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }: RoomOptions) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = comparesDepth() ? THREE.PCFShadowMap : THREE.BasicShadowMap;
@@ -100,6 +102,24 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
   chairs.castShadow = chairs.receiveShadow = true;
   chairs.frustumCulled = false;
   scene.add(chairs);
+
+  // Sewn high on the back of the visitor's chair, above the row behind it.
+  const mark = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.32 * (480 / 728), 0.32).rotateY(Math.PI).translate(0, 0.67, -0.489),
+    new THREE.MeshStandardMaterial({ transparent: true, roughness: 1, bumpMap: cloth.bumpMap }),
+  );
+  mark.receiveShadow = true;
+  mark.matrixAutoUpdate = false;
+  mark.visible = false;
+  scene.add(mark);
+  new THREE.TextureLoader().load(logo, (texture) => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    mark.material.map = texture;
+    mark.material.needsUpdate = true;
+    mark.visible = true;
+    if (still) frame(performance.now());
+  });
 
   // The stage: a round platform, with her on it.
   const stage = new THREE.Group();
@@ -428,6 +448,10 @@ export function createRoom({ canvas, ground, acts, photo, still, onReady }: Room
       dummy.scale.setScalar(Math.max(0.0001, at.size));
       dummy.updateMatrix();
       chairs.setMatrixAt(i, dummy.matrix);
+      if (i === YOURS) {
+        mark.matrix.copy(dummy.matrix);
+        mark.matrixWorldNeedsUpdate = true;
+      }
       if (i === YOURS) tint.copy(citron).multiplyScalar(1 + dark * 0.7);
       else if (i === HERS) tint.copy(chairNow).lerp(herWhite, across);
       else tint.copy(chairNow).lerp(white, glow[i] * 0.22);

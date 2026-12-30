@@ -55,7 +55,7 @@ public/
 scripts/
   generate-chair.mjs   Renders chair WebP scenes from the Three.js model
   generate-making.mjs  Renders chair scenes, stage photo, and share card for /finding-the-seat/
-  generate-og.mjs      Renders Open Graph share cards (og-home.jpg, og-roles.jpg) via Puppeteer
+  generate-og.mjs      Renders Open Graph share cards (og-yasmin.jpg, og-roles.jpg) via Puppeteer
   og/                  Source portrait asset (yasmin.webp) used by generate-og.mjs
   prune-hidden-routes.mjs  Removes disabled routes from out/ during postbuild
 docs/
@@ -91,7 +91,7 @@ NEXT_PUBLIC_ENABLE_OPEN_ROLES=1 NEXT_PUBLIC_ENABLE_YASMIN_PAGE=1 npm run dev
 | `npm run test:watch` | Run Vitest in watch mode |
 | `npm run generate:chair` | Re-render `public/assets/yasmin/chair-turn.webp` and `seats/*.webp` via Puppeteer and Three.js |
 | `npm run generate:making` | Re-render chair scenes, stage photo, and share card for `/finding-the-seat/` |
-| `npm run generate:og` | Render `public/assets/og-home.jpg` and `og-roles.jpg` via Puppeteer using `scripts/og/yasmin.webp` and `public/assets/yasmin/chair.webp` (no dev server required) |
+| `npm run generate:og` | Render `public/assets/og-yasmin.jpg` and `og-roles.jpg` via Puppeteer using `scripts/og/yasmin.webp`, `public/assets/yasmin/chair.webp` and the HireFound logo (no dev server required) |
 | `npm run firebase:deploy-rules` | Deploy `firestore.rules` to Firebase |
 
 ## Deployment
