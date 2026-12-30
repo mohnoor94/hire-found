@@ -1,8 +1,10 @@
 /**
- * Feature flags for dark-shipping components.
+ * Feature flags for dark-shipping components and routes.
  *
- * Keep the Trust section hidden in production unless explicitly enabled.
- * Enable locally by setting NEXT_PUBLIC_ENABLE_TRUST_BENTO=1
+ * Keep these hidden in production unless explicitly enabled:
+ * - NEXT_PUBLIC_ENABLE_TRUST_BENTO=1
+ * - NEXT_PUBLIC_ENABLE_OPEN_ROLES=1
+ * - NEXT_PUBLIC_ENABLE_YASMIN_PAGE=1
  */
 function parseBooleanFlag(value: string | undefined): boolean {
   if (!value) return false;
@@ -12,5 +14,13 @@ function parseBooleanFlag(value: string | undefined): boolean {
 
 export const TRUST_BENTO_ENABLED = parseBooleanFlag(
   process.env.NEXT_PUBLIC_ENABLE_TRUST_BENTO,
+);
+
+export const OPEN_ROLES_ENABLED = parseBooleanFlag(
+  process.env.NEXT_PUBLIC_ENABLE_OPEN_ROLES,
+);
+
+export const YASMIN_PAGE_ENABLED = parseBooleanFlag(
+  process.env.NEXT_PUBLIC_ENABLE_YASMIN_PAGE,
 );
 

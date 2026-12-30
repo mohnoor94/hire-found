@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { OPEN_ROLES_ENABLED } from "@/lib/flags";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
 import { JobsPageClient } from "@/components/jobs/jobs-page-client";
@@ -48,6 +50,10 @@ function JobsFallback() {
 }
 
 export default function JobsPage() {
+  if (!OPEN_ROLES_ENABLED) {
+    notFound();
+  }
+
   return (
     <>
       <a href="#main-content" className="skip-link">

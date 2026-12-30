@@ -4,6 +4,7 @@ import Link from "next/link";
 import { EMAIL, INSTAGRAM, LINKEDIN, whatsApp } from "@/components/site/links";
 import { DEFAULTS } from "@/lib/jobs/types";
 import { withBasePath } from "@/lib/base-path";
+import { OPEN_ROLES_ENABLED } from "@/lib/flags";
 import { BookButton } from "@/components/site/home/book-button";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 
@@ -61,9 +62,11 @@ export function SiteFooter() {
                 Instagram
               </a>
             </li>
-            <li>
-              <Link href="/jobs/">Open roles</Link>
-            </li>
+            {OPEN_ROLES_ENABLED ? (
+              <li>
+                <Link href="/jobs/">Open roles</Link>
+              </li>
+            ) : null}
           </ul>
         </div>
         <p className="footer-small">

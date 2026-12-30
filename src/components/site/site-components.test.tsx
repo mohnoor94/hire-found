@@ -18,9 +18,19 @@ vi.stubGlobal(
 );
 
 // Mock next/navigation
+const notFoundMock = vi.fn(() => {
+  throw new Error("NEXT_HTTP_ERROR_FALLBACK;404");
+});
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
+  notFound: () => notFoundMock(),
 }));
+
+vi.mock("next/font/google", () => ({
+  Lora: () => ({ variable: "--font-kind" }),
+}));
+
+vi.mock("@/app/yasmin/yasmin.css", () => ({}));
 
 // Mock next/link to render a simple anchor
 vi.mock("next/link", () => ({
@@ -129,12 +139,12 @@ describe("Phase 3 Site Components Parity", () => {
       Reflect.deleteProperty(document.documentElement, "scrollHeight");
     });
 
-    it("lists what she does, speaking first, then the open roles", async () => {
+    it("lists what she does, speaking first, without hidden open roles", async () => {
       await inProvider(<SiteNav />);
       const links = [...container.querySelectorAll("nav#navbar li a")].map(
         (a) => a.getAttribute("href"),
       );
-      expect(links).toEqual(["#speaking", "#training", "#hiring", "#about", "/jobs/"]);
+      expect(links).toEqual(["#speaking", "#training", "#hiring", "#about"]);
     });
 
     it("marks the link for the part of the page the visitor is in", async () => {
@@ -159,7 +169,8 @@ describe("Phase 3 Site Components Parity", () => {
       await act(async () => menu.click());
 
       const drawer = document.getElementById("mobile-nav");
-      expect(drawer?.querySelectorAll("li a").length).toBe(5);
+      expect(drawer?.querySelectorAll("li a").length).toBe(4);
+      expect(drawer?.querySelector('a[href*="/jobs"]')).toBeNull();
       expect(document.getElementById("nav-book-a-call-mobile")).not.toBeNull();
       expect(
         document.getElementById("nav-whatsapp-mobile")?.getAttribute("href"),
@@ -237,7 +248,7 @@ describe("Phase 3 Site Components Parity", () => {
   });
 
   describe("SiteFooter", () => {
-    it("has every way to reach her", async () => {
+    it("has every way to reach her without hidden open roles", async () => {
       await inProvider(<SiteFooter />);
       const footer = container.querySelector("footer#contact")!;
       for (const href of [
@@ -245,10 +256,10 @@ describe("Phase 3 Site Components Parity", () => {
         "linkedin.com",
         "instagram.com",
         "mailto:yasmin@hirefound.com",
-        "/jobs/",
       ]) {
         expect(footer.querySelector(`a[href*="${href}"]`)).not.toBeNull();
       }
+      expect(footer.querySelector('a[href*="/jobs"]')).toBeNull();
       expect(footer.querySelector("#footer-book-a-call")).not.toBeNull();
     });
 
@@ -407,6 +418,27 @@ describe("Phase 3 Site Components Parity", () => {
       expect(modal?.textContent).toContain("Hiring, speaking, or a workshop.");
       expect(modal?.textContent).not.toContain("Job seeker?");
       expect(modal?.textContent).not.toContain("browse our open roles");
+    });
+  });
+
+  describe("Hidden routes and NotFound", () => {
+    it("renders NotFound without a link to open roles", async () => {
+      const { default: NotFound } = await import("@/app/not-found");
+      await inProvider(<NotFound />);
+      expect(container.textContent).toContain("Back to the start");
+      expect(container.querySelector('a[href*="/jobs"]')).toBeNull();
+    });
+
+    it("gates JobsPage with notFound() when open roles are disabled", async () => {
+      const { default: JobsPage } = await import("@/app/jobs/page");
+      expect(() => JobsPage()).toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+      expect(notFoundMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("gates YasminPage with notFound() when the yasmin page is disabled", async () => {
+      const { default: YasminPage } = await import("@/app/yasmin/page");
+      expect(() => YasminPage()).toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
+      expect(notFoundMock).toHaveBeenCalledTimes(1);
     });
   });
 });
