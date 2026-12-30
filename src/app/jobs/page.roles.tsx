@@ -6,6 +6,7 @@ import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
 import { JobsPageClient } from "@/components/jobs/jobs-page-client";
 import { JobsSkeletons } from "@/components/jobs/jobs-states";
+import "./jobs.css";
 
 export const metadata: Metadata = {
   title: "Find Your Seat - Open Roles | HireFound",

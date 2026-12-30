@@ -77,7 +77,8 @@ export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }
   const sun = new THREE.DirectionalLight("#fff3e6", 2.6);
   sun.position.set(-6, 11, 5);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  const shadowSize = canvas.clientWidth < 800 ? 1024 : 2048;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
   sun.shadow.radius = 5;
   sun.shadow.normalBias = 0.03;
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 34 });
@@ -103,6 +104,8 @@ export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }
   chairs.frustumCulled = false;
   scene.add(chairs);
 
+  let disposed = false;
+
   // Sewn high on the back of the visitor's chair, above the row behind it.
   const mark = new THREE.Mesh(
     new THREE.PlaneGeometry(0.32 * (480 / 728), 0.32).rotateY(Math.PI).translate(0, 0.67, -0.489),
@@ -113,6 +116,10 @@ export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }
   mark.visible = false;
   scene.add(mark);
   new THREE.TextureLoader().load(logo, (texture) => {
+    if (disposed) {
+      texture.dispose();
+      return;
+    }
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 8;
     mark.material.map = texture;
@@ -155,11 +162,16 @@ export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }
 
   let loaded = false;
   new THREE.TextureLoader().load(photo, (texture) => {
+    if (disposed) {
+      texture.dispose();
+      return;
+    }
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 8;
     portrait.material.map = texture;
     portrait.material.needsUpdate = true;
     const show = () => {
+      if (disposed) return;
       loaded = true;
       if (still) frame(performance.now());
     };
@@ -519,12 +531,27 @@ export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }
       if (still) frame(performance.now());
     },
     dispose() {
+      disposed = true;
       cancelAnimationFrame(frameId);
       window.removeEventListener("resize", resize);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerdown", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
+      mark.geometry.dispose();
+      mark.material.map?.dispose();
+      mark.material.dispose();
+      floor.geometry.dispose();
+      floorPaint.dispose();
+      podium.geometry.dispose();
+      podium.material.dispose();
+      portrait.geometry.dispose();
+      portrait.material.map?.dispose();
+      portrait.material.dispose();
+      riser.geometry.dispose();
+      hers.material.dispose();
+      cloth.bumpMap?.dispose();
+      cloth.dispose();
       chairs.geometry.dispose();
       renderer.dispose();
     },

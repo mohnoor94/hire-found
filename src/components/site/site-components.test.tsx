@@ -34,6 +34,7 @@ vi.mock("next/font/google", () => ({
 }));
 
 vi.mock("@/app/yasmin/yasmin.css", () => ({}));
+vi.mock("@/app/jobs/jobs.css", () => ({}));
 
 // Mock next/link to render a simple anchor
 vi.mock("next/link", () => ({
