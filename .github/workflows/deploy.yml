@@ -65,6 +65,12 @@ jobs:
           ! test -e out/yasmin
           ! grep -Fq "/jobs/" out/index.html
           ! grep -Fq "/jobs/" out/404.html
+          ! grep -rFq "moh.noor94" out/
+          ! grep -rFq "AIzaSy" out/
+          ! grep -rFq "firebase" out/
+          ! grep -rFq "ProseMirror" out/
+          ! grep -rFq "Coffee first" out/
+          ! grep -Fq "tiptap" out/_next/static/chunks/*.js
           test -f out/CNAME
           test "$(cat out/CNAME)" = "hirefound.com"
           if [ -n "$NEXT_PUBLIC_BASE_PATH" ]; then

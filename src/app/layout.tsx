@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Serif_Display, Familjen_Grotesk, Inter, Noto_Sans_Arabic, Rubik } from "next/font/google";
+import { Familjen_Grotesk, Rubik } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { withBasePath } from "@/lib/base-path";
 import { CalDialogProvider } from "@/components/site/cal-dialog";
@@ -23,30 +23,6 @@ const rubik = Rubik({
   subsets: ["arabic"],
   variable: "--font-rubik",
   display: "swap",
-});
-
-// The rest is only used by the admin.
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-  preload: false,
-});
-
-const dmSerif = DM_Serif_Display({
-  subsets: ["latin"],
-  weight: ["400"],
-  style: ["normal", "italic"],
-  variable: "--font-dm-serif",
-  display: "swap",
-  preload: false,
-});
-
-const notoSansArabic = Noto_Sans_Arabic({
-  subsets: ["arabic"],
-  variable: "--font-noto-arabic",
-  display: "swap",
-  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -91,9 +67,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         "scroll-smooth font-sans",
         familjen.variable,
         rubik.variable,
-        inter.variable,
-        dmSerif.variable,
-        notoSansArabic.variable,
       )}
     >
       <body className="overflow-x-hidden bg-background font-sans text-foreground antialiased">

@@ -7,9 +7,26 @@ import type { NextConfig } from "next";
  */
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
+function isFlagEnabled(value: string | undefined): boolean {
+  if (!value) return false;
+  const v = value.trim().toLowerCase();
+  return v === "1" || v === "true" || v === "yes" || v === "on";
+}
+
+// Keep hidden routes (src/app/jobs/page.roles.tsx, src/app/yasmin/page.yasmin.tsx)
+// in source control, and compile them only when their env flags are enabled.
+const pageExtensions = ["tsx", "ts", "jsx", "js"];
+if (isFlagEnabled(process.env.NEXT_PUBLIC_ENABLE_OPEN_ROLES)) {
+  pageExtensions.unshift("roles.tsx");
+}
+if (isFlagEnabled(process.env.NEXT_PUBLIC_ENABLE_YASMIN_PAGE)) {
+  pageExtensions.unshift("yasmin.tsx");
+}
+
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
+  pageExtensions,
   basePath,
   assetPrefix: basePath || undefined,
   env: {

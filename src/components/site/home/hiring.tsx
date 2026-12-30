@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { withBasePath } from "@/lib/base-path";
 import { OPEN_ROLES_ENABLED } from "@/lib/flags";
@@ -8,7 +9,18 @@ import { Seats } from "@/components/site/seats";
 import { Words } from "@/components/site/words";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
 import { BookButton } from "./book-button";
-import { OpenSeats } from "./open-seats";
+
+// Direct process.env checks let Turbopack dead-code-eliminate OpenSeats
+// (and its Firebase dependency graph) when open roles are disabled.
+const OpenSeats =
+  process.env.NEXT_PUBLIC_ENABLE_OPEN_ROLES === "1" ||
+  process.env.NEXT_PUBLIC_ENABLE_OPEN_ROLES === "true" ||
+  process.env.NEXT_PUBLIC_ENABLE_OPEN_ROLES === "yes" ||
+  process.env.NEXT_PUBLIC_ENABLE_OPEN_ROLES === "on"
+    ? dynamic(() => import("./open-seats").then((mod) => mod.OpenSeats), {
+        ssr: false,
+      })
+    : null;
 
 const SERVICES = [
   {
@@ -99,7 +111,7 @@ export function Hiring() {
         </ul>
       </section>
 
-      {OPEN_ROLES_ENABLED ? <OpenSeats /> : null}
+      {OpenSeats ? <OpenSeats /> : null}
     </>
   );
 }
