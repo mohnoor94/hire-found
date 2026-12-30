@@ -7,16 +7,20 @@ import { Dialog as DialogPrimitive } from "radix-ui";
 import { useBookingModal } from "@/components/site/cal-dialog";
 import { whatsApp } from "@/components/site/links";
 import { Seats, type Scene } from "@/components/site/seats";
+import { OPEN_ROLES_ENABLED } from "@/lib/flags";
 
 const JOBS = "/jobs/";
 /** Each place on the site, with the chairs that stand for it in the menu. */
-const NAV_ITEMS: { label: string; to: string; scene: Scene }[] = [
+const ALL_NAV_ITEMS: { label: string; to: string; scene: Scene }[] = [
   { label: "Speaking", to: "#speaking", scene: "lecture" },
   { label: "Training", to: "#training", scene: "workshop" },
   { label: "Hiring", to: "#hiring", scene: "assessment" },
   { label: "About", to: "#about", scene: "hers" },
   { label: "Open roles", to: JOBS, scene: "recruitment" },
 ];
+const NAV_ITEMS = OPEN_ROLES_ENABLED
+  ? ALL_NAV_ITEMS
+  : ALL_NAV_ITEMS.filter((item) => item.to !== JOBS);
 /** After her story the page belongs to no link, so the chair goes back to her name. */
 const STOPS = ["#speaking", "#training", "#hiring", "#about", "#your-seat"];
 

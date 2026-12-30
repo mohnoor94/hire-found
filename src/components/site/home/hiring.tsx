@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { withBasePath } from "@/lib/base-path";
+import { OPEN_ROLES_ENABLED } from "@/lib/flags";
 import { whatsApp } from "@/components/site/links";
 import { Seats } from "@/components/site/seats";
 import { Words } from "@/components/site/words";
@@ -50,9 +51,11 @@ export function Hiring() {
           </p>
           <div className="actions">
             <BookButton id="hiring-room-book">Tell me who you need</BookButton>
-            <Link className="link" href="/jobs/">
-              Looking for a job?
-            </Link>
+            {OPEN_ROLES_ENABLED ? (
+              <Link className="link" href="/jobs/">
+                Looking for a job?
+              </Link>
+            ) : null}
           </div>
         </div>
       </section>
@@ -96,7 +99,7 @@ export function Hiring() {
         </ul>
       </section>
 
-      <OpenSeats />
+      {OPEN_ROLES_ENABLED ? <OpenSeats /> : null}
     </>
   );
 }

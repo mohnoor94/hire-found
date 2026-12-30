@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { withBasePath } from "@/lib/base-path";
+import { OPEN_ROLES_ENABLED } from "@/lib/flags";
 import { SiteNav } from "@/components/site/site-nav";
 import { SiteFooter } from "@/components/site/site-footer";
 
@@ -30,9 +31,11 @@ export default function NotFound() {
           <Link href="/" className="btn">
             Back to the start
           </Link>
-          <Link href="/jobs/" className="link">
-            See open roles
-          </Link>
+          {OPEN_ROLES_ENABLED ? (
+            <Link href="/jobs/" className="link">
+              See open roles
+            </Link>
+          ) : null}
         </div>
       </main>
       <SiteFooter />
