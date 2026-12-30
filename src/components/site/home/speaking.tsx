@@ -16,7 +16,7 @@ const WATCH = [
   { video: VIDEOS.brand, title: "How do you turn experience into a personal brand?", where: "E-NAS Studio, with Enas Ghazal", href: onYouTube(VIDEOS.brand) },
   { video: VIDEOS.degree, title: "Do you need a degree to get promoted?", where: "Al Mamlaka TV", href: onYouTube(VIDEOS.degree) },
   { video: VIDEOS.professional, title: "What does being professional mean?", where: "Al Mamlaka TV", href: onYouTube(VIDEOS.professional) },
-  { video: VIDEOS.iskandar, title: "The curse of perfectionism", where: "Iskandar podcast", href: onYouTube(VIDEOS.iskandar) },
+  { video: VIDEOS.hiring, title: "Degrees and experience aren’t enough: what decides a hire?", where: "Donya Ya Donya, Roya TV", href: onYouTube(VIDEOS.hiring) },
 ] as const;
 
 export function Speaking() {

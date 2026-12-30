@@ -5,7 +5,7 @@ export const VIDEOS = {
   tedx: { id: "J_LioE5yWlU", title: "No One Cares About You, TEDxZarqaUniversity" },
   malaf1: { id: "6hTNEl-XRMs", title: "Malaf podcast, episode 1: manager or employee" },
   malaf2: { id: "XKqXQu7iGoE", title: "Malaf podcast, episode 2: the generations" },
-  iskandar: { id: "VKvVQRrDA5c", title: "Iskandar podcast: the curse of perfectionism" },
+  hiring: { id: "UXsGWJiSX6o", title: "Donya Ya Donya, Roya TV: what decides a hiring decision" },
   degree: { id: "gn2shzqR1oQ", title: "Al Mamlaka TV: degrees and promotions" },
   professional: { id: "qibgOnAK3Ws", title: "Al Mamlaka TV: what being professional means" },
   brand: { id: "oLgGZoHtVV0", title: "E-NAS Studio: turning experience into a personal brand" },
