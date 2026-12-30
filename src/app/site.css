@@ -485,9 +485,18 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 
 /* === The room === */
+/* Sticky, not fixed, so at the end the browser scrolls it away with the words.
+   Moving it from a script always trails behind a finger. */
+.house {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.house > * {
+  grid-area: 1 / 1;
+}
 .room {
-  position: fixed;
-  inset: 0;
+  position: sticky;
+  top: 0;
   z-index: 0;
   height: 100lvh;
   overflow: hidden;
@@ -1596,6 +1605,8 @@ html:not(:has(.hf-admin)) .font-accent {
   color: var(--paper);
 }
 .one .act-hold {
+  /* As tall as the room, so the two leave together under a phone's address bar. */
+  height: 100lvh;
   justify-content: center;
   align-items: flex-start;
   padding-inline: var(--edge);

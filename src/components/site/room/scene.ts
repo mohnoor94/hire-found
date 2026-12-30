@@ -214,6 +214,7 @@ export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }
   const eye = new THREE.Vector3();
 
   const mouse = new THREE.Vector2();
+  const pointer = new THREE.Vector2();
   const ray = new THREE.Raycaster();
   const ground3 = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.4);
   const spot = new THREE.Vector3(0, 0, -50);
@@ -371,9 +372,6 @@ export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }
         ease(mixing),
       );
     }
-    // At the very end the room scrolls away with its words, under the footer.
-    const left = height - acts[acts.length - 1].getBoundingClientRect().bottom;
-    if (left > 0) view.shift.y += left / height;
     current = view;
     eye.copy(view.eye);
 
@@ -428,7 +426,10 @@ export function createRoom({ canvas, ground, acts, photo, logo, still, onReady }
     else across = Number(on >= ROOMS.indexOf("pair"));
 
     if (mouseIn && !still) {
-      ray.setFromCamera(mouse, camera);
+      // At the very end the canvas scrolls away, so the pointer is lower down on it.
+      const gone = Math.max(0, height - acts[acts.length - 1].getBoundingClientRect().bottom);
+      pointer.set(mouse.x, mouse.y - (gone / height) * 2);
+      ray.setFromCamera(pointer, camera);
       ray.ray.intersectPlane(ground3, spot);
     }
 

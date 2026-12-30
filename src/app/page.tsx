@@ -23,15 +23,18 @@ export default function HomePage() {
         Skip to content
       </a>
       <SiteNav />
-      <Room />
-      <main>
-        <Hero />
-        <Speaking />
-        <Training />
-        <Hiring />
-        <About />
-        <YourSeat />
-      </main>
+      {/* The room is stuck to the screen inside this, and leaves with its last words. */}
+      <div className="house">
+        <Room />
+        <main>
+          <Hero />
+          <Speaking />
+          <Training />
+          <Hiring />
+          <About />
+          <YourSeat />
+        </main>
+      </div>
       <SiteFooter />
     </>
   );
