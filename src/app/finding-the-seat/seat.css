@@ -369,8 +369,9 @@ html:not(:has(.hf-admin)) body:has(.making) {
     width: min(100%, 86vh);
     justify-self: end;
   }
+  /* Hung from the top, so the date stays put while the notes change length. */
   .making .making-versions p {
-    align-self: end;
+    align-self: start;
     max-width: 24em;
   }
   .making-row {
