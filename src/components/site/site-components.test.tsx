@@ -28,6 +28,9 @@ vi.mock("next/navigation", () => ({
 
 vi.mock("next/font/google", () => ({
   Lora: () => ({ variable: "--font-kind" }),
+  Inter: () => ({ variable: "--font-inter" }),
+  DM_Serif_Display: () => ({ variable: "--font-dm-serif" }),
+  Noto_Sans_Arabic: () => ({ variable: "--font-noto-arabic" }),
 }));
 
 vi.mock("@/app/yasmin/yasmin.css", () => ({}));
@@ -431,13 +434,13 @@ describe("Phase 3 Site Components Parity", () => {
     });
 
     it("gates JobsPage with notFound() when open roles are disabled", async () => {
-      const { default: JobsPage } = await import("@/app/jobs/page");
+      const { default: JobsPage } = await import("@/app/jobs/page.roles");
       expect(() => JobsPage()).toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
       expect(notFoundMock).toHaveBeenCalledTimes(1);
     });
 
     it("gates YasminPage with notFound() when the yasmin page is disabled", async () => {
-      const { default: YasminPage } = await import("@/app/yasmin/page");
+      const { default: YasminPage } = await import("@/app/yasmin/page.yasmin");
       expect(() => YasminPage()).toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
       expect(notFoundMock).toHaveBeenCalledTimes(1);
     });

@@ -5,13 +5,10 @@ import path from "node:path";
 vi.mock("next/font/google", () => ({
   Familjen_Grotesk: () => ({ variable: "--font-familjen" }),
   Rubik: () => ({ variable: "--font-rubik" }),
-  Inter: () => ({ variable: "--font-inter" }),
-  DM_Serif_Display: () => ({ variable: "--font-dm-serif" }),
-  Noto_Sans_Arabic: () => ({ variable: "--font-noto-arabic" }),
 }));
 
 import { metadata as layoutMetadata } from "@/app/layout";
-import { metadata as jobsMetadata } from "@/app/jobs/page";
+import { metadata as jobsMetadata } from "@/app/jobs/page.roles";
 
 const ROOT = path.resolve(__dirname, "../../..");
 

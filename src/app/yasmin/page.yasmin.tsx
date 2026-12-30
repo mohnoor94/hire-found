@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Lora } from "next/font/google";
+import {
+  DM_Serif_Display,
+  Inter,
+  Lora,
+  Noto_Sans_Arabic,
+} from "next/font/google";
 import { Toaster } from "sonner";
 import { YasminPageClient } from "@/components/yasmin/yasmin-page-client";
 import { withBasePath } from "@/lib/base-path";
@@ -13,6 +18,29 @@ const lora = Lora({
   style: "italic",
   variable: "--font-kind",
   display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+  preload: false,
+});
+
+const dmSerif = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-dm-serif",
+  display: "swap",
+  preload: false,
+});
+
+const notoSansArabic = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  variable: "--font-noto-arabic",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -31,7 +59,7 @@ export default function YasminPage() {
 
   return (
     <div
-      className={`${lora.variable} hf-admin min-h-dvh bg-[#fff8f3] font-sans text-[#3d0a26] antialiased`}
+      className={`${lora.variable} ${inter.variable} ${dmSerif.variable} ${notoSansArabic.variable} hf-admin min-h-dvh bg-[#fff8f3] font-sans text-[#3d0a26] antialiased`}
     >
       <YasminPageClient />
       <Toaster position="top-right" closeButton />
