@@ -1,26 +1,26 @@
-# HireFound - Product Context
+# HireFound - Yasmin Blasi
 
-## What this is
-HireFound is the boutique executive search and recruitment practice of Yasmin Blasi, based in Jordan and serving the MENA region. The public site at hirefound.com introduces the practice, lists live vacancies, and routes employers, event organisers, and early-career audiences to a single booking conversation.
+> **Looking for Yasmin Blasi or HireFound?**
+> Take a seat at the live site: **[hirefound.com](https://hirefound.com/)**
 
-## Who it serves
-- Employers hiring from junior to C-suite who want direct founder access instead of an agency handoff.
-- Event and university partners booking talks, workshops, and sessions for people starting out.
-- Candidates discovering open roles through the vacancies board. Candidates are not sold coaching or CV services.
+This repository holds the source code for **[hirefound.com](https://hirefound.com/)**, the website of **Yasmin Blasi**, TEDx speaker, workshop trainer, and founder of **HireFound**, a boutique recruitment agency serving companies in Jordan and the Gulf.
 
-## Product truth
-- Founder-led: every engagement is with Yasmin directly. 10+ years in HR and recruitment.
-- Positioning: matchmaking, not seat-filling. Fit and story over keywords.
-- Proof on the page: TEDx speaker, panel and summit photography, live vacancies, and the booking calendar.
-- One conversion door: the booking dialog (Book a call). WhatsApp and open roles are the side doors.
-- Speaking comes first, then training, then hiring.
+## Go straight to what you need
 
-## Brand commitments
-- Look, idea and voice are in `docs/brand.md`.
-- Voice is plain, warm, and first-person. Short lines. No hype, no agency-speak.
-- Yasmin's photography is a trust asset and should lead where possible.
+- **[Take a seat (Homepage)](https://hirefound.com/)**: Start from the beginning in the interactive 3D room.
+- **[Speaking](https://hirefound.com/#speaking)**: Watch Yasmin's TEDx talk ("No One Cares About You"), Malaf podcast appearances, TV interviews on Al Mamlaka TV and Roya TV, and keynote topics.
+- **[Training & Workshops](https://hirefound.com/#training)**: Sessions for companies (interviewing and hiring well, communication at work, personal branding, working across generations) and universities (what employers expect, getting ready for a first job, moving from student to colleague).
+- **[Hiring with HireFound](https://hirefound.com/#hiring)**: Direct founder-led recruitment from junior roles to senior management, executive search, candidate assessment, and hiring advice.
+- **[About Yasmin](https://hirefound.com/#about)**: Her story, rooms, and approach to matchmaking over seat-filling.
+- **[Book a call](https://hirefound.com/#seat)**: Pick a speaker, a workshop, or someone to hire and schedule directly with Yasmin.
 
-## Constraints
-- Static Next.js export. No new backend for marketing surfaces.
-- Accessibility: visible focus, reduced-motion support, 44px minimum touch targets.
-- Copy rule: no em dashes anywhere. Use hyphens, commas, or sentence breaks.
+## Direct contact
+
+- **Website:** [hirefound.com](https://hirefound.com/)
+- **Email:** [yasmin@hirefound.com](mailto:yasmin@hirefound.com)
+- **LinkedIn:** [linkedin.com/in/yasminblasi](https://www.linkedin.com/in/yasminblasi)
+- **Instagram:** [@hirefound](https://www.instagram.com/hirefound)
+
+## How this site was made
+
+`hirefound.com` was designed, written, and built by **[Mohammad Noor Abu Khlaif](https://bynoor.io/)**, a software engineer in Amman, Jordan. Read the story behind the six versions of the site at **[hirefound.com/finding-the-seat/](https://hirefound.com/finding-the-seat/)**.

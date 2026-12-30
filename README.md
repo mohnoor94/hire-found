@@ -60,7 +60,7 @@ scripts/
   prune-hidden-routes.mjs  Removes disabled routes from out/ during postbuild
 docs/
   brand.md             Visual concept, chair metaphor, motion, and voice guide
-PRODUCT.md             Product context, audience, and constraints
+PRODUCT.md             Public overview and quick links routing visitors to hirefound.com
 firestore.rules        Cloud Firestore security rules for the jobs collection
 ```
 
@@ -96,13 +96,13 @@ NEXT_PUBLIC_ENABLE_OPEN_ROLES=1 NEXT_PUBLIC_ENABLE_YASMIN_PAGE=1 npm run dev
 
 ## Deployment
 
-- **Production:** Pushes to `main` trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs `npm test`, builds the static export with `NEXT_PUBLIC_ENABLE_OPEN_ROLES=0` and `NEXT_PUBLIC_ENABLE_YASMIN_PAGE=0`, verifies `out/` (including `out/CNAME` = `hirefound.com` and absence of hidden routes), and deploys to GitHub Pages.
+- **Production:** Pushes to `main` trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs `npm test`, builds the static export with `NEXT_PUBLIC_ENABLE_OPEN_ROLES=0` and `NEXT_PUBLIC_ENABLE_YASMIN_PAGE=0`, verifies `out/` (including `out/CNAME` = `hirefound.com` and absence of hidden routes), and deploys to GitHub Pages. Non-site changes (docs, tests, Firebase config, lint/test config, raw `pics/`, and offline `scripts/generate-*.mjs` generators) are skipped via `paths-ignore`, and manual deploys are available via `workflow_dispatch`.
 - **CI:** Pushes and pull requests targeting `main` trigger [`.github/workflows/ci.yml`](.github/workflows/ci.yml) to run lint, tests, and a static export build check.
 
 ## Docs & Writing Rules
 
 - [`docs/brand.md`](docs/brand.md): Brand concept, chair layout metaphors, motion principles, and copy tone.
-- [`PRODUCT.md`](PRODUCT.md): Audience, positioning, and site constraints.
+- [`PRODUCT.md`](PRODUCT.md): Public overview and direct links to hirefound.com.
 - [`AGENTS.md`](AGENTS.md): Repository rules, including the Next.js agent notes and the typography rule: do not use em dashes in copy, UI text, docs, or code comments.
 
 ## Made By

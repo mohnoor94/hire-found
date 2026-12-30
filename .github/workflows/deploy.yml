@@ -3,6 +3,23 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".gitignore"
+      - ".firebaserc"
+      - "firebase.json"
+      - "firestore.rules"
+      - "components.json"
+      - "eslint.config.mjs"
+      - "vitest.config.mjs"
+      - "pics/**"
+      - "scripts/generate-*.mjs"
+      - "scripts/og/**"
+      - ".github/workflows/ci.yml"
+      - "src/**/*.test.ts"
+      - "src/**/*.test.tsx"
+  workflow_dispatch:
 
 permissions:
   contents: read
