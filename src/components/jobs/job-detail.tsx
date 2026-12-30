@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Calendar, Mail, Share2 } from "lucide-react";
 import {
-  DEFAULTS,
   type Job,
   containsArabic,
   formatRichText,
   getRelativeTime,
   isRecentJob,
   resolveApplyChannels,
+  safeContactEmail,
+  safeWhatsAppNumber,
 } from "@/lib/jobs";
 import { withBasePath } from "@/lib/base-path";
 import { formatCategoryLabel, formatEmploymentType } from "@/lib/yasmin/labels";
@@ -58,8 +59,8 @@ export function JobDetail({
   const channels = resolveApplyChannels(job);
   const { hasTally, hasWhatsApp, hasEmail, hasBooking, bookingUrl } = channels;
 
-  const whatsAppNumber = job.contactWhatsApp || DEFAULTS.whatsApp;
-  const emailAddress = job.contactEmail || DEFAULTS.email;
+  const whatsAppNumber = safeWhatsAppNumber(job.contactWhatsApp);
+  const emailAddress = safeContactEmail(job.contactEmail);
   const jobTitle = job.title || "";
   const encodedMessage = encodeURIComponent(
     `Hi! I'm interested in the "${jobTitle}" position.\n\n${jobUrl}`,
@@ -73,8 +74,9 @@ export function JobDetail({
   const hasArabicDescription = Boolean(job.fullDescriptionAr?.trim());
   const hasEnglishDescription = Boolean(descriptionHtml.trim());
   const isBilingualDescription = hasArabicDescription && hasEnglishDescription;
+  const tallyFormId = job.tallyFormId?.trim() || "";
   const tallyPublicUrl = hasTally
-    ? `https://tally.so/r/${job.tallyFormId}`
+    ? `https://tally.so/r/${encodeURIComponent(tallyFormId)}`
     : "";
 
   const factItems = [
@@ -161,7 +163,7 @@ export function JobDetail({
   }
 
   const tallyUrl = hasTally
-    ? `https://tally.so/embed/${job.tallyFormId}?transparentBackground=1&dynamicHeight=1&hideTitle=1&alignLeft=1&jobTitle=${encodeURIComponent(job.title || "")}`
+    ? `https://tally.so/embed/${encodeURIComponent(tallyFormId)}?transparentBackground=1&dynamicHeight=1&hideTitle=1&alignLeft=1&jobTitle=${encodeURIComponent(job.title || "")}`
     : "";
 
   const showEnglish =

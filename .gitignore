@@ -27,8 +27,9 @@ scripts/serviceAccountKey.json
 .DS_Store
 Thumbs.db
 
-# Editor
+# Editor / local tools
 .vscode/settings.json
+.supernova/
 
 # Logs
 *.log

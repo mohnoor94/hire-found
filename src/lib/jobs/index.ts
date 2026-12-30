@@ -61,5 +61,7 @@ export {
   categoryColors,
   formatRichText,
   resolveApplyChannels,
+  safeContactEmail,
+  safeWhatsAppNumber,
   type ResolvedApplyChannels,
 } from "./display";

@@ -63,14 +63,28 @@ const LOAD_TIMEOUT_MS = 12_000;
 const DEFAULT_BOOKING_TITLE = "Book time with Yasmin";
 const DEFAULT_BOOKING_SUBTITLE = "Hiring, speaking, or a workshop.";
 
+/** Allow only HTTPS cal.com URLs; fall back to Yasmin's default link. */
+export function safeCalLink(calLink?: string): string {
+  const trimmed = calLink?.trim();
+  if (!trimmed) return DEFAULTS.calLink;
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.toLowerCase();
+    if (
+      parsed.protocol === "https:" &&
+      (host === "cal.com" || host.endsWith(".cal.com"))
+    ) {
+      return parsed.toString();
+    }
+  } catch {
+    // Invalid URL falls back below.
+  }
+  return DEFAULTS.calLink;
+}
+
 /** `note` is already filled in when the visitor reaches the booking form. */
 function calEmbedSrc(calLink: string, note?: string) {
-  let url: URL;
-  try {
-    url = new URL(calLink);
-  } catch {
-    url = new URL(DEFAULTS.calLink);
-  }
+  const url = new URL(safeCalLink(calLink));
   url.searchParams.set("embed", "true");
   url.searchParams.set("theme", "light");
   url.searchParams.set("brandColor", CAL_BRAND);
@@ -101,7 +115,7 @@ export function CalDialog({
   title?: string;
   subtitle?: string;
 }) {
-  const resolvedCalLink = calLink?.trim() || DEFAULTS.calLink;
+  const resolvedCalLink = safeCalLink(calLink);
   const resolvedTitle = title?.trim() || DEFAULT_BOOKING_TITLE;
   const resolvedSubtitle = subtitle?.trim() || DEFAULT_BOOKING_SUBTITLE;
   const embedSrc = calEmbedSrc(resolvedCalLink, note);

@@ -5,7 +5,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { SiteNav } from "./site-nav";
 import { SiteFooter } from "./site-footer";
-import { CalDialogProvider, useBookingModal } from "./cal-dialog";
+import { CalDialogProvider, safeCalLink, useBookingModal } from "./cal-dialog";
 import { OpenSeats } from "./home/open-seats";
 
 // jsdom does not measure anything, so there is nothing to watch.
@@ -443,6 +443,25 @@ describe("Phase 3 Site Components Parity", () => {
       const { default: YasminPage } = await import("@/app/yasmin/page.yasmin");
       expect(() => YasminPage()).toThrow("NEXT_HTTP_ERROR_FALLBACK;404");
       expect(notFoundMock).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("safeCalLink", () => {
+    it("allows https cal.com and subdomain URLs", () => {
+      expect(safeCalLink("https://cal.com/yasminblasi")).toBe(
+        "https://cal.com/yasminblasi",
+      );
+      expect(safeCalLink("https://app.cal.com/team/intro")).toBe(
+        "https://app.cal.com/team/intro",
+      );
+    });
+
+    it("falls back for unsafe protocols or non-cal.com hosts", () => {
+      const fallback = "https://cal.com/yasminblasi";
+      expect(safeCalLink("javascript:alert(1)")).toBe(fallback);
+      expect(safeCalLink("http://cal.com/foo")).toBe(fallback);
+      expect(safeCalLink("https://evil.example/phish")).toBe(fallback);
+      expect(safeCalLink("not-a-url")).toBe(fallback);
     });
   });
 });

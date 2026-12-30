@@ -13,6 +13,18 @@ export type ResolvedApplyChannels = {
   bookingUrl: string;
 };
 
+export const TALLY_FORM_ID_PATTERN = /^[a-zA-Z0-9_-]{1,64}$/;
+
+export function safeWhatsAppNumber(raw: string | undefined | null): string {
+  const digits = (raw ?? "").replace(/\D/g, "");
+  return /^\d{7,15}$/.test(digits) ? digits : DEFAULTS.whatsApp;
+}
+
+export function safeContactEmail(raw: string | undefined | null): string {
+  const trimmed = raw?.trim() ?? "";
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed) ? trimmed : DEFAULTS.email;
+}
+
 /**
  * Resolves enabled apply channels for a listing with backward-compatible defaults.
  * WhatsApp and Email default ON; Call booking defaults OFF.
@@ -24,7 +36,7 @@ export function resolveApplyChannels(
     "tallyFormId" | "allowWhatsApp" | "allowEmail" | "allowBooking" | "bookingLink"
   >,
 ): ResolvedApplyChannels {
-  const hasTally = Boolean(job.tallyFormId?.trim());
+  const hasTally = TALLY_FORM_ID_PATTERN.test(job.tallyFormId?.trim() ?? "");
   const hasWhatsApp = job.allowWhatsApp !== false;
   let hasEmail = job.allowEmail !== false;
   const hasBooking = job.allowBooking === true;
@@ -121,6 +133,157 @@ export function categoryColors(category: string | undefined) {
   return CATEGORY_COLORS[category || ""] || CATEGORY_COLORS.other!;
 }
 
+const ALLOWED_RICH_TAGS = new Set([
+  "p",
+  "br",
+  "strong",
+  "b",
+  "em",
+  "i",
+  "u",
+  "s",
+  "h2",
+  "h3",
+  "h4",
+  "ul",
+  "ol",
+  "li",
+  "a",
+  "blockquote",
+  "hr",
+  "span",
+]);
+
+const DROPPED_RICH_TAGS = new Set([
+  "script",
+  "style",
+  "iframe",
+  "object",
+  "embed",
+  "svg",
+  "math",
+  "template",
+  "noscript",
+]);
+
+const LANG_PATTERN = /^[a-zA-Z]{2,3}(?:-[a-zA-Z0-9]{2,8})*$/;
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function sanitizeHref(raw: string | null): string | null {
+  const cleaned = raw?.replace(/[\u0000-\u001f\u007f]+/g, "").trim();
+  if (!cleaned || cleaned.startsWith("//")) return null;
+  try {
+    const parsed = new URL(cleaned);
+    if (
+      parsed.protocol === "http:" ||
+      parsed.protocol === "https:" ||
+      parsed.protocol === "mailto:"
+    ) {
+      return parsed.toString();
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function sanitizeNode(
+  node: Node,
+  doc: Document,
+  parent: Node,
+): void {
+  if (node.nodeType === 3) {
+    parent.appendChild(doc.createTextNode(node.textContent ?? ""));
+    return;
+  }
+
+  if (node.nodeType !== 1) return;
+
+  const el = node as Element;
+  const tag = el.tagName.toLowerCase();
+
+  if (DROPPED_RICH_TAGS.has(tag)) return;
+
+  if (!ALLOWED_RICH_TAGS.has(tag)) {
+    for (const child of Array.from(el.childNodes)) {
+      sanitizeNode(child, doc, parent);
+    }
+    return;
+  }
+
+  const clean = doc.createElement(tag);
+
+  const dir = el.getAttribute("dir")?.trim().toLowerCase();
+  if (dir === "rtl" || dir === "ltr") {
+    clean.setAttribute("dir", dir);
+  }
+
+  const lang = el.getAttribute("lang")?.trim();
+  if (lang && LANG_PATTERN.test(lang)) {
+    clean.setAttribute("lang", lang);
+  }
+
+  if (tag === "a") {
+    const safeHref = sanitizeHref(el.getAttribute("href"));
+    if (safeHref) {
+      clean.setAttribute("href", safeHref);
+      if (el.getAttribute("target")?.trim() === "_blank") {
+        clean.setAttribute("target", "_blank");
+      }
+      clean.setAttribute("rel", "noopener noreferrer");
+    }
+  }
+
+  for (const child of Array.from(el.childNodes)) {
+    sanitizeNode(child, doc, clean);
+  }
+
+  parent.appendChild(clean);
+}
+
+/**
+ * Sanitizes rich-text HTML using a strict tag and attribute allowlist.
+ * Drops active/embedded subtrees and neutralizes unsafe URL schemes.
+ */
+export function sanitizeRichHtml(html: string): string {
+  if (!html) return "";
+
+  if (typeof DOMParser !== "undefined") {
+    const doc = new DOMParser().parseFromString(
+      `<div id="__hf_sanitize">${html}</div>`,
+      "text/html",
+    );
+    const root = doc.getElementById("__hf_sanitize");
+    if (!root) return escapeHtml(html);
+
+    const out = doc.createElement("div");
+    for (const child of Array.from(root.childNodes)) {
+      sanitizeNode(child, doc, out);
+    }
+    return out.innerHTML;
+  }
+
+  // Non-DOM fallback: drop dangerous subtrees and escape remaining markup.
+  const withoutDangerous = html
+    .replace(
+      /<(script|style|iframe|object|embed|svg|math|template|noscript)\b[\s\S]*?<\/\1\s*>/gi,
+      "",
+    )
+    .replace(
+      /<(script|style|iframe|object|embed|svg|math|template|noscript)\b[^>]*\/?>/gi,
+      "",
+    );
+  return escapeHtml(withoutDangerous.replace(/<[^>]*>/g, ""));
+}
+
 function applyInlineFormatting(text: string): string {
   if (!text) return "";
   return text
@@ -130,13 +293,13 @@ function applyInlineFormatting(text: string): string {
 
 /**
  * Formats text/HTML for job descriptions.
- * Pre-formatted HTML from Firestore passes through; plain text gets paragraphs/lists.
+ * Pre-formatted HTML from Firestore is sanitized; plain text is escaped and formatted.
  */
 export function formatRichText(text: string | undefined | null): string {
   if (!text) return "";
 
   if (/<[a-z][\s\S]*>/i.test(text)) {
-    return text;
+    return sanitizeRichHtml(text);
   }
 
   const blocks = text.split(/\n\n+/);
@@ -156,12 +319,12 @@ export function formatRichText(text: string | undefined | null): string {
       for (const line of lines) {
         const content = line.replace(/^\s*[-•*]\s*/, "").trim();
         if (content) {
-          html += `<li>${applyInlineFormatting(content)}</li>`;
+          html += `<li>${applyInlineFormatting(escapeHtml(content))}</li>`;
         }
       }
       html += "</ul>";
     } else {
-      html += `<p>${applyInlineFormatting(trimmed.replace(/\n/g, "<br>"))}</p>`;
+      html += `<p>${applyInlineFormatting(escapeHtml(trimmed).replace(/\n/g, "<br>"))}</p>`;
     }
   }
 
