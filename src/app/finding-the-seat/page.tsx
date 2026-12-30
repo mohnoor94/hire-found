@@ -5,7 +5,7 @@ import { Reveal } from "@/components/making/reveal";
 import { Versions } from "@/components/making/versions";
 import { withBasePath } from "@/lib/base-path";
 import { MAKING_DATES, MAKING_URL, makingJsonLd, NOOR } from "@/lib/seo/structured-data";
-import "./making.css";
+import "./seat.css";
 
 const title = `How hirefound.com was made, by ${NOOR.name}`;
 const share = {
