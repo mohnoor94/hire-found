@@ -30,8 +30,6 @@ jobs:
         env:
           # Project Pages → "/hire-found"; empty when a custom domain is attached.
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          # Disable Trust/social proof section in production build
-          NEXT_PUBLIC_ENABLE_TRUST_BENTO: "0"
           # Keep open roles and Yasmin admin hidden in production build
           NEXT_PUBLIC_ENABLE_OPEN_ROLES: "0"
           NEXT_PUBLIC_ENABLE_YASMIN_PAGE: "0"

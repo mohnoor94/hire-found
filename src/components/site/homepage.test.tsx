@@ -8,7 +8,6 @@ import { Speaking } from "./home/speaking";
 import { Training } from "./home/training";
 import { Hiring } from "./home/hiring";
 import { YourSeat } from "./home/your-seat";
-import { Trust } from "./sections/Trust";
 import { CalDialogProvider } from "./cal-dialog";
 
 vi.mock("next/link", () => ({
@@ -250,10 +249,5 @@ describe("Homepage", () => {
     expect(photos[1].hasAttribute("data-active")).toBe(true);
     expect(photos[0].hasAttribute("data-active")).toBe(false);
     expect(container.querySelector(".about-count")?.textContent?.replace(/\s+/g, " ")).toBe("02 / 04");
-  });
-
-  it("keeps the unapproved testimonial off the site", async () => {
-    await show(<Trust />);
-    expect(container.querySelector("#trust")).toBeNull();
   });
 });

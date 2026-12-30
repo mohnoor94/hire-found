@@ -13,10 +13,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ### Typography & Copywriting
 - **NO EM DASHES**: Never use em dashes (`—` or `&mdash;`) in any copy, UI text, documentation, or code comments. Use standard hyphens (`-`), commas, colons, or clean sentence breaks instead.
 
-## Reminders & Next Priorities
-- **COMPLETED**: Social media preview cards (Open Graph and Twitter for homepage and jobs page) refined with Option 1 bold typography, Yasmin's portrait, feature pills, and updated metadata.
-- Audit remaining site sections (Services, HowItWorks, Trust) against docs/yasmin.md if further copy synchronization is needed.
-
 <!-- BEGIN:nextjs-agent-upgrade -->
 
 ## Next.js upgrade reminders
