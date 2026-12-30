@@ -96,7 +96,7 @@ NEXT_PUBLIC_ENABLE_OPEN_ROLES=1 NEXT_PUBLIC_ENABLE_YASMIN_PAGE=1 npm run dev
 
 ## Deployment
 
-- **Production:** Pushes to `main` trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs `npm test`, builds the static export with `NEXT_PUBLIC_ENABLE_OPEN_ROLES=0` and `NEXT_PUBLIC_ENABLE_YASMIN_PAGE=0`, verifies `out/` (including `out/CNAME` = `hirefound.com` and absence of hidden routes), and deploys to GitHub Pages.
+- **Production:** Pushes to `main` trigger [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), which runs `npm test`, builds the static export with `NEXT_PUBLIC_ENABLE_OPEN_ROLES=0` and `NEXT_PUBLIC_ENABLE_YASMIN_PAGE=0`, verifies `out/` (including `out/CNAME` = `hirefound.com` and absence of hidden routes), and deploys to GitHub Pages. Non-site changes (docs, tests, Firebase config, lint/test config, raw `pics/`, and offline `scripts/generate-*.mjs` generators) are skipped via `paths-ignore`, and manual deploys are available via `workflow_dispatch`.
 - **CI:** Pushes and pull requests targeting `main` trigger [`.github/workflows/ci.yml`](.github/workflows/ci.yml) to run lint, tests, and a static export build check.
 
 ## Docs & Writing Rules
