@@ -28,6 +28,15 @@ export function Room() {
   const ground = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Skip downloading and initializing Three.js when reduced motion is requested;
+    // her static armchair photo already stands in as the room fallback.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.setAttribute("data-flat", "");
+      return () => {
+        document.documentElement.removeAttribute("data-flat");
+      };
+    }
+
     let scene: RoomScene | undefined;
     let gone = false;
     let idleId: number | undefined;
@@ -58,7 +67,7 @@ export function Room() {
             acts: [...document.querySelectorAll<HTMLElement>("[data-act]")],
             photo: withBasePath("/assets/yasmin/armchair.webp"),
             logo: withBasePath("/assets/hirefound-signature.svg"),
-            still: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+            still: false,
             onReady: () => ground.current?.setAttribute("data-ready", ""),
           });
           if (pendingAsk !== undefined) scene.ask(pendingAsk);
