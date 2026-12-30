@@ -28,4 +28,19 @@ describe("withBasePath", () => {
     expect(withBasePath("/jobs/")).toBe("/jobs/");
     expect(withBasePath("/assets/x.png")).toBe("/assets/x.png");
   });
+
+  it("defaults to empty base path when NEXT_PUBLIC_BASE_PATH is unset", async () => {
+    const previous = process.env.NEXT_PUBLIC_BASE_PATH;
+    delete process.env.NEXT_PUBLIC_BASE_PATH;
+    try {
+      const { BASE_PATH, withBasePath } = await import("./base-path");
+      expect(BASE_PATH).toBe("");
+      expect(withBasePath("/jobs/")).toBe("/jobs/");
+      expect(withBasePath("/assets/x.png")).toBe("/assets/x.png");
+    } finally {
+      if (previous !== undefined) {
+        process.env.NEXT_PUBLIC_BASE_PATH = previous;
+      }
+    }
+  });
 });

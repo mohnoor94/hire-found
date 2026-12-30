@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import puppeteer from "puppeteer";
 
-const site = process.argv[2] ?? "http://localhost:3000/hire-found/";
+const site = process.argv[2] ?? "http://localhost:3000/";
 const assets = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../public/assets");
 const CARDS = [
   { file: "og-image.png", at: "#hero" },

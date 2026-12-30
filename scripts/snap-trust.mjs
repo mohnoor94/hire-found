@@ -1,11 +1,11 @@
 // Snapshot the Trust section (desktop + mobile) with the bento flag enabled.
-// Requires dev server at http://localhost:3000 (basePath /hire-found).
+// Requires dev server at http://localhost:3000.
 import puppeteer from "puppeteer";
 import fs from "node:fs/promises";
 import path from "node:path";
 
 const BASE_URL =
-  process.env.SITE_URL ?? "http://localhost:3000/hire-found/";
+  process.env.SITE_URL ?? "http://localhost:3000/";
 const OUT_DIR = "/opt/cursor/artifacts/screenshots";
 
 async function ensureDir(dir) {

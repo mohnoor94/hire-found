@@ -1,12 +1,11 @@
 import type { NextConfig } from "next";
 
 /**
- * Static export for GitHub Pages.
- * Interim host: mohnoor94.github.io/hire-found (project Pages) → basePath /hire-found.
- * When hirefound.com DNS is attached, set basePath and NEXT_PUBLIC_BASE_PATH to "".
- * No Next.js server, API routes, or middleware — see docs/platform-plan.md.
+ * Static export for GitHub Pages at hirefound.com (custom domain, root basePath "").
+ * Override with NEXT_PUBLIC_BASE_PATH="/hire-found" when deploying to project Pages.
+ * No Next.js server, API routes, or middleware - see docs/platform-plan.md.
  */
-const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "/hire-found";
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 const nextConfig: NextConfig = {
   output: "export",
