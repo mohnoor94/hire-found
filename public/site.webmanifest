@@ -1,0 +1,16 @@
+{
+  "name": "Yasmin Blasi, HireFound - Recruiter, Trainer and Speaker",
+  "short_name": "HireFound",
+  "description": "Yasmin Blasi speaks on stages, trains teams and finds the right person for the job. TEDx speaker and founder of HireFound in Jordan and the Gulf.",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#3d0a26",
+  "background_color": "#3d0a26",
+  "icons": [
+    {
+      "src": "/assets/hirefound-signature.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

@@ -26,7 +26,7 @@ const [yasmin, chair, logo] = await Promise.all([
 // One thing is yellow on each card: what she does, or the chair.
 const CARDS = [
   {
-    file: "og-yasmin-blasi.jpg",
+    file: "og-hirefound.jpg",
     look: "home",
     title: "Yasmin<br>Blasi",
     what: "Recruiter, Trainer and Speaker",

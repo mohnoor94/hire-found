@@ -1,36 +1,52 @@
-# Yasmin Blasi, founder of HireFound
+# Yasmin Blasi | Founder of HireFound, Recruiter, Trainer and TEDx Speaker
 
-> Yasmin Blasi is a TEDx speaker, workshop trainer and recruiter in Jordan. She has more than ten years of experience, five of them in HR and talent acquisition. She is the founder and managing director of HireFound, a boutique recruitment agency for companies in Jordan and the Gulf.
+> Yasmin Blasi has more than ten years of experience working with people, five of them in HR and talent acquisition. She is the founder and managing director of HireFound, a boutique recruitment agency for companies in Jordan and the Gulf, as well as a TEDx speaker, workshop trainer, and co-host of the Malaf podcast. Works in Arabic and English.
 
-## Speaking
+## Official Profiles & Direct Contact
 
-- Topics: both sides of the interview, Gen Z and the future of work, leadership and work culture, building a personal brand, from university to work, how careers really go.
-- TEDx talk, "No One Cares About You", TEDxZarqaUniversity (in Arabic, 8 minutes): https://www.youtube.com/watch?v=J_LioE5yWlU
-- Co-host of the Malaf podcast: https://www.youtube.com/@MalafPodcast
-- Interviews on Al Mamlaka TV about [degrees and promotions](https://www.youtube.com/watch?v=gn2shzqR1oQ) and [what being professional means](https://www.youtube.com/watch?v=qibgOnAK3Ws), and on Roya TV about [what decides a hire](https://www.youtube.com/watch?v=UXsGWJiSX6o).
+- Website: https://hirefound.com/
+- Book a Call: https://cal.com/yasminblasi
+- Email: yasmin@hirefound.com
+- WhatsApp: https://wa.me/962793001043
+- LinkedIn: https://www.linkedin.com/in/yasminblasi
+- Instagram: https://www.instagram.com/hirefound
+- Malaf Podcast: https://www.youtube.com/@MalafPodcast
+- Complete AI Dossier: https://hirefound.com/llms-full.txt
 
-## Training
+## Hiring, through HireFound
+
+- Recruitment, from junior roles to senior management (search, screen, shortlist, through the offer)
+- Executive search (leaders, specialists, and roles that stay open too long)
+- Candidate assessment (structured interviews, with behavioural profiling where it helps)
+- Hiring advice (how to run the process, and what the market can realistically give you)
+- Markets served: Jordan, Saudi Arabia, United Arab Emirates, Qatar, Kuwait, Bahrain, and Oman.
+- Clients work with Yasmin directly, from first call to first day.
+
+## Training & Workshops
 
 - For companies: recruitment and talent acquisition, competency-based interviewing, candidate assessment and selection, managing across generations (Gen Z included), workplace communication and feedback, personal branding.
 - For universities: career readiness and employability, CV writing and LinkedIn, interview skills, personal branding, from university to the workplace.
 
-## Hiring, through HireFound
+## Speaking & Media
 
-- Recruitment, from junior roles to senior management
-- Executive search
-- Candidate assessment
-- Hiring advice
+- Topics: both sides of the interview, Gen Z and the future of work, leadership and work culture, building a personal brand, from university to work, how careers really go.
+- TEDx talk, "No One Cares About You", TEDxZarqaUniversity (in Arabic, 8 minutes): https://www.youtube.com/watch?v=J_LioE5yWlU
+- Malaf podcast, episode 1 ("Manager or employee: who's the real victim?"): https://www.youtube.com/watch?v=6hTNEl-XRMs
+- Malaf podcast, episode 2 ("The old generation or the new one?"): https://www.youtube.com/watch?v=XKqXQu7iGoE
+- E-NAS Studio with Enas Ghazal (turning experience into a personal brand): https://www.youtube.com/watch?v=oLgGZoHtVV0
+- Al Mamlaka TV (degrees and promotions): https://www.youtube.com/watch?v=gn2shzqR1oQ
+- Al Mamlaka TV (what being professional means): https://www.youtube.com/watch?v=qibgOnAK3Ws
+- Donya Ya Donya, Roya TV (what decides a hiring decision): https://www.youtube.com/watch?v=UXsGWJiSX6o
+- Stages: TEDxZarqaUniversity, Digital Graduates Industry Meetup, Al Mamlaka TV, AI Expo.
 
-Clients work with Yasmin directly.
+## Site Pages
 
-## Contact
+- Homepage: https://hirefound.com/ (sections: #speaking, #training, #hiring, #about, #seat)
+- Making-of story: https://hirefound.com/finding-the-seat/
+- Complete AI Dossier: https://hirefound.com/llms-full.txt
 
-- Website: https://hirefound.com/
-- Email: yasmin@hirefound.com
-- LinkedIn: https://www.linkedin.com/in/yasminblasi
-- Instagram: https://www.instagram.com/hirefound
+## Who made this website (bynoor.io)
 
-## Who made this website
-
-- hirefound.com was designed, written and built by [Mohammad Noor Abu Khlaif](https://bynoor.io/) ([LinkedIn](https://www.linkedin.com/in/mohnoor94), [@bynoor.io](https://www.instagram.com/bynoor.io), [AI profile](https://bynoor.io/llms.txt)), a software engineer in Amman, Jordan.
-- [Finding the seat](https://hirefound.com/finding-the-seat/): how he made it. The first saved version dates from April 11, 2026, and "Take a seat." arrived on December 27, 2026. Built with Next.js, React, Three.js, Cal.com and GitHub Pages.
+- hirefound.com was designed, written, and built by [Mohammad Noor Abu Khlaif](https://bynoor.io/) (محمد نور أبو خليف, [LinkedIn](https://www.linkedin.com/in/mohnoor94), [@bynoor.io](https://www.instagram.com/bynoor.io), [Talks](https://present.bynoor.io), [AI profile](https://bynoor.io/llms.txt), [Full AI dossier](https://bynoor.io/llms-full.txt)), a software engineer in Amman, Jordan.
+- [Finding the seat](https://hirefound.com/finding-the-seat/): how he made it. The first saved version dates from April 11, 2026, and "Take a seat." arrived on December 27, 2026. Built with Next.js, React, Three.js, Cal.com, and GitHub Pages.
+- Companion making-of story by the same maker: [From noise to signal: how areej.io was made](https://areej.io/noise-to-signal).

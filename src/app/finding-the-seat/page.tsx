@@ -5,7 +5,15 @@ import { NoonChair } from "@/components/making/noon-chair";
 import { Reveal } from "@/components/making/reveal";
 import { Versions } from "@/components/making/versions";
 import { withBasePath } from "@/lib/base-path";
-import { MAKING_DATES, MAKING_URL, makingJsonLd, NOOR } from "@/lib/seo/structured-data";
+import {
+  isoDateTime,
+  MAKING_DATES,
+  MAKING_URL,
+  makingBreadcrumbJsonLd,
+  makingJsonLd,
+  NOOR,
+  pageAlternates,
+} from "@/lib/seo/structured-data";
 import "./seat.css";
 
 const title = `How hirefound.com was made, by ${NOOR.name}`;
@@ -24,20 +32,51 @@ export const metadata: Metadata = {
   title,
   description: makingJsonLd.description,
   authors: [{ name: NOOR.name, url: NOOR.url }],
-  alternates: { canonical: MAKING_URL },
-  robots: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1 },
+  creator: NOOR.name,
+  publisher: "HireFound",
+  keywords: [
+    "hirefound.com",
+    "Finding the seat",
+    "Mohammad Noor Abu Khlaif",
+    "bynoor.io",
+    "Yasmin Blasi",
+    "Next.js",
+    "Three.js",
+    "web design case study",
+  ],
+  alternates: pageAlternates(MAKING_URL, [
+    { url: NOOR.llmsTxt, title: `${NOOR.name}: AI Profile (bynoor.io)` },
+  ]),
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
   openGraph: {
     ...share,
     type: "article",
     url: MAKING_URL,
     siteName: "HireFound",
     locale: "en_US",
-    images: [card],
-    publishedTime: MAKING_DATES.published,
-    modifiedTime: MAKING_DATES.modified,
+    images: [{ ...card, secureUrl: card.url, type: "image/jpeg" }],
+    publishedTime: isoDateTime(MAKING_DATES.published),
+    modifiedTime: isoDateTime(MAKING_DATES.modified),
     authors: [NOOR.url],
   },
   twitter: { card: "summary_large_image", ...share, images: [{ url: card.url, alt: card.alt }] },
+  other: {
+    "DC.title": title,
+    "DC.creator": NOOR.name,
+    "DC.language": "en",
+    "geo.region": "JO-AM",
+    "geo.placename": "Amman, Jordan",
+  },
 };
 
 const ROOMS = [
@@ -84,6 +123,7 @@ export default function FindingTheSeatPage() {
   return (
     <div className="making">
       <JsonLd data={makingJsonLd} />
+      <JsonLd data={makingBreadcrumbJsonLd} />
       <noscript>
         {/* Without the lamp, the versions are a plain list. */}
         <style>{`.making .reveal-on-scroll{opacity:1;transform:none}.making :is(.making-row,.making-noon input){display:none}.making .making-play,.making .making-versions,.making .making-versions li{display:block}.making .making-versions li{margin-top:2.5rem}.making .making-versions img{opacity:1}.making .making-versions p{visibility:visible;opacity:1;margin-top:.9rem}`}</style>

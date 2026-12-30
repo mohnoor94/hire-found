@@ -9,13 +9,16 @@ vi.mock("next/font/google", () => ({
 }));
 
 import { metadata as layoutMetadata } from "@/app/layout";
+import { metadata as homeMetadata } from "@/app/page";
+import { metadata as makingMetadata } from "@/app/finding-the-seat/page";
 import { metadata as jobsMetadata } from "@/app/jobs/page.roles";
+import { LLMS_FULL_URL, LLMS_URL } from "@/lib/seo/structured-data";
 
 const ROOT = path.resolve(__dirname, "../../..");
 
 describe("SEO and Social Preview Cards", () => {
-  it("has valid non-empty og-yasmin-blasi.jpg for homepage", () => {
-    const ogImagePath = path.join(ROOT, "public/assets/og-yasmin-blasi.jpg");
+  it("has valid non-empty og-hirefound.jpg for homepage", () => {
+    const ogImagePath = path.join(ROOT, "public/assets/og-hirefound.jpg");
     expect(fs.existsSync(ogImagePath)).toBe(true);
     const stats = fs.statSync(ogImagePath);
     expect(stats.size).toBeGreaterThan(50 * 1024);
@@ -56,7 +59,7 @@ describe("SEO and Social Preview Cards", () => {
     const ogImages = og?.images;
     expect(Array.isArray(ogImages)).toBe(true);
     const firstImg = (ogImages as Array<{ url: string; width: number; height: number; alt?: string }>)[0];
-    expect(firstImg.url).toBe("https://hirefound.com/assets/og-yasmin-blasi.jpg");
+    expect(firstImg.url).toBe("https://hirefound.com/assets/og-hirefound.jpg");
     expect(firstImg.width).toBe(1200);
     expect(firstImg.height).toBe(630);
     expect(firstImg.alt).not.toContain("—");
@@ -97,6 +100,19 @@ describe("SEO and Social Preview Cards", () => {
     expect(tw?.card).toBe("summary_large_image");
     expect(String(tw?.title)).not.toContain("—");
     expect(String(tw?.description)).not.toContain("—");
+  });
+
+  it("exposes llms.txt and llms-full.txt markdown alternates on every public page metadata", () => {
+    for (const metadata of [layoutMetadata, homeMetadata, makingMetadata, jobsMetadata]) {
+      const markdown = metadata.alternates?.types?.["text/markdown"] as
+        | Array<{ url: string; title?: string }>
+        | undefined;
+      expect(Array.isArray(markdown)).toBe(true);
+      const urls = (markdown ?? []).map((entry) => entry.url);
+      expect(urls).toContain(LLMS_URL);
+      expect(urls).toContain(LLMS_FULL_URL);
+      expect(JSON.stringify(metadata)).not.toContain("—");
+    }
   });
 });
 
