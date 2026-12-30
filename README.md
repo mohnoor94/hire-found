@@ -17,11 +17,12 @@ The public site is built around a single idea: *take a seat*. One interactive 3D
 
 ## Routes & Feature Flags
 
-The live production build ships only the homepage and 404 page. The open roles board and Yasmin's admin studio remain in the repo behind build-time flags:
+The live production build ships the homepage, `/finding-the-seat/`, and the 404 page. The open roles board and Yasmin's admin studio remain in the repo behind build-time flags:
 
 | Route | Purpose | Env Flag | Production |
 | --- | --- | --- | --- |
 | `/` | Public homepage (3D room, TEDx talk & media, training, hiring, about, booking modal) | Always on | Live |
+| `/finding-the-seat/` | How the site was made, with six past versions and Noor's 3D chair | Always on | Live |
 | `/jobs/` | Open roles board loaded client-side from Firestore (`?id=<slug>` for detail view) | `NEXT_PUBLIC_ENABLE_OPEN_ROLES=1` | Hidden |
 | `/yasmin/` | Yasmin's private studio for creating, editing, and managing roles | `NEXT_PUBLIC_ENABLE_YASMIN_PAGE=1` | Hidden |
 
@@ -34,20 +35,26 @@ Other build-time configuration:
 
 ```text
 src/
-  app/                 App Router routes (/ , /jobs, /yasmin, 404) and stylesheets
+  app/                 App Router routes (/, /finding-the-seat, /jobs, /yasmin, 404), sitemap.ts, and stylesheets
   components/
     site/              Public homepage sections, navigation, footer, Cal.com dialog, 3D room
+    making/            Interactive lamp/versions viewer and Noon 3D chair for /finding-the-seat/
     jobs/              Open roles list, detail view, seat map, and empty/error states
     yasmin/            Admin studio auth, dashboard, job editor, and Tiptap integration
     ui/                Shared UI primitives (button, dialog, switch)
     illustrations/     Booking dialog phone illustration and shared SVG props type
   hooks/               Admin auth, focus revalidation, and scroll reveal hooks
   lib/                 Firebase init, flags, base path, job domain logic, and Yasmin helpers
+pics/
+  digital-graduate-industry-meetup.JPG  Source panel photo used by scripts/generate-making.mjs
 public/
   CNAME                Custom domain record for GitHub Pages (hirefound.com)
-  assets/              Logos, OG preview images, room photos, portraits, and rendered seat scenes
+  robots.txt           Crawler rules and sitemap reference
+  llms.txt             Plain-text summary of Yasmin, HireFound, and the site maker
+  assets/              Logos, OG preview images, room photos, portraits, making-of and seat scenes
 scripts/
   generate-chair.mjs   Renders chair WebP scenes from the Three.js model
+  generate-making.mjs  Renders chair scenes, stage photo, and share card for /finding-the-seat/
   generate-og.mjs      Renders Open Graph share cards (og-home.jpg, og-roles.jpg) via Puppeteer
   og/                  Source portrait asset (yasmin.webp) used by generate-og.mjs
   prune-hidden-routes.mjs  Removes disabled routes from out/ during postbuild
@@ -83,6 +90,7 @@ NEXT_PUBLIC_ENABLE_OPEN_ROLES=1 NEXT_PUBLIC_ENABLE_YASMIN_PAGE=1 npm run dev
 | `npm test` | Run the Vitest test suite once |
 | `npm run test:watch` | Run Vitest in watch mode |
 | `npm run generate:chair` | Re-render `public/assets/yasmin/chair-turn.webp` and `seats/*.webp` via Puppeteer and Three.js |
+| `npm run generate:making` | Re-render chair scenes, stage photo, and share card for `/finding-the-seat/` |
 | `npm run generate:og` | Render `public/assets/og-home.jpg` and `og-roles.jpg` via Puppeteer using `scripts/og/yasmin.webp` and `public/assets/yasmin/chair.webp` (no dev server required) |
 | `npm run firebase:deploy-rules` | Deploy `firestore.rules` to Firebase |
 
@@ -102,5 +110,6 @@ NEXT_PUBLIC_ENABLE_OPEN_ROLES=1 NEXT_PUBLIC_ENABLE_YASMIN_PAGE=1 npm run dev
 `hirefound.com` was designed, written, and built by **[Mohammad Noor Abu Khlaif](https://bynoor.io/)**, a software engineer in Amman, Jordan who speaks and teaches in Arabic and English.
 
 - Website: [bynoor.io](https://bynoor.io/)
+- Making-of story: [Finding the seat](https://hirefound.com/finding-the-seat/)
 - LinkedIn: [linkedin.com/in/mohnoor94](https://www.linkedin.com/in/mohnoor94)
 - Instagram: [@bynoor.io](https://www.instagram.com/bynoor.io)
