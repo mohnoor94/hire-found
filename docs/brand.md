@@ -65,7 +65,7 @@ First person, short and warm. No em dashes. Never add an event, number or quote 
 
 ## How the site was made
 
-`/finding-the-seat/` tells the story of the site and credits its maker, Mohammad Noor Abu Khlaif. Noor means light, so a lamp moves along a row of chairs and each lit chair shows a real past version. It is written in his voice, not Yasmin's. Every date comes from the git history. `npm run generate:making` makes its chairs and share card.
+`/finding-the-seat/` tells the story of the site and credits its maker, Mohammad Noor Abu Khlaif. Noor means light, so a lamp moves along a row of chairs and each lit chair shows a real past version. It is written in his voice, not Yasmin's. Every date comes from the git history. Noor's own chair, near the end, is shaped like ن, the first letter of نور: a seat with a light above it (`src/components/making/noon-scene.ts`). From the front it must always read as the letter, so check it there first after any change. `npm run generate:making` makes the chairs and the share card.
 
 ## Search and AI tools
 

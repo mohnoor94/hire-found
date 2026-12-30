@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
+import { NoonChair } from "@/components/making/noon-chair";
 import { Reveal } from "@/components/making/reveal";
 import { Versions } from "@/components/making/versions";
 import { withBasePath } from "@/lib/base-path";
@@ -16,7 +17,7 @@ const card = {
   url: "https://hirefound.com/assets/og-finding-the-seat.jpg",
   width: 1200,
   height: 630,
-  alt: `Finding the seat: a lamp over the last chair in a row. How hirefound.com was made, by ${NOOR.name}`,
+  alt: `Finding the seat: a lamp above a yellow armchair shaped like the Arabic letter noon. How hirefound.com was made, by ${NOOR.name}`,
 };
 
 export const metadata: Metadata = {
@@ -79,35 +80,13 @@ const KIT = [
   { name: "GitHub Pages", what: "Serves hirefound.com as static files, with no server to look after." },
 ] as const;
 
-/** The maker's chair: the footer's chair in lamplight, with his name on its back. */
-function MakersChair() {
-  return (
-    <div className="making-lit" aria-hidden="true">
-      <i />
-      <svg viewBox="0 0 320 300">
-        <rect x="32" width="256" height="420" rx="78" fill="#ffe7ab" />
-        <text x="160" y="86">
-          Mohammad
-        </text>
-        <text x="160" y="130">
-          Noor
-        </text>
-        <rect x="70" y="250" width="180" height="130" fill="#c99f45" />
-        <rect x="83" y="206" width="154" height="88" rx="28" fill="#fff3d2" />
-        <rect y="150" width="84" height="280" rx="42" fill="#ecc866" />
-        <rect x="236" y="150" width="84" height="280" rx="42" fill="#ecc866" />
-      </svg>
-    </div>
-  );
-}
-
 export default function FindingTheSeatPage() {
   return (
     <div className="making">
       <JsonLd data={makingJsonLd} />
       <noscript>
         {/* Without the lamp, the versions are a plain list. */}
-        <style>{`.making .reveal-on-scroll{opacity:1;transform:none}.making .making-row{display:none}.making .making-play,.making .making-versions,.making .making-versions li{display:block}.making .making-versions li{margin-top:2.5rem}.making .making-versions img{opacity:1}.making .making-versions p{visibility:visible;opacity:1;margin-top:.9rem}`}</style>
+        <style>{`.making .reveal-on-scroll{opacity:1;transform:none}.making :is(.making-row,.making-noon input){display:none}.making .making-play,.making .making-versions,.making .making-versions li{display:block}.making .making-versions li{margin-top:2.5rem}.making .making-versions img{opacity:1}.making .making-versions p{visibility:visible;opacity:1;margin-top:.9rem}`}</style>
       </noscript>
       <Reveal>
         <article>
@@ -219,32 +198,49 @@ export default function FindingTheSeatPage() {
             </dl>
           </section>
 
-          <footer className="making-maker">
+          <section id="noor" className="making-letter">
             <div>
-              <h2 className="reveal-on-scroll">Made by {NOOR.name}</h2>
+              <h2 className="reveal-on-scroll">This one’s my chair</h2>
               <p className="reveal-on-scroll">
-                Noor is Arabic for light. Yasmin has the chair, and I pointed the light at it: the design, the words
-                and the code. I’m a software engineer in Amman, and I speak and teach in Arabic and English.
+                It’s shaped like{" "}
+                <span lang="ar" dir="rtl">
+                  ن
+                </span>
+                , the first letter of{" "}
+                <span lang="ar" dir="rtl">
+                  نور
+                </span>
+                . That’s Noor, Arabic for light. Give it a spin.
               </p>
-              <ul className="reveal-on-scroll">
-                <li>
-                  <a href={NOOR.url}>See my work at bynoor.io</a>
-                </li>
-                <li>
-                  <a href="https://areej.io/noise-to-signal">Read how I made areej.io</a>
-                </li>
-                <li>
-                  <a href={NOOR.linkedIn}>Find me on LinkedIn</a>
-                </li>
-                <li>
-                  <a href={NOOR.instagram}>Follow @bynoor.io on Instagram</a>
-                </li>
-                <li>
-                  <Link href="/">Take a seat at hirefound.com</Link>
-                </li>
-              </ul>
             </div>
-            <MakersChair />
+            <NoonChair />
+          </section>
+
+          <footer className="making-maker">
+            <h2 className="reveal-on-scroll">Made by {NOOR.name}</h2>
+            <div className="reveal-on-scroll">
+              <p>
+                I did the design, the words and the code. I’m a software engineer in Amman, and I speak and teach in
+                Arabic and English.
+              </p>
+              <a className="making-work" href={NOOR.url}>
+                See my work at bynoor.io
+              </a>
+            </div>
+            <ul className="reveal-on-scroll">
+              <li>
+                <a href="https://areej.io/noise-to-signal">Read how I made areej.io</a>
+              </li>
+              <li>
+                <a href={NOOR.linkedIn}>Find me on LinkedIn</a>
+              </li>
+              <li>
+                <a href={NOOR.instagram}>Follow @bynoor.io on Instagram</a>
+              </li>
+              <li>
+                <Link href="/">Take a seat at hirefound.com</Link>
+              </li>
+            </ul>
           </footer>
         </article>
       </Reveal>

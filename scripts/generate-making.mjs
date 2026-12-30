@@ -1,6 +1,6 @@
 /**
  * Pictures for /finding-the-seat/: the row of chairs, from the room's own model,
- * the full photo from the panel, and the card shown when the page is shared.
+ * Noor's chair, the full photo from the panel, and the card shown when the page is shared.
  * Run: npm run generate:making
  *
  * The numbered pictures in public/assets/making are photographs of real past
@@ -30,9 +30,10 @@ try {
     const { pathname } = new URL(request.url());
     if (pathname === "/") return request.respond({ contentType: "text/html", body: html });
     try {
-      const file = await readFile(path.join(root, pathname));
-      const body = pathname.endsWith(".ts") ? stripTypeScriptTypes(file.toString("utf8")) : file;
-      await request.respond({ contentType: TYPES[path.extname(pathname)] ?? "text/plain", body });
+      const name = path.extname(pathname) ? pathname : `${pathname}.ts`;
+      const file = await readFile(path.join(root, name));
+      const body = name.endsWith(".ts") ? stripTypeScriptTypes(file.toString("utf8")) : file;
+      await request.respond({ contentType: TYPES[path.extname(name)] ?? "text/plain", body });
     } catch {
       await request.respond({ status: 404, body: "" });
     }
@@ -66,6 +67,15 @@ try {
       pictures[`chair-${i + 1}`] = renderer.domElement.toDataURL("image/webp", 0.82);
     });
 
+    // Noor's chair from the front, for when there is no 3D.
+    const { noonScene } = await import("/src/components/making/noon-scene.ts");
+    const noon = document.createElement("canvas");
+    const letter = noonScene(noon);
+    letter.resize(1200, 1200, 1);
+    letter.draw(0);
+    pictures["noon-chair"] = noon.toDataURL("image/webp", 0.84);
+    letter.dispose();
+
     const photo = new Image();
     photo.src = "/pics/digital-graduate-industry-meetup.JPG";
     await photo.decode();
@@ -91,22 +101,22 @@ try {
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&display=block" rel="stylesheet">
 <style>
   * { margin: 0; box-sizing: border-box; }
-  body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #3d0a26; color: #fffafb; font: 500 36px/1 "Familjen Grotesk"; letter-spacing: -0.03em; }
+  body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #26041a; color: #fffafb; font: 500 36px/1 "Familjen Grotesk"; letter-spacing: -0.03em; }
   body > * { position: absolute; }
-  h1 { left: 50px; top: 44px; font-size: 150px; font-weight: 600; line-height: 0.86; letter-spacing: -0.06em; }
-  .row { left: 40px; right: 40px; top: 318px; display: grid; grid-template-columns: repeat(6, 1fr); }
-  .row img { width: 100%; transform: scale(1.3); transform-origin: 50% 78%; filter: brightness(0.5); }
-  .row img:last-child { filter: brightness(1.1); }
-  .beam { left: 940px; top: 130px; width: 306px; height: 374px; background: #ffe7ab; opacity: 0.17; clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); }
-  .lamp { left: 1067px; top: 104px; width: 52px; height: 52px; border-radius: 50%; background: #ffe7ab; }
-  .foot { left: 56px; right: 56px; bottom: 46px; display: flex; justify-content: space-between; align-items: baseline; }
-  b { font-weight: 600; font-size: 42px; letter-spacing: -0.04em; }
+  h1 { left: 50px; top: 62px; font-size: 158px; font-weight: 600; line-height: 0.86; letter-spacing: -0.06em; }
+  .floor { inset: auto 0 0; height: 168px; background: #ffe7ab; }
+  .beam { left: 610px; top: 84px; width: 640px; height: 378px; background: #ffe7ab; opacity: 0.17; clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); }
+  .lamp { left: 893px; top: 36px; width: 74px; height: 74px; border-radius: 50%; background: #ffe7ab; }
+  .chair { left: 705px; top: 48px; width: 450px; }
+  .foot { left: 56px; bottom: 34px; color: #3d0a26; line-height: 1.08; }
+  b { display: block; font-weight: 600; font-size: 57px; letter-spacing: -0.05em; }
 </style>
 <h1>Finding<br>the seat</h1>
+<div class="floor"></div>
 <div class="beam"></div>
-<div class="row">${[1, 2, 3, 4, 5, 6].map((i) => `<img src="${pictures[`chair-${i}`]}">`).join("")}</div>
+<img class="chair" src="${pictures["noon-chair"]}">
 <div class="lamp"></div>
-<p class="foot"><span>How <b>hirefound.com</b> was made</span><span>by <b>Mohammad Noor Abu Khlaif</b></span></p>`,
+<p class="foot">How hirefound.com was made, by<b>Mohammad Noor Abu Khlaif</b></p>`,
     { waitUntil: "load" },
   );
   const loaded = await card.evaluate(async () => {
