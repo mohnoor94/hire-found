@@ -31,6 +31,11 @@ const VALIDATION_RULES: Record<string, FieldRules> = {
     maxLength: 300,
     pattern: /^https?:\/\/\S+$/,
   },
+  tallyFormId: {
+    required: false,
+    maxLength: 64,
+    pattern: /^[a-zA-Z0-9_-]+$/,
+  },
 };
 
 export type JobFormData = Record<
@@ -60,6 +65,8 @@ function getPatternErrorMessage(field: string): string {
       return "Please enter a valid email address";
     case "bookingLink":
       return "Booking link must start with http:// or https://";
+    case "tallyFormId":
+      return "Tally form ID must contain only letters, numbers, hyphens, or underscores";
     default:
       return `${formatFieldLabel(field)} format is invalid`;
   }
@@ -126,7 +133,8 @@ export function validateForm(formData: JobFormData): ValidationResult {
   const hasWhatsApp = formData.allowWhatsApp !== false;
   const hasEmail = formData.allowEmail !== false;
   const hasBooking = formData.allowBooking === true;
-  const hasTally = Boolean(String(formData.tallyFormId ?? "").trim());
+  const rawTally = String(formData.tallyFormId ?? "").trim();
+  const hasTally = Boolean(rawTally) && !errors.tallyFormId;
 
   if (!hasWhatsApp && !hasEmail && !hasBooking && !hasTally) {
     errors.applyChannels =

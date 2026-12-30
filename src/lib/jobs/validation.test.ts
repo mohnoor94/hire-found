@@ -256,4 +256,26 @@ describe("form validation rejects invalid data", () => {
     expect(result.valid).toBe(false);
     expect(result.errors).toHaveProperty("applyChannels");
   });
+
+  it("rejects malformed tallyFormId and accepts valid IDs", () => {
+    const base = {
+      title: "Front Desk Agent",
+      slug: "front-desk-agent",
+      category: "hospitality",
+      location: "Amman, Jordan",
+      employmentType: "full-time",
+      allowWhatsApp: false,
+      allowEmail: false,
+      allowBooking: false,
+    };
+
+    const invalid = validateForm({ ...base, tallyFormId: "../evil?foo=1" });
+    expect(invalid.valid).toBe(false);
+    expect(invalid.errors).toHaveProperty("tallyFormId");
+    expect(invalid.errors).toHaveProperty("applyChannels");
+
+    const valid = validateForm({ ...base, tallyFormId: "wM4x9B" });
+    expect(valid.valid).toBe(true);
+    expect(valid.errors).toEqual({});
+  });
 });
