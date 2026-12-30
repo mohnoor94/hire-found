@@ -253,7 +253,7 @@ export const homeJsonLd = {
         "@type": "ImageObject",
         url: `${SITE}/assets/hirefound-signature.svg`,
       },
-      image: `${SITE}/assets/og-hirefound.jpg`,
+      image: `${SITE}/assets/og-hirefound-yasmin-blasi.jpg`,
       founder: { "@id": YASMIN_ID },
       address: { "@type": "PostalAddress", addressCountry: "JO" },
       areaServed: areaServedCountries,
@@ -281,7 +281,7 @@ export const homeJsonLd = {
       description:
         "Boutique recruitment across Jordan and the Gulf, practical workshops for companies and universities, and keynote and panel speaking by Yasmin Blasi.",
       url: `${SITE}/`,
-      image: `${SITE}/assets/og-hirefound.jpg`,
+      image: `${SITE}/assets/og-hirefound-yasmin-blasi.jpg`,
       email: DEFAULTS.email,
       telephone: `+${DEFAULTS.whatsApp}`,
       founder: { "@id": YASMIN_ID },
@@ -411,7 +411,7 @@ export const homeJsonLd = {
       dateModified: isoDateTime(HOME_MODIFIED),
       primaryImageOfPage: {
         "@type": "ImageObject",
-        url: `${SITE}/assets/og-hirefound.jpg`,
+        url: `${SITE}/assets/og-hirefound-yasmin-blasi.jpg`,
         width: 1200,
         height: 630,
       },

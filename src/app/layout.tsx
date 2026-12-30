@@ -27,7 +27,7 @@ const rubik = Rubik({
   display: "swap",
 });
 
-const OG_IMAGE_URL = `${SITE}/assets/og-hirefound.jpg`;
+const OG_IMAGE_URL = `${SITE}/assets/og-hirefound-yasmin-blasi.jpg`;
 const OG_IMAGE_ALT =
   "Yasmin Blasi, recruiter, trainer, speaker and founder of HireFound, in a black blazer in front of the HireFound logo carved into a plum wall";
 
