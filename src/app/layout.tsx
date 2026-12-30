@@ -66,10 +66,10 @@ export const metadata: Metadata = {
     siteName: "HireFound",
     images: [
       {
-        url: "https://hirefound.com/assets/og-image.png",
+        url: "https://hirefound.com/assets/og-home.jpg",
         width: 1200,
         height: 630,
-        alt: "Take a seat. Yasmin Blasi, speaker, trainer and founder of HireFound",
+        alt: "Yasmin Blasi, speaker, trainer, recruiter and founder of HireFound, in a black blazer",
       },
     ],
     type: "website",
@@ -79,7 +79,7 @@ export const metadata: Metadata = {
     title: "Yasmin Blasi - Speaker, Trainer and Founder of HireFound",
     description:
       "TEDx speaker, workshop trainer and founder of HireFound. Take a seat.",
-    images: ["https://hirefound.com/assets/og-image.png"],
+    images: ["https://hirefound.com/assets/og-home.jpg"],
   },
 };
 

@@ -16,18 +16,20 @@ import { metadata as jobsMetadata } from "@/app/jobs/page";
 const ROOT = path.resolve(__dirname, "../../..");
 
 describe("SEO and Social Preview Cards", () => {
-  it("has valid non-empty og-image.png for homepage", () => {
-    const ogImagePath = path.join(ROOT, "public/assets/og-image.png");
+  it("has valid non-empty og-home.jpg for homepage", () => {
+    const ogImagePath = path.join(ROOT, "public/assets/og-home.jpg");
     expect(fs.existsSync(ogImagePath)).toBe(true);
     const stats = fs.statSync(ogImagePath);
-    expect(stats.size).toBeGreaterThan(100 * 1024); // Greater than 100KB
+    expect(stats.size).toBeGreaterThan(50 * 1024);
+    expect(stats.size).toBeLessThan(300 * 1024); // Chat apps skip heavy pictures
   });
 
-  it("has valid non-empty og-jobs.png for jobs board", () => {
-    const ogJobsPath = path.join(ROOT, "public/assets/og-jobs.png");
+  it("has valid non-empty og-roles.jpg for jobs board", () => {
+    const ogJobsPath = path.join(ROOT, "public/assets/og-roles.jpg");
     expect(fs.existsSync(ogJobsPath)).toBe(true);
     const stats = fs.statSync(ogJobsPath);
-    expect(stats.size).toBeGreaterThan(100 * 1024); // Greater than 100KB
+    expect(stats.size).toBeGreaterThan(50 * 1024);
+    expect(stats.size).toBeLessThan(300 * 1024); // Chat apps skip heavy pictures
   });
 
   it("layout metadata contains valid OpenGraph and Twitter configurations without em dashes", () => {
@@ -49,7 +51,7 @@ describe("SEO and Social Preview Cards", () => {
     const ogImages = og?.images;
     expect(Array.isArray(ogImages)).toBe(true);
     const firstImg = (ogImages as Array<{ url: string; width: number; height: number; alt?: string }>)[0];
-    expect(firstImg.url).toBe("https://hirefound.com/assets/og-image.png");
+    expect(firstImg.url).toBe("https://hirefound.com/assets/og-home.jpg");
     expect(firstImg.width).toBe(1200);
     expect(firstImg.height).toBe(630);
     expect(firstImg.alt).not.toContain("—");
@@ -80,7 +82,7 @@ describe("SEO and Social Preview Cards", () => {
     const ogImages = og?.images;
     expect(Array.isArray(ogImages)).toBe(true);
     const firstImg = (ogImages as Array<{ url: string; width: number; height: number; alt?: string }>)[0];
-    expect(firstImg.url).toBe("https://hirefound.com/assets/og-jobs.png");
+    expect(firstImg.url).toBe("https://hirefound.com/assets/og-roles.jpg");
     expect(firstImg.width).toBe(1200);
     expect(firstImg.height).toBe(630);
     expect(firstImg.alt).not.toContain("—");

@@ -19,10 +19,10 @@ export const metadata: Metadata = {
     siteName: "HireFound",
     images: [
       {
-        url: "https://hirefound.com/assets/og-jobs.png",
+        url: "https://hirefound.com/assets/og-roles.jpg",
         width: 1200,
         height: 630,
-        alt: "HireFound - Curated Open Roles & Career Matching",
+        alt: "Find your seat: open roles in Jordan and the Gulf, with a yellow armchair and Yasmin Blasi of HireFound",
       },
     ],
     type: "website",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     title: "Find Your Seat - Open Roles | HireFound",
     description:
       "Curated leadership, tech, and hospitality career opportunities across Jordan and the GCC.",
-    images: ["https://hirefound.com/assets/og-jobs.png"],
+    images: ["https://hirefound.com/assets/og-roles.jpg"],
   },
 };
 
