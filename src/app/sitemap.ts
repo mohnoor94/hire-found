@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 1.0,
       images: [
-        `${SITE}/assets/og-hirefound.jpg`,
+        `${SITE}/assets/og-hirefound-yasmin-blasi.jpg`,
         `${SITE}/assets/yasmin/portrait.webp`,
         `${SITE}/assets/room/tedx.webp`,
         `${SITE}/assets/room/panel.webp`,

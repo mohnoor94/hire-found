@@ -17,8 +17,8 @@ import { LLMS_FULL_URL, LLMS_URL } from "@/lib/seo/structured-data";
 const ROOT = path.resolve(__dirname, "../../..");
 
 describe("SEO and Social Preview Cards", () => {
-  it("has valid non-empty og-hirefound.jpg for homepage", () => {
-    const ogImagePath = path.join(ROOT, "public/assets/og-hirefound.jpg");
+  it("has valid non-empty og-hirefound-yasmin-blasi.jpg for homepage", () => {
+    const ogImagePath = path.join(ROOT, "public/assets/og-hirefound-yasmin-blasi.jpg");
     expect(fs.existsSync(ogImagePath)).toBe(true);
     const stats = fs.statSync(ogImagePath);
     expect(stats.size).toBeGreaterThan(50 * 1024);
@@ -59,7 +59,7 @@ describe("SEO and Social Preview Cards", () => {
     const ogImages = og?.images;
     expect(Array.isArray(ogImages)).toBe(true);
     const firstImg = (ogImages as Array<{ url: string; width: number; height: number; alt?: string }>)[0];
-    expect(firstImg.url).toBe("https://hirefound.com/assets/og-hirefound.jpg");
+    expect(firstImg.url).toBe("https://hirefound.com/assets/og-hirefound-yasmin-blasi.jpg");
     expect(firstImg.width).toBe(1200);
     expect(firstImg.height).toBe(630);
     expect(firstImg.alt).not.toContain("—");
