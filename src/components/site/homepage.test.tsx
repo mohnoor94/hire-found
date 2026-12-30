@@ -82,7 +82,7 @@ describe("Homepage", () => {
   it("opens with one title, who she is and one clear action", async () => {
     await show(<Hero />);
     expect(container.querySelector("h1")?.textContent).toBe("Take a seat.");
-    expect(container.textContent).toContain("I’m Yasmin Blasi");
+    expect(container.textContent).toContain("I’m Yasmin Blasi, founder of HireFound");
     await press("#hero-book");
     expect(document.getElementById("booking-modal")?.dataset.state).toBe("open");
   });
@@ -120,6 +120,7 @@ describe("Homepage", () => {
 
     const pair = container.querySelector(".pair")!;
     expect(pair.querySelector("h2")?.textContent).toBe("I find the right person.");
+    expect(pair.textContent).toContain("HireFound, my recruitment agency");
     expect(pair.querySelector("#hiring-room-book")).not.toBeNull();
     expect(pair.querySelector('a[href*="/jobs"]')).toBeNull();
     await press("#hiring-room-book");
@@ -150,16 +151,18 @@ describe("Homepage", () => {
     expect(button()).toBe("Invite me to talk about careers");
     await press(".topics li:nth-child(2) button");
     expect(rows()).toEqual([
-      "Hiring, from both sides",
-      "Leadership and culture",
+      "Both sides of the interview",
+      "Leadership and work culture",
+      "Building a personal brand",
+      "From university to work",
       "How careers really go",
-      "Generations at work",
+      "Gen Z and the future of work",
     ]);
-    expect(button()).toBe("Invite me to talk about generations");
+    expect(button()).toBe("Invite me to talk about Gen Z");
     expect(container.querySelectorAll('.topics [aria-pressed="true"]')).toHaveLength(1);
     await press("#topic-book");
     const calendar = document.querySelector<HTMLIFrameElement>("#booking-cal-container")!;
-    expect(new URL(calendar.src).searchParams.get("notes")).toBe("Talk topic: Generations at work");
+    expect(new URL(calendar.src).searchParams.get("notes")).toBe("Talk topic: Gen Z and the future of work");
   });
 
   it("loads the TEDx player only when it is pressed", async () => {
@@ -228,7 +231,7 @@ describe("Homepage", () => {
 
   it("introduces her in her own voice", async () => {
     await show(<About />);
-    expect(container.querySelector("h2")?.textContent).toBe("I’m not your usual recruiter.");
+    expect(container.querySelector("h2")?.textContent).toBe("Over ten years of working with people.");
     expect(container.querySelector("img")?.alt).toContain("Yasmin Blasi");
   });
 

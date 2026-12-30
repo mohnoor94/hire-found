@@ -903,9 +903,9 @@ html:not(:has(.hf-admin)) .font-accent {
    set at front row size and scaled to its row, so it can move without a reflow. */
 .topics ul {
   --row: calc(100vw - 2 * var(--edge));
-  --step-y: calc(var(--row) * 1.3 / 8.4);
+  --step-y: calc(var(--row) * 1.5 / 8.4);
   position: relative;
-  height: calc(var(--step-y) * 3.195);
+  height: calc(var(--step-y) * 4.525);
   margin-top: 1.75rem;
 }
 .topics li {
@@ -944,43 +944,63 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 /* `--behind` is the sum of the shares of the rows further back. */
 .topics [data-row="1"] {
-  --share: 0.62;
+  --share: 0.55;
   --behind: 0;
   --shade: #c0709a;
 }
 .topics [data-row="2"] {
-  --share: 0.73;
-  --behind: 0.62;
-  --shade: #a5447a;
+  --share: 0.62;
+  --behind: 0.55;
+  --shade: #b45d8c;
 }
 .topics [data-row="3"] {
-  --share: 0.86;
-  --behind: 1.35;
-  --shade: var(--berry);
+  --share: 0.7;
+  --behind: 1.17;
+  --shade: #a5447a;
 }
 .topics [data-row="4"] {
+  --share: 0.79;
+  --behind: 1.87;
+  --shade: #93305f;
+}
+.topics [data-row="5"] {
+  --share: 0.88;
+  --behind: 2.66;
+  --shade: var(--berry);
+}
+.topics [data-row="6"] {
   --share: 0.985;
-  --behind: 2.21;
+  --behind: 3.54;
   --shade: var(--plum);
 }
 @media (min-width: 700px) {
   .topics ul {
-    --step-y: calc(var(--row) * 1.06 / 8.4);
-    height: calc(var(--step-y) * 2.685);
+    --step-y: calc(var(--row) * 1 / 8.4);
+    height: calc(var(--step-y) * 3.715);
   }
   .topics [data-row="1"] {
-    --share: 0.4;
+    --share: 0.34;
+    --behind: 0;
   }
   .topics [data-row="2"] {
-    --share: 0.55;
-    --behind: 0.4;
+    --share: 0.42;
+    --behind: 0.34;
   }
   .topics [data-row="3"] {
-    --share: 0.75;
-    --behind: 0.95;
+    --share: 0.52;
+    --behind: 0.76;
   }
   .topics [data-row="4"] {
-    --behind: 1.7;
+    --share: 0.65;
+    --behind: 1.28;
+  }
+  .topics [data-row="5"] {
+    --share: 0.8;
+    --behind: 1.93;
+  }
+  .topics [data-row="6"] {
+    --share: 0.985;
+    --behind: 2.73;
   }
 }
 /* The one you picked leaves its row and stands up at the front. */
@@ -1184,6 +1204,7 @@ html:not(:has(.hf-admin)) .font-accent {
 }
 .practise-groups li {
   margin-top: 0.55em;
+  text-wrap: balance;
   color: var(--berry);
   font-size: clamp(1.25rem, 1.42vw, 1.5rem);
   font-weight: 600;
@@ -1879,6 +1900,10 @@ html:not(:has(.hf-admin)) .font-accent {
     row-gap: 1rem;
     padding-top: 5.5rem;
   }
+  /* Fewer lines, so they end above the chairs. */
+  .hero-who {
+    max-width: min(28ch, 34vw);
+  }
   .hero-do {
     gap: 0.25rem;
   }
@@ -1889,8 +1914,9 @@ html:not(:has(.hf-admin)) .font-accent {
   .circle h2 {
     font-size: min(5.6vw, 10svh);
   }
+  /* Always clear of the menu, which can come back over the room. */
   .pair .act-hold {
-    padding-top: 9svh;
+    padding-top: max(5.25rem, 9svh);
   }
   .pair h2 {
     font-size: min(7vw, 12.5svh);
