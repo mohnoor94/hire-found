@@ -13,34 +13,121 @@ vi.mock("@/lib/flags", () => ({
 
 import FindingTheSeatPage, { metadata } from "@/app/finding-the-seat/page";
 import sitemap from "@/app/sitemap";
-import { homeJsonLd, makingJsonLd, MAKING_URL, NOOR } from "@/lib/seo/structured-data";
+import {
+  homeJsonLd,
+  LLMS_FULL_URL,
+  LLMS_URL,
+  MAKING_URL,
+  makingBreadcrumbJsonLd,
+  makingJsonLd,
+  NOOR,
+} from "@/lib/seo/structured-data";
 
 const read = (file: string) => fs.readFileSync(path.resolve(__dirname, "../../../public", file), "utf8");
 const exists = (url: string) =>
   fs.existsSync(path.resolve(__dirname, "../../../public", url.replace("https://hirefound.com/", "")));
+const imageUrl = (image: string | { url: string }) => (typeof image === "string" ? image : image.url);
 const node = (type: string) =>
-  homeJsonLd["@graph"].find((item) => item["@type"] === type) as unknown as Record<string, { "@id": string }>;
+  homeJsonLd["@graph"].find((item) => item["@type"] === type) as unknown as Record<string, unknown>;
 
 describe("who the site says made it", () => {
   it("credits Noor with the identity bynoor.io uses", () => {
     expect(makingJsonLd.author).toMatchObject({ "@id": "https://bynoor.io/#person", name: NOOR.name });
     expect(node("WebSite").creator).toMatchObject({ "@id": "https://bynoor.io/#person" });
+    expect(node("WebSite").isRelatedTo).toMatchObject({ "@id": "https://bynoor.io/#website", url: NOOR.url });
     expect(String(metadata.title)).toContain("Mohammad Noor Abu Khlaif");
   });
 
-  it("ties the story to the site, and the site back to it", () => {
-    expect(node("WebSite").subjectOf["@id"]).toBe(makingJsonLd["@id"]);
-    expect(makingJsonLd.isPartOf["@id"]).toBe(node("WebSite")["@id"]);
-    expect(makingJsonLd.mentions[0]["@id"]).toBe(node("Person")["@id"]);
-    expect(node("Organization").founder["@id"]).toBe(node("Person")["@id"]);
+  it("emits a full connected knowledge graph for homepage and making-of story", () => {
+    const types = homeJsonLd["@graph"].map((item) => item["@type"]);
+    for (const required of [
+      "Person",
+      "Organization",
+      "ProfessionalService",
+      "WebSite",
+      "ProfilePage",
+      "ItemList",
+      "FAQPage",
+      "BreadcrumbList",
+    ]) {
+      expect(types, required).toContain(required);
+    }
+
+    const significantLinks = node("ProfilePage").significantLink as string[];
+    expect(significantLinks).toContain(NOOR.url);
+    expect(significantLinks).toContain(MAKING_URL);
+
+    expect(makingJsonLd.mentions.some((m) => m["@id"] === "https://bynoor.io/#website")).toBe(true);
+    expect(makingJsonLd.mentions.some((m) => m["@id"] === "https://areej.io/noise-to-signal#article")).toBe(true);
+    expect(makingBreadcrumbJsonLd["@type"]).toBe("BreadcrumbList");
+    expect(makingBreadcrumbJsonLd.itemListElement.map((item) => item.item)).toEqual([
+      "https://hirefound.com/",
+      MAKING_URL,
+    ]);
   });
 
-  it("uses one address everywhere", () => {
+  it("ties the story to the site, and the site back to it", () => {
+    const webSite = node("WebSite") as Record<string, { "@id": string }>;
+    const org = node("Organization") as Record<string, { "@id": string }>;
+    const person = node("Person") as Record<string, string>;
+    expect(webSite.subjectOf["@id"]).toBe(makingJsonLd["@id"]);
+    expect(makingJsonLd.isPartOf["@id"]).toBe(webSite["@id"]);
+    expect(makingJsonLd.mentions[0]["@id"]).toBe(person["@id"]);
+    expect(org.founder["@id"]).toBe(person["@id"]);
+  });
+
+  it("uses one address everywhere and connects llms.txt and llms-full.txt", () => {
     expect(metadata.alternates?.canonical).toBe(MAKING_URL);
     expect(metadata.openGraph?.url).toBe(MAKING_URL);
     expect(sitemap().map((page) => page.url)).toEqual(["https://hirefound.com/", MAKING_URL]);
-    expect(read("llms.txt")).toContain(MAKING_URL);
-    expect(read("robots.txt")).toContain("Sitemap: https://hirefound.com/sitemap.xml");
+
+    const llms = read("llms.txt");
+    const llmsFull = read("llms-full.txt");
+    expect(llms).toContain(MAKING_URL);
+    expect(llms).toContain(LLMS_FULL_URL);
+    expect(llmsFull).toContain(LLMS_URL);
+    for (const content of [llms, llmsFull]) {
+      expect(content).toContain(NOOR.url);
+      expect(content).toContain(NOOR.llmsTxt);
+      expect(content).toContain(NOOR.llmsFullTxt);
+      expect(content).not.toContain("moh.noor94");
+      expect(content).not.toContain("/jobs/");
+      expect(content).not.toContain("/yasmin/");
+    }
+  });
+
+  it("explicitly welcomes AI crawlers in robots.txt and keeps hidden routes private", () => {
+    const robots = read("robots.txt");
+    for (const bot of [
+      "GPTBot",
+      "OAI-SearchBot",
+      "ChatGPT-User",
+      "Google-Extended",
+      "ClaudeBot",
+      "Claude-SearchBot",
+      "PerplexityBot",
+      "Perplexity-User",
+      "Applebot-Extended",
+      "DuckAssistBot",
+      "MistralAI-User",
+    ]) {
+      expect(robots, bot).toContain(`User-agent: ${bot}`);
+    }
+    expect(robots).toContain("Sitemap: https://hirefound.com/sitemap.xml");
+    expect(robots).not.toContain("/jobs/");
+    expect(robots).not.toContain("/yasmin/");
+  });
+
+  it("ships a valid web manifest with existing icon", () => {
+    const manifest = JSON.parse(read("site.webmanifest")) as {
+      name: string;
+      icons: Array<{ src: string }>;
+    };
+    expect(manifest.name).toContain("HireFound");
+    expect(manifest.icons.length).toBeGreaterThan(0);
+    for (const icon of manifest.icons) {
+      expect(exists(`https://hirefound.com${icon.src}`), icon.src).toBe(true);
+    }
   });
 
   it("lists open roles in the sitemap only while they are public", () => {
@@ -50,11 +137,41 @@ describe("who the site says made it", () => {
   });
 
   it("points only at pictures that exist", () => {
-    for (const url of [...makingJsonLd.image, String(node("Person").image)]) expect(exists(url), url).toBe(true);
+    const personImage = imageUrl(node("Person").image as string | { url: string });
+    const orgImage = imageUrl(node("Organization").image as string | { url: string });
+    const orgLogo = imageUrl(node("Organization").logo as string | { url: string });
+    const serviceImage = imageUrl(node("ProfessionalService").image as string | { url: string });
+    const pageImage = imageUrl(node("ProfilePage").primaryImageOfPage as string | { url: string });
+    const sitemapImages = sitemap().flatMap((entry) => entry.images ?? []);
+    const allImages = [
+      ...makingJsonLd.image,
+      personImage,
+      orgImage,
+      orgLogo,
+      serviceImage,
+      pageImage,
+      ...sitemapImages,
+    ];
+    for (const url of allImages) expect(exists(url), url).toBe(true);
+  });
+
+  it("uses ISO 8601 datetimes with timezone for ProfilePage and Article structured data", () => {
+    const isoWithTz = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z|[+-]\d{2}:\d{2})$/;
+    const profilePage = node("ProfilePage");
+    expect(String(profilePage.dateCreated)).toMatch(isoWithTz);
+    expect(String(profilePage.dateModified)).toMatch(isoWithTz);
+    expect(makingJsonLd.datePublished).toMatch(isoWithTz);
+    expect(makingJsonLd.dateModified).toMatch(isoWithTz);
   });
 
   it("has no em dashes", () => {
-    for (const text of [JSON.stringify([homeJsonLd, makingJsonLd, metadata]), read("llms.txt")]) {
+    for (const text of [
+      JSON.stringify([homeJsonLd, makingJsonLd, makingBreadcrumbJsonLd, metadata]),
+      read("llms.txt"),
+      read("llms-full.txt"),
+      read("robots.txt"),
+      read("site.webmanifest"),
+    ]) {
       expect(text).not.toContain("—");
     }
   });

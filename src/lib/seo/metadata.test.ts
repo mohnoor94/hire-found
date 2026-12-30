@@ -9,7 +9,10 @@ vi.mock("next/font/google", () => ({
 }));
 
 import { metadata as layoutMetadata } from "@/app/layout";
+import { metadata as homeMetadata } from "@/app/page";
+import { metadata as makingMetadata } from "@/app/finding-the-seat/page";
 import { metadata as jobsMetadata } from "@/app/jobs/page.roles";
+import { LLMS_FULL_URL, LLMS_URL } from "@/lib/seo/structured-data";
 
 const ROOT = path.resolve(__dirname, "../../..");
 
@@ -97,6 +100,19 @@ describe("SEO and Social Preview Cards", () => {
     expect(tw?.card).toBe("summary_large_image");
     expect(String(tw?.title)).not.toContain("—");
     expect(String(tw?.description)).not.toContain("—");
+  });
+
+  it("exposes llms.txt and llms-full.txt markdown alternates on every public page metadata", () => {
+    for (const metadata of [layoutMetadata, homeMetadata, makingMetadata, jobsMetadata]) {
+      const markdown = metadata.alternates?.types?.["text/markdown"] as
+        | Array<{ url: string; title?: string }>
+        | undefined;
+      expect(Array.isArray(markdown)).toBe(true);
+      const urls = (markdown ?? []).map((entry) => entry.url);
+      expect(urls).toContain(LLMS_URL);
+      expect(urls).toContain(LLMS_FULL_URL);
+      expect(JSON.stringify(metadata)).not.toContain("—");
+    }
   });
 });
 

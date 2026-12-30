@@ -9,10 +9,10 @@ import { YourSeat } from "@/components/site/home/your-seat";
 import { Room } from "@/components/site/room/room";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteNav } from "@/components/site/site-nav";
-import { homeJsonLd, SITE } from "@/lib/seo/structured-data";
+import { homeJsonLd, pageAlternates, SITE } from "@/lib/seo/structured-data";
 
 export const metadata: Metadata = {
-  alternates: { canonical: `${SITE}/` },
+  alternates: pageAlternates(`${SITE}/`),
 };
 
 export default function HomePage() {
