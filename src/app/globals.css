@@ -119,38 +119,6 @@
     --sidebar-ring: oklch(0.708 0 0);
 }
 
-@utility nav-glass {
-  /* Opaque surface so the bar stays solid over the hero. */
-  background-color: color-mix(in srgb, var(--hf-warm) 97%, transparent);
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border);
-}
-
-@keyframes nav-mobile-card-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.nav-mobile-card {
-  opacity: 0;
-  animation: nav-mobile-card-in 0.5s cubic-bezier(0.23, 1, 0.32, 1) forwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-mobile-card {
-    opacity: 1;
-    animation: none;
-    transform: none;
-  }
-}
-
 @utility card-surface {
   background-color: var(--card);
   border-radius: 16px;
@@ -222,62 +190,6 @@
   }
 }
 
-/* Homepage: typography fold + atelier deck, then services panel. */
-@keyframes hf-fold-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
-}
-
-.hf-fold {
-  animation: hf-fold-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both;
-}
-
-@keyframes hf-atelier-in {
-  from {
-    opacity: 0;
-    transform: translateY(16px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hf-atelier-deck {
-  animation: hf-atelier-in 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
-}
-
-@keyframes hf-panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hf-panel[data-state="active"] {
-  animation: hf-panel-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hf-fold,
-  .hf-atelier-deck,
-  .hf-panel[data-state="active"] {
-    animation: none;
-  }
-}
-
 /* View Transitions tune for booking CTA → dialog */
 @media (prefers-reduced-motion: no-preference) {
   ::view-transition-group(booking-cta) {
@@ -287,42 +199,6 @@
   /* The button's label goes at once, so it is never seen stretched. */
   ::view-transition-old(booking-cta) {
     animation-duration: 0.09s;
-  }
-}
-
-/* How It Works: scroll-driven journey line and step reveals */
-@keyframes hiw-line-fill {
-  from {
-    height: 0%;
-  }
-  to {
-    height: 100%;
-  }
-}
-
-@keyframes hiw-step-reveal {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-    filter: blur(2px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
-}
-
-@keyframes hiw-dot-activate {
-  from {
-    transform: scale(0.85);
-    background-color: color-mix(in srgb, var(--primary) 0%, var(--background));
-    box-shadow: 0 0 0 0 rgba(122, 30, 74, 0);
-  }
-  to {
-    transform: scale(1);
-    background-color: var(--primary);
-    box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 10%, transparent);
   }
 }
 
@@ -338,36 +214,6 @@
 .reveal-on-scroll.is-visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-.hiw-list {}
-.hiw-step {}
-.hiw-dot {}
-
-@utility section-divider {
-  position: relative;
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent 0%, color-mix(in srgb, var(--secondary) 35%, transparent) 50%, transparent 100%);
-}
-
-@utility card-interactive-sheen {
-  transition: transform 240ms cubic-bezier(0.23, 1, 0.32, 1),
-              box-shadow 240ms ease-out,
-              border-color 240ms ease-out,
-              background-color 240ms ease-out;
-
-  @media (hover: hover) and (pointer: fine) {
-    &:hover {
-      transform: translateY(-2px);
-      border-color: color-mix(in srgb, var(--primary) 30%, var(--secondary));
-      box-shadow: 0 16px 36px rgba(122, 30, 74, 0.1);
-    }
-  }
-
-  &:active {
-    transform: scale(0.99);
-  }
 }
 
 /* Route and state view transitions */
@@ -392,24 +238,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .reveal-on-scroll,
-  .hiw-step,
-  .hiw-dot,
-  .hiw-list::after,
   .page-transition-enter,
   .job-view-transition {
     animation: none !important;
     transition: none !important;
   }
   .reveal-on-scroll,
-  .hiw-step,
   .page-transition-enter,
   .job-view-transition {
     opacity: 1 !important;
     transform: none !important;
     filter: none !important;
-  }
-  .card-interactive-sheen {
-    transform: none !important;
   }
 }
 
@@ -506,37 +345,6 @@
   pointer-events: none;
 }
 
-/* Vacancies empty state: gentle waiting-room motion */
-@keyframes vacancies-empty-bob {
-  0%,
-  100% {
-    transform: translate(98px, 28px) translateY(0);
-  }
-  50% {
-    transform: translate(98px, 28px) translateY(-3px);
-  }
-}
-
-@keyframes vacancies-empty-sway {
-  0%,
-  100% {
-    transform: rotate(-2deg);
-  }
-  50% {
-    transform: rotate(2deg);
-  }
-}
-
-.vacancies-empty-butterfly {
-  transform-origin: 8px 14px;
-  animation: vacancies-empty-bob 3.2s ease-in-out infinite;
-}
-
-.vacancies-empty-nameplate {
-  transform-origin: 80px 40px;
-  animation: vacancies-empty-sway 4s ease-in-out infinite;
-}
-
 /* HireFound Editorial Illustration System: Motion choreography */
 @keyframes hf-ill-bob {
   0%,
@@ -548,130 +356,121 @@
   }
 }
 
-@keyframes hf-ill-sway {
-  0%,
-  100% {
-    transform: rotate(-2deg);
-  }
-  50% {
-    transform: rotate(2deg);
-  }
-}
-
-@keyframes hf-ill-steam {
-  0% {
-    opacity: 0.25;
-    transform: translateY(0) scaleX(1);
-  }
-  50% {
-    opacity: 0.65;
-    transform: translateY(-3px) scaleX(1.1);
-  }
-  100% {
-    opacity: 0.25;
-    transform: translateY(0) scaleX(1);
-  }
-}
-
-@keyframes hf-ill-pulse-glow {
-  0%,
-  100% {
-    opacity: 0.3;
-    transform: scale(0.98);
-  }
-  50% {
-    opacity: 0.6;
-    transform: scale(1.02);
-  }
-}
-
-@keyframes hf-butterfly-hover-flutter {
-  0%,
-  100% {
-    transform: scaleX(1);
-  }
-  25% {
-    transform: scaleX(0.7) rotate(-3deg);
-  }
-  50% {
-    transform: scaleX(0.9) rotate(2deg);
-  }
-  75% {
-    transform: scaleX(0.65) rotate(-2deg);
-  }
-}
-
 .hf-ill-bob {
   animation: hf-ill-bob 3.2s ease-in-out infinite;
 }
 
-.hf-ill-sway {
-  animation: hf-ill-sway 4s ease-in-out infinite;
-}
-
-.hf-ill-steam {
-  animation: hf-ill-steam 2.8s ease-in-out infinite;
-}
-
-.hf-ill-pulse-glow {
-  animation: hf-ill-pulse-glow 3.5s ease-in-out infinite;
-}
-
-.group:hover .hf-butterfly-flutter,
-.hf-butterfly-flutter:hover {
-  animation: hf-butterfly-hover-flutter 0.4s cubic-bezier(0.16, 1, 0.3, 1) 1;
-}
-
-@keyframes hf-butterfly-drift {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-1.5deg);
-  }
-  50% {
-    transform: translateY(-3px) rotate(1.5deg);
-  }
-}
-
-.hf-butterfly-drift {
-  animation: hf-butterfly-drift 3.5s ease-in-out infinite;
-}
-
-/* Heartbeat pulse for footer credit love icon (subtle 2.4s pulse) */
-@keyframes hf-heart-beat {
-  0%,
-  100% {
-    transform: scale(1);
-  }
-  14% {
-    transform: scale(1.18);
-  }
-  28% {
-    transform: scale(1);
-  }
-  42% {
-    transform: scale(1.12);
-  }
-  70% {
-    transform: scale(1);
-  }
-}
-
-.hf-heart-beat {
-  display: inline-block;
-  transform-origin: center;
-  animation: hf-heart-beat 2.4s ease-in-out infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .vacancies-empty-butterfly,
-  .vacancies-empty-nameplate,
-  .hf-ill-bob,
-  .hf-ill-sway,
-  .hf-ill-steam,
-  .hf-ill-pulse-glow,
-  .hf-butterfly-flutter,
-  .hf-butterfly-drift,
-  .hf-heart-beat {
+  .hf-ill-bob {
     animation: none !important;
   }
+}
+
+/* === Skip to Content === */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 16px;
+  z-index: 100;
+  padding: 12px 24px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 600;
+  border-radius: 8px;
+  text-decoration: none;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: 16px;
+}
+
+/* === Focus Indicators === */
+a:focus-visible,
+button:focus-visible,
+[tabindex="0"]:focus-visible:not(.ProseMirror):not(.tiptap-editor):not([contenteditable="true"]) {
+  outline: 2px solid var(--primary, #7a1e4a);
+  outline-offset: 2px;
+}
+
+/* Tiptap: frame border is the only focus chrome (see .tiptap-frame). */
+.ProseMirror:focus,
+.ProseMirror:focus-visible,
+.tiptap-editor:focus,
+.tiptap-editor:focus-visible,
+[contenteditable="true"].ProseMirror:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+}
+
+/* === Accessibility === */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* === Arabic Font === */
+[lang="ar"], [dir="rtl"] {
+  font-family: var(--font-noto-arabic), 'Noto Sans Arabic', 'Inter', system-ui, sans-serif;
+}
+
+/* === Rich Text Content (Job Descriptions) === */
+.job-description {
+  max-width: 65ch;
+  line-height: 1.7;
+  color: var(--foreground);
+}
+.job-description p {
+  margin-bottom: 0.85rem;
+}
+.job-description a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.job-description a:hover {
+  color: var(--hf-primary-dark);
+}
+.job-description h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--foreground);
+}
+.job-description h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-top: 1.25rem;
+  margin-bottom: 0.4rem;
+  color: var(--foreground);
+}
+.job-description ul {
+  list-style-type: disc;
+  padding-inline-start: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.job-description ol {
+  list-style-type: decimal;
+  padding-inline-start: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+.job-description li {
+  margin-bottom: 0.25rem;
+}
+.job-description li > p {
+  margin: 0;
+  display: inline;
+}
+
+/* === Cal.com Embed Responsive === */
+#booking-cal-container iframe {
+  width: 100% !important;
+  max-width: 100% !important;
+  border: none;
 }

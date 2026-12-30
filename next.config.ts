@@ -3,7 +3,7 @@ import type { NextConfig } from "next";
 /**
  * Static export for GitHub Pages at hirefound.com (custom domain, root basePath "").
  * Override with NEXT_PUBLIC_BASE_PATH="/hire-found" when deploying to project Pages.
- * No Next.js server, API routes, or middleware - see docs/platform-plan.md.
+ * No Next.js server, API routes, or middleware.
  */
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 

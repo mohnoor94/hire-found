@@ -1,6 +1,6 @@
 /**
  * Shared job domain types and constants.
- * Field names match the Firestore `jobs` data contract in docs/platform-plan.md.
+ * Field names match the Firestore `jobs` collection contract.
  */
 
 export type EmploymentType =

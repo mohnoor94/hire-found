@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import { withBasePath } from "@/lib/base-path";
 import { CalDialogProvider } from "@/components/site/cal-dialog";
 import "./globals.css";
-import "./hirefound.css";
 import "./site.css";
 
 export const viewport: Viewport = {
