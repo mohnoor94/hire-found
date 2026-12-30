@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -96,5 +97,26 @@ describe("SEO and Social Preview Cards", () => {
     expect(tw?.card).toBe("summary_large_image");
     expect(String(tw?.title)).not.toContain("—");
     expect(String(tw?.description)).not.toContain("—");
+  });
+});
+
+describe("Google Search Console verification", () => {
+  const verificationFile = "public/google2477dce98172acca.html";
+  const expectedContent =
+    "google-site-verification: google2477dce98172acca.html";
+  const expectedSha256 =
+    "2510f1de4dee7957b917fae82126235b64802642b7172df8710332bde6a87434";
+
+  it("keeps the verification file intact as a regular file with exact content and checksum", () => {
+    const filePath = path.join(ROOT, verificationFile);
+    expect(fs.existsSync(filePath)).toBe(true);
+    expect(fs.lstatSync(filePath).isFile()).toBe(true);
+
+    const rawBuffer = fs.readFileSync(filePath);
+    expect(rawBuffer.byteLength).toBe(53);
+    expect(rawBuffer.toString("utf8")).toBe(expectedContent);
+
+    const sha256 = crypto.createHash("sha256").update(rawBuffer).digest("hex");
+    expect(sha256).toBe(expectedSha256);
   });
 });

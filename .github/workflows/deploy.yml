@@ -17,6 +17,7 @@ on:
       - "scripts/generate-*.mjs"
       - "scripts/og/**"
       - ".github/workflows/ci.yml"
+      - ".github/workflows/protect-search-console.yml"
       - "src/**/*.test.ts"
       - "src/**/*.test.tsx"
   workflow_dispatch:
@@ -77,6 +78,9 @@ jobs:
           test -f out/robots.txt
           test -f out/sitemap.xml
           test -f out/llms.txt
+          test ! -L out/google2477dce98172acca.html
+          test -f out/google2477dce98172acca.html
+          printf '%s  %s\n' "2510f1de4dee7957b917fae82126235b64802642b7172df8710332bde6a87434" "out/google2477dce98172acca.html" | sha256sum -c -
           missing out/jobs
           missing out/yasmin
           absent "/jobs/" out/index.html out/404.html

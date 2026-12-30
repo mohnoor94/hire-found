@@ -1,0 +1,27 @@
+name: Protect Google Search Console verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-search-console-file:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Google Search Console verification file is intact
+        run: |
+          FILE="public/google2477dce98172acca.html"
+          EXPECTED_SHA="2510f1de4dee7957b917fae82126235b64802642b7172df8710332bde6a87434"
+          if [ -L "$FILE" ] || [ ! -f "$FILE" ]; then
+            echo "::error file=${FILE}::Google Search Console verification file is missing or not a regular file. Do not delete or rename it."
+            exit 1
+          fi
+          if ! printf '%s  %s\n' "$EXPECTED_SHA" "$FILE" | sha256sum -c -; then
+            echo "::error file=${FILE}::Google Search Console verification file was modified. Keep its exact 53-byte content (no trailing newline)."
+            exit 1
+          fi

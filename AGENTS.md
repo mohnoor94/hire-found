@@ -13,6 +13,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ### Typography & Copywriting
 - **NO EM DASHES**: Never use em dashes (`—` or `&mdash;`) in any copy, UI text, documentation, or code comments. Use standard hyphens (`-`), commas, colons, or clean sentence breaks instead.
 
+### Protected Files
+- **Google Search Console verification**: Never delete, rename, reformat, or modify `public/google2477dce98172acca.html`. It verifies ownership of `hirefound.com` in Google Search Console and must remain its exact 53-byte content with no trailing newline.
+
 <!-- BEGIN:nextjs-agent-upgrade -->
 
 ## Next.js upgrade reminders
