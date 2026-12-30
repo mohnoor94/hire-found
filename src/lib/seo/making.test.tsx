@@ -96,6 +96,15 @@ describe("/finding-the-seat/", () => {
     expect(lit()[0].textContent).toContain("December 27, 2026, 12:24 am");
   });
 
+  it("shows Noor's chair as a picture until the 3D one is ready", () => {
+    const chair = container.querySelector(".making-noon")!;
+    expect(chair.hasAttribute("data-ready")).toBe(false);
+    expect(chair.querySelector("img")!.alt).toContain("Arabic letter noon");
+    expect(exists(`https://hirefound.com${chair.querySelector("img")!.getAttribute("src")}`)).toBe(true);
+    expect(chair.querySelector("input")!.getAttribute("aria-label")).toBe("Turn the chair");
+    expect(container.querySelector(".making-maker h2")!.textContent).toBe(`Made by ${NOOR.name}`);
+  });
+
   it("links to Noor and back to the site, with one h1", () => {
     for (const href of [NOOR.url, NOOR.linkedIn, "https://areej.io/noise-to-signal"]) {
       expect(container.querySelector(`.making-maker a[href="${href}"]`), href).not.toBeNull();
