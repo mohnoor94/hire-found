@@ -82,7 +82,12 @@ describe("Homepage", () => {
   it("opens with one title, who she is and one clear action", async () => {
     await show(<Hero />);
     expect(container.querySelector("h1")?.textContent).toBe("Take a seat.");
-    expect(container.textContent).toContain("I’m Yasmin Blasi, founder of HireFound");
+    expect(container.textContent).toContain(
+      "I’m Yasmin Blasi, Founder of HireFound, TEDx speaker and professional trainer.",
+    );
+    expect(container.textContent).toContain(
+      "I help businesses hire smarter, teams grow stronger, and people navigate their careers with confidence.",
+    );
     await press("#hero-book");
     expect(document.getElementById("booking-modal")?.dataset.state).toBe("open");
   });

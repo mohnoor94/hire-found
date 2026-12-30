@@ -13,10 +13,18 @@ export function Hero() {
         <h1>
           <span>Take a</span> <span>seat.</span>
         </h1>
-        <p className="hero-who">
-          I’m Yasmin Blasi, founder of HireFound and TEDx speaker. I train
-          teams and find the right person for the job.
-        </p>
+        <div className="hero-who">
+          <p className="hero-who-lead">
+            I’m Yasmin Blasi, Founder of HireFound,{" "}
+            <span className="hero-keep">TEDx speaker</span> and{" "}
+            <span className="hero-keep">professional trainer</span>.
+          </p>
+          <p className="hero-who-sub">
+            I help businesses <em>hire smarter</em>, teams{" "}
+            <em>grow stronger</em>, and people{" "}
+            <em>navigate their careers</em> with confidence.
+          </p>
+        </div>
         <div className="hero-do">
           <BookButton id="hero-book">Book a call</BookButton>
           <a href="#talk" className="link">
