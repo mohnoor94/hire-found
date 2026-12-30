@@ -2,7 +2,7 @@
 
 import { Fragment, useState } from "react";
 import Link from "next/link";
-import { LINKEDIN } from "@/components/site/links";
+import { INSTAGRAM, LINKEDIN } from "@/components/site/links";
 import { Seats } from "@/components/site/seats";
 import { TakenSeats } from "@/components/jobs/taken-seats";
 import { withBasePath } from "@/lib/base-path";
@@ -59,14 +59,24 @@ export function JobsEmptyState({
               Clear filters
             </button>
           ) : (
-            <a
-              className="link"
-              href={LINKEDIN}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Follow me on LinkedIn
-            </a>
+            <>
+              <a
+                className="link"
+                href={LINKEDIN}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Follow me on LinkedIn
+              </a>
+              <a
+                className="link"
+                href={INSTAGRAM}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Instagram
+              </a>
+            </>
           )}
         </div>
       </div>

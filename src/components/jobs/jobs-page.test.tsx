@@ -249,6 +249,7 @@ describe("Phase 4 Jobs page", () => {
 
     expect(container.textContent).toContain("Every seat is taken.");
     expect(container.textContent).toContain("Follow me on LinkedIn");
+    expect(container.querySelector('a[href="https://www.instagram.com/hirefound"]')).not.toBeNull();
     expect(container.textContent).not.toContain("Send a quick note on WhatsApp");
     const takenChairs = Array.from(
       container.querySelectorAll<HTMLButtonElement>(".taken-chair"),

@@ -196,7 +196,11 @@ describe("Homepage", () => {
       expect(link?.getAttribute("href")).toMatch(/^https:\/\/www\.youtube\.com\//);
       expect(link?.getAttribute("rel")).toContain("noopener");
     }
-    expect(container.querySelector(".watch-more a")?.getAttribute("href")).toContain("linkedin.com/in/yasminblasi");
+    const follow = [...container.querySelectorAll(".watch-more a")].map((a) => a.getAttribute("href"));
+    expect(follow).toEqual([
+      "https://www.linkedin.com/in/yasminblasi",
+      "https://www.instagram.com/hirefound",
+    ]);
     // Nothing here has a date on it, so nothing goes stale.
     expect(container.querySelector(".watch")?.textContent).not.toMatch(/december|\bnext,? live/i);
   });

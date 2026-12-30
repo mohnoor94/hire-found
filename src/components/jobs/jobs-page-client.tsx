@@ -11,7 +11,7 @@ import {
 import { useFocusRevalidate } from "@/hooks/use-focus-revalidate";
 import { withBasePath } from "@/lib/base-path";
 import { formatCategoryLabel, formatEmploymentType } from "@/lib/yasmin/labels";
-import { LINKEDIN, whatsApp } from "@/components/site/links";
+import { INSTAGRAM, LINKEDIN, whatsApp } from "@/components/site/links";
 import { JobCard } from "@/components/jobs/job-card";
 import { JobDetail } from "@/components/jobs/job-detail";
 import { SeatMap, type LocationSeat } from "@/components/jobs/seat-map";
@@ -514,6 +514,14 @@ export function JobsPageClient() {
                   rel="noopener noreferrer"
                 >
                   Follow on LinkedIn
+                </a>
+                <a
+                  className="link"
+                  href={INSTAGRAM}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Instagram
                 </a>
               </div>
             </div>
