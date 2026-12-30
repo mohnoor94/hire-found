@@ -51,6 +51,7 @@ const notoSansArabic = Noto_Sans_Arabic({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://hirefound.com"),
   title: "Yasmin Blasi - Speaker, Trainer and Founder of HireFound",
   description:
     "Yasmin Blasi speaks on stages, trains teams and finds the right person for the job. TEDx speaker, workshop trainer and founder of HireFound, recruiting in Jordan and the Gulf.",
@@ -61,11 +62,11 @@ export const metadata: Metadata = {
     title: "Yasmin Blasi - Speaker, Trainer and Founder of HireFound",
     description:
       "TEDx speaker, workshop trainer and founder of HireFound. Take a seat.",
-    url: "https://mohnoor94.github.io/hire-found/",
+    url: "https://hirefound.com/",
     siteName: "HireFound",
     images: [
       {
-        url: "https://mohnoor94.github.io/hire-found/assets/og-image.png",
+        url: "https://hirefound.com/assets/og-image.png",
         width: 1200,
         height: 630,
         alt: "Take a seat. Yasmin Blasi, speaker, trainer and founder of HireFound",
@@ -78,7 +79,7 @@ export const metadata: Metadata = {
     title: "Yasmin Blasi - Speaker, Trainer and Founder of HireFound",
     description:
       "TEDx speaker, workshop trainer and founder of HireFound. Take a seat.",
-    images: ["https://mohnoor94.github.io/hire-found/assets/og-image.png"],
+    images: ["https://hirefound.com/assets/og-image.png"],
   },
 };
 

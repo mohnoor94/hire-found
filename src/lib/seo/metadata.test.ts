@@ -44,12 +44,12 @@ describe("SEO and Social Preview Cards", () => {
     expect(og).toBeDefined();
     expect(String(og?.title)).not.toContain("—");
     expect(String(og?.description)).not.toContain("—");
-    expect(og?.url).toBe("https://mohnoor94.github.io/hire-found/");
+    expect(og?.url).toBe("https://hirefound.com/");
 
     const ogImages = og?.images;
     expect(Array.isArray(ogImages)).toBe(true);
     const firstImg = (ogImages as Array<{ url: string; width: number; height: number; alt?: string }>)[0];
-    expect(firstImg.url).toContain("og-image.png");
+    expect(firstImg.url).toBe("https://hirefound.com/assets/og-image.png");
     expect(firstImg.width).toBe(1200);
     expect(firstImg.height).toBe(630);
     expect(firstImg.alt).not.toContain("—");
@@ -75,12 +75,12 @@ describe("SEO and Social Preview Cards", () => {
     expect(og).toBeDefined();
     expect(String(og?.title)).not.toContain("—");
     expect(String(og?.description)).not.toContain("—");
-    expect(og?.url).toBe("https://mohnoor94.github.io/hire-found/jobs/");
+    expect(og?.url).toBe("https://hirefound.com/jobs/");
 
     const ogImages = og?.images;
     expect(Array.isArray(ogImages)).toBe(true);
     const firstImg = (ogImages as Array<{ url: string; width: number; height: number; alt?: string }>)[0];
-    expect(firstImg.url).toContain("og-jobs.png");
+    expect(firstImg.url).toBe("https://hirefound.com/assets/og-jobs.png");
     expect(firstImg.width).toBe(1200);
     expect(firstImg.height).toBe(630);
     expect(firstImg.alt).not.toContain("—");

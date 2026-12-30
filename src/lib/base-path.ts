@@ -1,8 +1,9 @@
 /**
- * GitHub project Pages host at /hire-found until hirefound.com DNS is cut over.
- * When attaching the custom domain, set NEXT_PUBLIC_BASE_PATH="" and next.config basePath "".
+ * Root base path ("") for the custom domain hirefound.com.
+ * GitHub Actions sets NEXT_PUBLIC_BASE_PATH from actions/configure-pages
+ * ("" when custom domain is attached, "/hire-found" for project Pages).
  */
-export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "/hire-found";
+export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 /** Prefix a root-absolute path for public assets and raw <a href>. Next Link/router already apply basePath. */
 export function withBasePath(path: string): string {
