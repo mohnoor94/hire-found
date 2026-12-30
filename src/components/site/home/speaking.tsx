@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { LINKEDIN, MALAF, onYouTube, VIDEOS } from "@/components/site/links";
+import { INSTAGRAM, LINKEDIN, MALAF, onYouTube, VIDEOS } from "@/components/site/links";
 import { hushRoom } from "@/components/site/room/room";
 import { Words } from "@/components/site/words";
 import { useScrollReveal } from "@/hooks/use-scroll-reveal";
@@ -93,9 +93,13 @@ export function Speaking() {
             ))}
           </ul>
           <p className="watch-more lead reveal-on-scroll">
-            For what’s next,{" "}
+            For what’s next, follow me on{" "}
             <a className="link" href={LINKEDIN} target="_blank" rel="noopener noreferrer">
-              follow me on LinkedIn
+              LinkedIn
+            </a>{" "}
+            and{" "}
+            <a className="link" href={INSTAGRAM} target="_blank" rel="noopener noreferrer">
+              Instagram
             </a>
           </p>
         </div>
