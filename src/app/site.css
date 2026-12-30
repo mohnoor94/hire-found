@@ -3282,6 +3282,12 @@ html:not(:has(.hf-admin)) .font-accent {
 .footer-dot {
   opacity: 0.45;
 }
+/* On a phone each part has its own line, so there is nothing to divide. */
+@media (max-width: 639px) {
+  .footer-dot {
+    display: none;
+  }
+}
 .footer-credit {
   display: inline-flex;
   flex-wrap: wrap;
@@ -3383,6 +3389,15 @@ html:not(:has(.hf-admin)) .font-accent {
   outline: 3px solid var(--plum);
   outline-offset: 3px;
   border-radius: 999px;
+}
+.footer-making {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  color: var(--plum);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
 }
 /* The chair stands on the bottom edge of the page. */
 .chair {

@@ -63,6 +63,15 @@ Words are set out like the chairs.
 
 First person, short and warm. No em dashes. Never add an event, number or quote she has not given us.
 
+## How the site was made
+
+`/finding-the-seat/` tells the story of the site and credits its maker, Mohammad Noor Abu Khlaif. Noor means light, so a lamp moves along a row of chairs and each lit chair shows a real past version. It is written in his voice, not Yasmin's. Every date comes from the git history. `npm run generate:making` makes its chairs and share card.
+
+## Search and AI tools
+
+- Who Yasmin is, what HireFound is and who made the site: `src/lib/seo/structured-data.ts`. Noor's `@id` is the one bynoor.io and areej.io use, so keep it.
+- `public/llms.txt` says the same in plain text. Change both when a fact changes, and update the dates in `structured-data.ts`, which the sitemap uses.
+
 ## Social cards
 
 They are photographs of the site. Start it, then run `npm run generate:og <url>`.

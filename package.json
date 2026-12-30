@@ -12,6 +12,7 @@
     "test:watch": "vitest",
     "generate:chair": "node scripts/generate-chair.mjs",
     "generate:og": "node scripts/generate-og.mjs",
+    "generate:making": "node scripts/generate-making.mjs",
     "firebase:deploy-rules": "firebase deploy --only firestore:rules"
   },
   "dependencies": {

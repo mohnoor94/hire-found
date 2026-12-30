@@ -11,6 +11,7 @@ export const metadata: Metadata = {
   title: "Find Your Seat - Open Roles | HireFound",
   description:
     "Curated leadership, tech, and hospitality career opportunities across Jordan and the GCC with HireFound.",
+  alternates: { canonical: "https://hirefound.com/jobs/" },
   openGraph: {
     title: "Find Your Seat - Open Roles | HireFound",
     description:
