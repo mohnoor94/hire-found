@@ -37,7 +37,7 @@ export const homeJsonLd = {
       "@id": YASMIN_ID,
       name: "Yasmin Blasi",
       url: `${SITE}/`,
-      image: `${SITE}/assets/yasmin/portrait.jpg`,
+      image: `${SITE}/assets/yasmin/portrait.webp`,
       jobTitle: "Speaker, trainer and founder of HireFound",
       description:
         "Yasmin Blasi is a TEDx speaker, workshop trainer and recruiter in Jordan, and the founder of the recruitment agency HireFound.",

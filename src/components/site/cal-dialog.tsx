@@ -139,8 +139,12 @@ export function CalDialog({
         >
           <div className="flex h-16 shrink-0 items-center gap-3 border-b border-primary/10 pr-[max(0.5rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
             <img
-              src={withBasePath("/assets/yasmin-blasi.png")}
+              src={withBasePath("/assets/yasmin/avatar.webp")}
               alt=""
+              width={40}
+              height={40}
+              loading="lazy"
+              decoding="async"
               className="size-10 rounded-full object-cover"
             />
             <div className="min-w-0 flex-1">

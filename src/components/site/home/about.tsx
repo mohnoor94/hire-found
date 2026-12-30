@@ -79,7 +79,7 @@ export function About() {
                 alt={item.alt}
                 width={item.width}
                 height={item.height}
-                loading={i === 0 ? "eager" : "lazy"}
+                loading="lazy"
                 decoding="async"
                 data-active={active === i || undefined}
                 style={{ objectPosition: item.position }}
