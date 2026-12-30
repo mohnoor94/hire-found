@@ -15,19 +15,21 @@ import puppeteer from "puppeteer";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const picture = async (file) =>
   `data:image/webp;base64,${(await readFile(path.join(root, file))).toString("base64")}`;
-const [yasmin, chair] = await Promise.all([
+const [yasmin, chair, logo] = await Promise.all([
   picture("scripts/og/yasmin.webp"),
   picture("public/assets/yasmin/chair.webp"),
+  readFile(path.join(root, "public/assets/hirefound-signature.svg"), "utf8"),
 ]);
 
 // One thing is yellow on each card: what she does, or the chair.
 const CARDS = [
   {
-    file: "og-home.jpg",
+    file: "og-yasmin.jpg",
     look: "home",
     title: "Yasmin<br>Blasi",
-    what: "Speaker, trainer, recruiter",
+    what: "Recruiter, trainer, speaker",
     more: "Founder of HireFound",
+    mark: logo,
   },
   {
     file: "og-roles.jpg",
@@ -38,7 +40,7 @@ const CARDS = [
   },
 ];
 
-const html = ({ look, title, what, more }) => `<!doctype html>
+const html = ({ look, title, what, more, mark = "" }) => `<!doctype html>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&display=block" rel="stylesheet">
 <style>
   * { margin: 0; box-sizing: border-box; }
@@ -52,6 +54,7 @@ const html = ({ look, title, what, more }) => `<!doctype html>
   .what { left: 56px; bottom: 96px; font-size: 54px; font-weight: 600; line-height: 1; letter-spacing: -0.04em; }
   .more { left: 57px; bottom: 45px; font-size: 36px; font-weight: 600; line-height: 1; letter-spacing: -0.03em; }
   .home .what { color: #dcf25a; }
+  body > svg { right: 48px; top: 39px; width: 70px; height: 106px; fill: #fffafb; }
   .roles h1 { top: 40px; font-size: 186px; line-height: 0.93; }
   .roles .what { font-size: 44px; }
   /* The chair ends the sentence, standing on the same line as the words. */
@@ -62,6 +65,7 @@ const html = ({ look, title, what, more }) => `<!doctype html>
   <h1>${title}</h1>
   <p class="what">${what}</p>
   <p class="more">${more}</p>
+  ${mark}
 </body>`;
 
 const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH });

@@ -51,34 +51,34 @@ const notoSansArabic = Noto_Sans_Arabic({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://hirefound.com"),
-  title: "Yasmin Blasi - Speaker, Trainer and Recruiter",
+  title: "Yasmin Blasi - Recruiter, Trainer and Speaker",
   description:
     "Yasmin Blasi speaks on stages, trains teams and finds the right person for the job. TEDx speaker and founder of HireFound in Jordan and the Gulf.",
   icons: {
     icon: withBasePath("/assets/hirefound-signature.svg"),
   },
   openGraph: {
-    title: "Yasmin Blasi - Speaker, Trainer and Recruiter",
+    title: "Yasmin Blasi - Recruiter, Trainer and Speaker",
     description:
-      "TEDx speaker, workshop trainer and founder of HireFound, recruiting in Jordan and the Gulf.",
+      "Founder of HireFound, recruiting in Jordan and the Gulf. Workshop trainer and TEDx speaker.",
     url: "https://hirefound.com/",
     siteName: "HireFound",
     images: [
       {
-        url: "https://hirefound.com/assets/og-home.jpg",
+        url: "https://hirefound.com/assets/og-yasmin.jpg",
         width: 1200,
         height: 630,
-        alt: "Yasmin Blasi, speaker, trainer, recruiter and founder of HireFound, in a black blazer",
+        alt: "Yasmin Blasi, recruiter, trainer, speaker and founder of HireFound, in a black blazer, with the HireFound logo",
       },
     ],
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Yasmin Blasi - Speaker, Trainer and Recruiter",
+    title: "Yasmin Blasi - Recruiter, Trainer and Speaker",
     description:
-      "TEDx speaker, workshop trainer and founder of HireFound, recruiting in Jordan and the Gulf.",
-    images: ["https://hirefound.com/assets/og-home.jpg"],
+      "Founder of HireFound, recruiting in Jordan and the Gulf. Workshop trainer and TEDx speaker.",
+    images: ["https://hirefound.com/assets/og-yasmin.jpg"],
   },
 };
 
