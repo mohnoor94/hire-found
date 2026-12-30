@@ -108,7 +108,7 @@ try {
   .beam { left: 610px; top: 84px; width: 640px; height: 378px; background: #ffe7ab; opacity: 0.17; clip-path: polygon(47% 0, 53% 0, 100% 100%, 0 100%); }
   .lamp { left: 893px; top: 36px; width: 74px; height: 74px; border-radius: 50%; background: #ffe7ab; }
   .chair { left: 705px; top: 48px; width: 450px; }
-  .foot { left: 56px; bottom: 34px; color: #3d0a26; line-height: 1.08; }
+  .foot { left: 56px; right: 56px; bottom: 34px; display: flex; justify-content: space-between; align-items: last baseline; color: #3d0a26; line-height: 1.08; }
   b { display: block; font-weight: 600; font-size: 57px; letter-spacing: -0.05em; }
 </style>
 <h1>Finding<br>the seat</h1>
@@ -116,7 +116,7 @@ try {
 <div class="beam"></div>
 <img class="chair" src="${pictures["noon-chair"]}">
 <div class="lamp"></div>
-<p class="foot">How hirefound.com was made, by<b>Mohammad Noor Abu Khlaif</b></p>`,
+<div class="foot"><p>How hirefound.com was made, by<b>Mohammad Noor Abu Khlaif</b></p><b>bynoor.io</b></div>`,
     { waitUntil: "load" },
   );
   const loaded = await card.evaluate(async () => {

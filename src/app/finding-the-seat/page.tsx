@@ -17,7 +17,7 @@ const card = {
   url: "https://hirefound.com/assets/og-finding-the-seat.jpg",
   width: 1200,
   height: 630,
-  alt: `Finding the seat: a lamp above a yellow armchair shaped like the Arabic letter noon. How hirefound.com was made, by ${NOOR.name}`,
+  alt: `Finding the seat: a lamp above a yellow armchair shaped like the Arabic letter noon. How hirefound.com was made, by ${NOOR.name}, bynoor.io`,
 };
 
 export const metadata: Metadata = {
