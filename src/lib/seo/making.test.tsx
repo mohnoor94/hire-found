@@ -223,7 +223,7 @@ describe("/finding-the-seat/", () => {
   });
 
   it("links to Noor and back to the site, with one h1", () => {
-    for (const href of [NOOR.url, NOOR.linkedIn, "https://areej.io/noise-to-signal"]) {
+    for (const href of [NOOR.url, NOOR.speaking, NOOR.linkedIn, "https://areej.io/noise-to-signal"]) {
       expect(container.querySelector(`.making-maker a[href="${href}"]`), href).not.toBeNull();
     }
     expect(container.querySelectorAll("h1")).toHaveLength(1);

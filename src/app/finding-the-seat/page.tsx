@@ -260,8 +260,8 @@ export default function FindingTheSeatPage() {
             <h2 className="reveal-on-scroll">Made by {NOOR.name}</h2>
             <div className="reveal-on-scroll">
               <p>
-                I did the design, the words and the code. I’m a software engineer in Amman, and I speak and teach in
-                Arabic and English.
+                I did the design, the words and the code. I’m a software engineer in Amman, and I give{" "}
+                <a href={NOOR.speaking}>talks about AI and software</a> in Arabic and English.
               </p>
               <a className="making-work" href={NOOR.url}>
                 See my work at bynoor.io

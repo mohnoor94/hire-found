@@ -8,7 +8,7 @@ export const LLMS_URL = `${SITE}/llms.txt`;
 export const LLMS_FULL_URL = `${SITE}/llms-full.txt`;
 
 /** When the story of the site was published and last changed. Also used by the sitemap. */
-export const MAKING_DATES = { published: "2026-12-30", modified: "2026-12-30" } as const;
+export const MAKING_DATES = { published: "2026-12-30", modified: "2026-12-31" } as const;
 export const HOME_CREATED = "2026-04-11";
 export const HOME_MODIFIED = "2026-12-30";
 
@@ -29,6 +29,7 @@ export const NOOR = {
   name: "Mohammad Noor Abu Khlaif",
   alternateNames: ["Noor Abu Khlaif", "محمد نور أبو خليف", "bynoor.io", "@bynoor.io"],
   url: "https://bynoor.io/",
+  speaking: "https://bynoor.io/speaking/",
   jobTitle: "Software Engineer, Tech Speaker and Workshop Trainer",
   linkedIn: "https://www.linkedin.com/in/mohnoor94",
   instagram: "https://www.instagram.com/bynoor.io",
